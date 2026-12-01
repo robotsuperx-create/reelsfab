@@ -121,6 +121,38 @@ async function assetToFile(url: string, dir: string, name: string) {
   await writeFile(file, await storageDownload(key));
   return { file, rel: `/a/${name}.${ext}` };
 }
+/**
+ * Openverse: millions of openly licensed photos (Flickr, Wikimedia…) searchable without a key. Only licences that
+ * allow commercial use and changes; the credit line goes to the video description.
+ */
+export async function openverseImage(query: string, orientation: "portrait" | "landscape", dir: string, name: string) {
+  const url = new URL("https://api.openverse.org/v1/images/");
+  url.searchParams.set("q", query.slice(0, 100));
+  url.searchParams.set("license_type", "commercial,modification");
+  url.searchParams.set("aspect_ratio", orientation === "portrait" ? "tall" : "wide");
+  url.searchParams.set("size", "large");
+  url.searchParams.set("page_size", "8");
+  const r = await fetch(url, { headers: { "User-Agent": "ReellllLocaL/1.0 (studio)" }, signal: AbortSignal.timeout(20_000) });
+  if (!r.ok) throw new Error(`Openverse ${r.status}`);
+  const data = (await r.json()) as { results?: { url?: string; title?: string; creator?: string; license?: string; license_version?: string; foreign_landing_url?: string; width?: number }[] };
+  for (const it of data.results ?? []) {
+    if (!it.url || (it.width && it.width < 900)) continue;
+    try {
+      const img = await fetch(it.url, { signal: AbortSignal.timeout(30_000) });
+      if (!img.ok) continue;
+      const type = img.headers.get("content-type") ?? "";
+      if (!type.startsWith("image/")) continue;
+      const buf = Buffer.from(await img.arrayBuffer());
+      if (buf.length < 20_000 || buf.length > 30 * 1024 * 1024) continue;
+      const ext = type.includes("png") ? "png" : "jpg";
+      const file = join(dir, "a", `${name}.${ext}`);
+      await writeFile(file, buf);
+      const credit = `"${(it.title ?? "Photo").slice(0, 80)}" by ${it.creator ?? "unknown"} — CC ${String(it.license ?? "").toUpperCase()} ${it.license_version ?? ""} via Openverse (${it.foreign_landing_url ?? it.url})`;
+      return { file, rel: `/a/${name}.${ext}`, credit };
+    } catch { /* next result */ }
+  }
+  return null;
+}
 async function cutout(file: string, out: string) {
   try {
     await run(PY, [join(TOOLS, "cutout.py"), file, out], { timeout: 240_000 });
@@ -146,6 +178,13 @@ async function resolveNeeds(plan: ReturnType<typeof compileCinema>, dir: string,
   for (const n of plan.needs) {
     const shot = plan.shots[n.shot];
     const type = shot.type as string;
+    if (n.barCountries) {
+      (shot.bars as { flag?: string }[] | undefined)?.forEach((b, k) => {
+        const c = n.barCountries![k] ? countryInfo(n.barCountries![k]) : null;
+        if (c?.a2 && existsSync(flagFile(c.a2))) b.flag = `/lib/flags/${c.a2}.svg`;
+      });
+      continue;
+    }
     if (n.country) {
       const c = countryInfo(n.country);
       if (!c) { await log(`› لم أعرف البلد «${n.country}» — صار المشهد بلا تركيز`); }
@@ -179,6 +218,12 @@ async function resolveNeeds(plan: ReturnType<typeof compileCinema>, dir: string,
           const item = found.items[0];
           if (item) { const imp = await importStockPhoto(item, { query: n.query, userId }); got = await assetToFile(imp.asset.url, dir, name); credits.push(item.credit); }
         } catch (e) { await log(`› صورة مجانية «${n.query}»: ${e instanceof Error ? e.message.slice(0, 100) : e}`); }
+      }
+      if (!got && (n.query || n.wiki)) {
+        try {
+          const ov = await openverseImage(n.query ?? n.wiki!, plan.h > plan.w ? "portrait" : "landscape", dir, name);
+          if (ov) { got = { file: ov.file, rel: ov.rel }; credits.push(ov.credit); }
+        } catch (e) { await log(`› Openverse «${n.query ?? n.wiki}»: ${e instanceof Error ? e.message.slice(0, 80) : e}`); }
       }
       if (!got) {
         if (type === "photo") { shot.type = "dark"; await log(`› لا صورة لـ «${n.wiki ?? n.query ?? "?"}» — مشهد داكن بدلها`); }

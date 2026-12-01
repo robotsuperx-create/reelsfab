@@ -57,6 +57,18 @@ svg.cracks{position:absolute;inset:0;visibility:hidden}
 .tl .dot{position:absolute;width:.9em;height:.9em;border-radius:50%;background:#f1cb57;box-shadow:0 0 0 .35em rgba(241,203,87,.25),0 0 30px rgba(241,203,87,.8)}
 .tl .date{font-weight:900;color:#f1cb57;text-shadow:0 4px 18px rgba(0,0,0,.9);white-space:nowrap}
 .tl .lab{font-weight:700;color:#f5f6f8;text-shadow:0 4px 18px rgba(0,0,0,.9);white-space:nowrap}
+.chart{position:absolute;inset:0;visibility:hidden}
+.chart .ttl{position:absolute;left:8%;right:8%;text-align:center;font-family:Kufi,Cairo,sans-serif;font-weight:700;color:#f1cb57;text-shadow:0 4px 18px rgba(0,0,0,.9)}
+.chart .note{position:absolute;left:8%;right:8%;text-align:center;font-weight:700;color:rgba(245,246,248,.6)}
+.chart .row{position:absolute;display:flex;align-items:center;gap:.4em;opacity:0}
+.chart .lab{font-weight:800;color:#f5f6f8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 3px 12px rgba(0,0,0,.8)}
+.chart .flg{height:1em;width:1.5em;object-fit:cover;border-radius:.12em;box-shadow:0 0 0 1px rgba(255,255,255,.25)}
+.chart .trk{position:absolute;border-radius:.2em;overflow:visible}
+.chart .bar{position:absolute;top:0;bottom:0;border-radius:.2em;box-shadow:0 0 30px rgba(241,203,87,.25)}
+.chart .val{position:absolute;top:50%;transform:translateY(-50%);font-weight:900;color:#fff;white-space:nowrap;font-variant-numeric:tabular-nums;text-shadow:0 3px 12px rgba(0,0,0,.85)}
+.chart svg{position:absolute;left:0;top:0;overflow:visible}
+.chart .xl{position:absolute;font-weight:700;color:rgba(245,246,248,.7);white-space:nowrap}
+.chart .head{position:absolute;font-weight:900;color:#fff;white-space:nowrap;font-variant-numeric:tabular-nums;background:rgba(10,10,14,.75);border:2px solid #f1cb57;border-radius:.4em;padding:.05em .45em .15em;transform:translate(-50%,-140%)}
 #flash{background:#fff;opacity:0;mix-blend-mode:screen}
 #dip{background:#000;opacity:0}
 #gflash{background:radial-gradient(60% 40% at 50% 47%,rgba(255,225,140,.95),rgba(212,175,55,.35) 50%,rgba(0,0,0,0) 80%);opacity:0;mix-blend-mode:screen}

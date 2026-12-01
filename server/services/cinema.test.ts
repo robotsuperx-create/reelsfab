@@ -50,4 +50,23 @@ describe("cinema scripts", () => {
     expect(p.some(x => /needs about/.test(x))).toBe(true);
     expect(p.some(x => /not a word/.test(x))).toBe(true);
   });
+
+  it("bars grow on the words that name them, lines finish on their word, chapters get a card", () => {
+    const script = cinemaScriptSchema.parse({ title: "Money", lang: "en", format: "16:9", lines: [
+      { say: "Switzerland earns more per person than almost anyone.", shots: [{ type: "globe", country: "CH", dive: true }] },
+      { say: "Switzerland leads, America follows, Germany trails far behind.", chapter: "The numbers", shots: [{ type: "bars", title: "GDP per person", prefix: "$", bars: [{ label: "Switzerland", value: 99995, at: "Switzerland", country: "CH" }, { label: "United States", value: 85373, at: "America" }, { label: "Germany", value: 54990, at: "Germany" }] }] },
+      { say: "And the franc kept rising for twenty years.", shots: [{ type: "line", points: [{ x: "2000", y: 1.69 }, { x: "2024", y: 0.88 }], endAt: "years" }] },
+    ] });
+    const timings = script.lines.map(l => estimateTiming(l.say));
+    const plan = compileCinema(script, timings);
+    const bars = plan.shots.find(s => s.type === "bars")!.bars as { at: number }[];
+    expect(bars[0].at).toBeCloseTo(plan.lineStarts[1] + timings[1].words[0].s, 3);
+    expect(bars[1].at).toBeGreaterThan(bars[0].at);
+    expect(bars[2].at).toBeGreaterThan(bars[1].at);
+    const line = plan.shots.find(s => s.type === "line")!;
+    expect(line.endAt as number).toBeCloseTo(plan.lineStarts[2] + timings[2].words[7].s, 3);
+    expect(plan.texts.some(t => String(t.text).includes("The numbers") && t.style === "kicker")).toBe(true);
+    expect(plan.needs.some(n => n.barCountries?.[0] === "CH")).toBe(true);
+  });
 });
+

@@ -184,6 +184,9 @@ const flagMat = new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, roughne
 const flagMesh = new THREE.Mesh(flagGeo, flagMat);
 scene.add(flagMesh);
 
+const BAR_COLORS = { gold: ["#f7d774", "#c9962b"], red: ["#ff6b5e", "#c2241b"], blue: ["#6fb4ff", "#2a6fd6"], green: ["#5be38d", "#1f9d55"], white: ["#ffffff", "#c9ced6"] };
+const escHtml = v => String(v ?? "").replace(/[<>&]/g, "");
+
 /* ------------------------------------------------------------------ 2.5D photos: a real depth map moves the camera */
 // The photo is drawn on a full-screen plane. Every pixel finds the part of the picture it sees once the camera has
 // moved: near things (the person) slide and grow differently from far ones (the wall behind), like a real dolly.
@@ -439,6 +442,7 @@ for (const s of shots) {
     $("cards").appendChild(el);
     s.el = el;
   }
+  if (s.type === "bars" || s.type === "line") buildChart(s);
   if (s.type === "flag") {
     const img = await loadImg(s.flag);
     const c = document.createElement("canvas"); c.width = 2100; c.height = 1200;
@@ -805,6 +809,103 @@ function drawTimeline(s, t) {
   const len = s.lineMax * Math.min(1, reach + 0.02);
   if (VERT) s.line.style.height = len + "px"; else s.line.style.width = len + "px";
 }
+/* ------------------------------------------------------------------ data: bars and lines */
+function fmtNum(v, s) {
+  const d = s.decimals ?? (Math.abs(v) < 10 && v % 1 ? 1 : 0);
+  const a = Math.abs(v);
+  const n = a >= 1e9 ? (v / 1e9).toFixed(a >= 1e10 ? 0 : 1) + "B" : a >= 1e6 ? (v / 1e6).toFixed(a >= 1e7 ? 0 : 1) + "M" : a >= 1e4 ? Math.round(v).toLocaleString("en-US") : v.toFixed(d);
+  return `${s.prefix || ""}${n}${s.suffix || ""}`;
+}
+function buildChart(s) {
+  const el = document.createElement("div");
+  el.className = "chart";
+  const rtl = plan.lang === "ar";
+  if (s.title) { const t = document.createElement("div"); t.className = "ttl"; t.textContent = s.title; t.style.top = H * (VERT ? 0.13 : 0.08) + "px"; t.style.fontSize = (VERT ? 64 : 58) * U + "px"; el.appendChild(t); s.ttl = t; }
+  if (s.note) { const t = document.createElement("div"); t.className = "note"; t.textContent = s.note; t.style.bottom = H * (VERT ? 0.12 : 0.06) + "px"; t.style.fontSize = 30 * U + "px"; el.appendChild(t); }
+  if (s.type === "bars") {
+    const bars = (s.bars || []).slice(0, 8);
+    const n = Math.max(1, bars.length);
+    const top = H * (VERT ? 0.24 : 0.22), bottom = H * (VERT ? 0.8 : 0.86);
+    const rowH = Math.min((bottom - top) / n, (VERT ? 200 : 120) * U);
+    const fs = Math.min(rowH * 0.36, 46 * U);
+    const shiftY = ((bottom - top) - n * rowH) / 2;
+    const left = W * 0.07, labW = W * (VERT ? 0.3 : 0.2), trackX = left + labW, trackW = W * (VERT ? 0.5 : 0.6);
+    const max = Math.max(...bars.map(b => Math.abs(b.value)), 1e-9);
+    s.rows = bars.map((b, k) => {
+      const y = top + shiftY + k * rowH + (rowH * 0.18);
+      const row = document.createElement("div");
+      row.className = "row";
+      row.style.cssText = `top:${y}px;height:${rowH * 0.64}px;font-size:${fs}px;${rtl ? `right:${left}px;flex-direction:row-reverse;` : `left:${left}px;`}width:${labW - 16 * U}px`;
+      row.innerHTML = `${b.flag ? `<img class="flg" src="${b.flag}">` : ""}<div class="lab" style="${rtl ? "text-align:right" : ""}">${escHtml(b.label)}</div>`;
+      const trk = document.createElement("div");
+      trk.className = "trk";
+      trk.style.cssText = `top:${y}px;height:${rowH * 0.64}px;width:${trackW}px;${rtl ? `right:${trackX}px` : `left:${trackX}px`};font-size:${fs}px`;
+      const [c1, c2] = BAR_COLORS[b.color || "gold"] || BAR_COLORS.gold;
+      const bar = document.createElement("div");
+      bar.className = "bar";
+      bar.style.cssText = `${rtl ? "right:0" : "left:0"};width:0;background:linear-gradient(${rtl ? 270 : 90}deg,${c2},${c1})`;
+      const val = document.createElement("div");
+      val.className = "val";
+      trk.appendChild(bar); trk.appendChild(val);
+      el.appendChild(row); el.appendChild(trk);
+      return { row, trk, bar, val, b, w: (Math.abs(b.value) / max) * trackW };
+    });
+  } else {
+    const pts = (s.points || []).slice(0, 60);
+    const x0 = W * (VERT ? 0.1 : 0.1), x1 = W * (VERT ? 0.88 : 0.9), y0 = H * (VERT ? 0.3 : 0.24), y1 = H * (VERT ? 0.72 : 0.8);
+    const ys = pts.map(p => p.y);
+    let lo = Math.min(...ys), hi = Math.max(...ys);
+    if (lo > 0 && hi / Math.max(lo, 1e-9) > 3) lo = 0;
+    const pad = (hi - lo) * 0.08 || 1; lo -= pad; hi += pad;
+    const P = pts.map((p, k) => { const xx = pts.length > 1 ? k / (pts.length - 1) : 0.5; return [lerp(x0, x1, rtl ? 1 - xx : xx), lerp(y1, y0, (p.y - lo) / (hi - lo))]; });
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("width", W); svg.setAttribute("height", H);
+    const d = P.map((q, k) => `${k ? "L" : "M"}${q[0].toFixed(1)} ${q[1].toFixed(1)}`).join(" ");
+    const area = `${d} L${P[P.length - 1][0].toFixed(1)} ${y1} L${P[0][0].toFixed(1)} ${y1} Z`;
+    svg.innerHTML = `<defs><linearGradient id="ga${s.i}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f1cb57" stop-opacity=".38"/><stop offset="1" stop-color="#f1cb57" stop-opacity="0"/></linearGradient><clipPath id="gc${s.i}"><rect id="gr${s.i}" x="${rtl ? x1 : x0}" y="0" width="0" height="${H}"/></clipPath></defs>`
+      + [0, 0.25, 0.5, 0.75, 1].map(f => `<line x1="${x0}" x2="${x1}" y1="${lerp(y1, y0, f)}" y2="${lerp(y1, y0, f)}" stroke="rgba(255,255,255,.08)" stroke-width="${2 * U}"/>`).join("")
+      + `<path d="${area}" fill="url(#ga${s.i})" clip-path="url(#gc${s.i})"/><path class="ln" d="${d}" fill="none" stroke="#f1cb57" stroke-width="${7 * U}" stroke-linejoin="round" stroke-linecap="round" style="filter:drop-shadow(0 0 ${10 * U}px rgba(241,203,87,.6))" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/>`;
+    el.appendChild(svg);
+    s.svg = svg; s.P = P; s.path = svg.querySelector(".ln"); s.clip = svg.querySelector(`#gr${s.i}`); s.x0 = x0; s.x1 = x1;
+    const lens = [0]; for (let k = 1; k < P.length; k++) lens.push(lens[k - 1] + Math.hypot(P[k][0] - P[k - 1][0], P[k][1] - P[k - 1][1])); s.lens = lens;
+    const lbl = [0, Math.floor((pts.length - 1) / 2), pts.length - 1].filter((v, k, a) => a.indexOf(v) === k);
+    for (const k of lbl) { const t = document.createElement("div"); t.className = "xl"; t.textContent = pts[k].x; t.style.cssText = `left:${P[k][0]}px;top:${y1 + 18 * U}px;font-size:${34 * U}px;transform:translateX(-50%)`; el.appendChild(t); }
+    s.head = document.createElement("div"); s.head.className = "head"; s.head.style.fontSize = (VERT ? 56 : 48) * U + "px"; el.appendChild(s.head);
+  }
+  $("cards").appendChild(el);
+  s.el = el;
+}
+function drawChart(s, t) {
+  s.el.style.visibility = "visible";
+  const lt = t - s.start;
+  if (s.ttl) { const k = E.out3(lt / 0.5); s.ttl.style.opacity = k.toFixed(3); s.ttl.style.transform = `translateY(${((1 - k) * 24 * U).toFixed(1)}px)`; }
+  if (s.type === "bars") {
+    for (const r of s.rows) {
+      const q = E.out3((t - r.b.at + 0.2) / 0.35), g = E.out3((t - r.b.at) / 0.9);
+      r.row.style.opacity = q.toFixed(3);
+      r.bar.style.width = (r.w * g).toFixed(1) + "px";
+      r.val.textContent = g > 0 ? fmtNum(r.b.value * g, s) : "";
+      r.val.style[plan.lang === "ar" ? "right" : "left"] = (r.w * g + 16 * U).toFixed(1) + "px";
+      r.val.style.opacity = clamp(g * 3).toFixed(3);
+    }
+  } else {
+    const st = s.start + 0.4, en = Math.max(st + 0.8, s.endAt ?? s.end - 0.5);
+    const p = E.inOut(clamp((t - st) / (en - st)));
+    s.path.style.strokeDashoffset = (1 - p).toFixed(4);
+    const L = s.lens[s.lens.length - 1] * p;
+    let k = 1; while (k < s.lens.length - 1 && s.lens[k] < L) k++;
+    const seg = Math.max(1e-6, s.lens[k] - s.lens[k - 1]), f = s.P.length > 1 ? clamp((L - s.lens[k - 1]) / seg) : 1;
+    const a = s.P[k - 1] ?? s.P[0], b = s.P[k] ?? s.P[0];
+    const hx = lerp(a[0], b[0], f), hy = lerp(a[1], b[1], f);
+    const rtl = plan.lang === "ar";
+    s.clip.setAttribute("x", rtl ? hx : s.x0); s.clip.setAttribute("width", rtl ? Math.max(0, s.x1 - hx) : Math.max(0, hx - s.x0));
+    const pts = s.points;
+    const yv = pts.length > 1 ? lerp(pts[k - 1].y, pts[k].y, f) : pts[0].y;
+    s.head.style.left = hx + "px"; s.head.style.top = hy + "px";
+    s.head.textContent = fmtNum(yv, s);
+    s.head.style.opacity = clamp((t - st) / 0.3).toFixed(3);
+  }
+}
 function hideCard(s) { if (s.el) s.el.style.visibility = "hidden"; }
 function drawDark(s, t) {
   const g = fx.createRadialGradient(W / 2, H * 0.45, 0, W / 2, H * 0.45, Math.max(W, H) * 0.7);
@@ -817,7 +918,7 @@ window.renderAt = now => {
   const active = shots.find(s => now >= s.start && now < s.end) ?? shots[shots.length - 1];
   fx.clearRect(0, 0, W, H);
   for (const s of shots) if (s.type === "photo" && s !== active) hidePhoto(s);
-  for (const s of shots) if ((s.type === "newspaper" || s.type === "document" || s.type === "timeline") && s !== active) hideCard(s);
+  for (const s of shots) if ((s.type === "newspaper" || s.type === "document" || s.type === "timeline" || s.type === "bars" || s.type === "line") && s !== active) hideCard(s);
   const gl = active.type === "globe" || active.type === "flag" || (active.type === "photo" && !!active.depth && !(active.shatterAt != null && now >= active.shatterAt));
   $("gl").style.visibility = gl ? "visible" : "hidden";
   if (active.type === "globe") drawGlobe(active, now);
@@ -826,6 +927,7 @@ window.renderAt = now => {
   if (active.type === "dark") drawDark(active, now);
   if (active.type === "launch") drawLaunch(active, now);
   if (active.type === "assemble") { drawDark({ tint: "none" }, now); drawAssemble(active, now); }
+  if (active.type === "bars" || active.type === "line") { drawDark({ tint: "none" }, now); drawChart(active, now); }
   if (active.type === "newspaper" || active.type === "document" || active.type === "timeline") {
     drawDark({ tint: active.tint || "none" }, now);
     if (active.type === "newspaper") drawNewspaper(active, now);

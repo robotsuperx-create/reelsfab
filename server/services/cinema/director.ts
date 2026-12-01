@@ -3,7 +3,7 @@
  * shot carries which kind of sentence, how words hit the screen, pacing — so the best treatment is chosen every
  * time without the owner having to ask for it.
  */
-import { cinemaScriptSchema, findWord, type CinemaScript } from "../../../shared/cinema";
+import { CINEMA_MUSIC, cinemaScriptSchema, findWord, type CinemaScript } from "../../../shared/cinema";
 import { extractJsonObject } from "../../../shared/code-craft/storyboard";
 
 export const CINEMA_BRIEF = `You are the director, writer and motion designer of short narrated documentary reels for a channel that speaks with the owner's own voice and viewpoint. You write the narration AND choose, for every sentence, the shot that carries it and the words that hit the screen. A tested cinema engine renders it at top-channel quality: you never write code, only the JSON script.
@@ -23,6 +23,9 @@ SHOTS — pick the one that makes each sentence VISIBLE (the engine has these, a
 - newspaper: a front page spins in from the dark (the classic documentary move), then the camera pushes in. {"type":"newspaper","masthead":"<a generic paper name in the narration's language, never a real newspaper's name>","date":"5 نوفمبر 1979","headline":"<the headline, ≤ 8 words>","sub":"<optional one line>","wiki":"<optional photo for the page>","highlightAt":"<word: a yellow marker sweeps the headline>"}. Use it when the line reports what the world was told: a crisis breaking, a declaration, a scandal, a date that made the news.
 - document: a typed classified paper slides in, its lines type themselves, a red seal slams, lines get blacked out. {"type":"document","title":"برقية","date":"1953","lines":["<2–5 short lines, ≤ 7 words each>"],"stamp":"سري للغاية","stampAt":"<word>","redact":[1],"redactAt":"<word>"}. Use it for secrets, plots, intelligence, coups, leaked papers, sanctions decisions, treaties.
 - timeline: dated nodes light up one by one along a golden line. {"type":"timeline","events":[{"date":"1925","label":"رضا شاه","at":"<word>"},…]} 3–6 events; each "at" is the word where it appears (it may be in this line or the next two lines). Use it whenever the narration walks through years.
+- bars: a ranked comparison that grows bar by bar — {"type":"bars","title":"GDP per person, 2024","prefix":"$","bars":[{"label":"Switzerland","value":99995,"country":"CH","color":"gold","at":"<word>"},{"label":"Germany","value":54990,"country":"DE","color":"white","at":"<word>"}],"note":"Source: IMF"} 2–7 bars, biggest first, each "at" on the word that names it (this line or the next two); the hero bar gold, rivals white/blue, losses red. Use it whenever the narration compares amounts, ranks or sizes.
+- line: a trend drawn left to right — {"type":"line","title":"Swiss franc per US dollar","suffix":" CHF","decimals":2,"points":[{"x":"2000","y":1.69},{"x":"2011","y":0.89},{"x":"2024","y":0.88}],"endAt":"<word where the line must finish>","note":"Source: …"} 4–40 points with real values in time order. Use it whenever the narration describes something rising or falling over years.
+  For bars and line: only real figures you are sure of (or the owner gave you), with a short source "note"; never invented numbers. Keep words on screen OFF the chart (a "kicker" at "top" at most).
 - dark: textured dark background ("tint":"red" for threat) — ONLY for a pure abstract statement. Never for an event, crisis, war, revolution, treaty or place: those have a Wikipedia article → photo with "wiki" (e.g. "Iran hostage crisis", "Iran–Iraq War", "Iranian revolution").
 Rules: change shot every 2.5–6 s (a line longer than ~6 s gets a second shot on a later word) (a line can hold up to 3 shots, each starting on its "at" word); never the same shot type twice in a row (globe variants count as one); use at least 4 different types in 30 s (newspaper, document and timeline count — use them whenever the story has news, secrets or dates); open on a globe dive or a strong photo; close on flag or assemble when the story is about a nation.
 
@@ -50,6 +53,8 @@ EXAMPLE (30 s, Arabic, owner's angle: Iran held firm against the world):
 
 export function cinemaPrompt(idea: string, seconds: number, format: string, lang: "ar" | "en") {
   return `${CINEMA_BRIEF}
+
+LONG VIDEOS: a line can open a chapter with "chapter":"<short chapter title>" — the engine shows the chapter card on its first word.
 
 NOW THE REAL ONE:
 - Length: ${seconds} seconds of narration (about ${Math.round(seconds * (lang === "ar" ? 1.9 : 2.4))} words in total — not more).
@@ -109,4 +114,45 @@ export async function writeCinemaScript(o: { idea: string; seconds: number; form
     } catch { /* keep the first */ }
   }
   return script;
+}
+
+/* ------------------------------------------------------------------ long videos (YouTube, 3–12 min) */
+
+type Outline = { title: string; music?: string; grade?: string; chapters: { title: string; seconds: number; beats: string[] }[] };
+
+/**
+ * A long video is written like a documentary: an outline first (hook, chapters with their beats and figures), then
+ * each chapter as its own script that knows how the previous one ended. Chapters keep each answer small enough to
+ * stay precise, and the outline keeps the whole film one argument.
+ */
+export async function writeLongCinema(o: { idea: string; seconds: number; format: "9:16" | "16:9"; lang: "ar" | "en"; ask: Ask; log?: (s: string) => Promise<void> }): Promise<CinemaScript> {
+  const system = "You write narrated documentary scripts as JSON for a cinema engine. Answer with JSON only.";
+  const minutes = Math.round(o.seconds / 60);
+  const raw = await o.ask(system, `Plan a ${minutes}-minute narrated ${o.lang === "ar" ? "Arabic" : "English"} documentary for YouTube (${o.format}) from this brief:
+"""${o.idea}"""
+Structure: a cold-open hook (20–40 s: the paradox or the shocking number), then 4–7 chapters that each answer one question, then a payoff (the takeaway the viewer repeats to a friend). Keep the viewer with open loops: each chapter ends on a question the next one answers.
+Use only facts and figures from the brief or that you are certain of; put the exact figures in the beats.
+Return JSON: {"title":"<YouTube title, ≤ 60 chars, curiosity + clarity>","music":"calm|epic|tense|upbeat|tech","grade":"warm|cold","chapters":[{"title":"<chapter title, ≤ 5 words>","seconds":<number>,"beats":["<what this part says, with its figures>", …]}, …]} — the first chapter is the cold open, seconds add up to about ${o.seconds}.`, "مخطط الفيديو الطويل");
+  const outline = extractJsonObject(raw) as Outline;
+  if (!outline?.chapters?.length) throw new Error("المخرج لم يكتب مخطط الفصول");
+  await o.log?.(`✓ المخطط: «${outline.title}» — ${outline.chapters.length} أجزاء`);
+  const lines: CinemaScript["lines"] = [];
+  for (const [k, ch] of outline.chapters.entries()) {
+    const secs = Math.max(15, Math.round(ch.seconds || o.seconds / outline.chapters.length));
+    const prev = lines.slice(-2).map(l => l.say).join(" ");
+    const idea = `${o.idea}
+
+THIS IS PART ${k + 1} OF ${outline.chapters.length} of the video "${outline.title}". Write ONLY this part.
+Part: ${k === 0 ? "the cold open (no chapter card)" : `chapter "${ch.title}" — its FIRST line carries "chapter":"${ch.title}"`}
+What it must say: ${ch.beats.join(" | ")}
+${prev ? `The previous part ended with: "${prev}" — continue from there, no repetition.` : "This is the very beginning: hook in the first sentence."}
+${k === outline.chapters.length - 1 ? "This is the last part: land the payoff, then one line inviting the viewer to the next video." : "End on a line that makes the viewer want the next part."}`;
+    const part = await writeCinemaScript({ ...o, idea, seconds: secs });
+    if (k > 0 && part.lines[0] && !part.lines[0].chapter) part.lines[0].chapter = ch.title.slice(0, 60);
+    lines.push(...part.lines);
+    await o.log?.(`✓ الجزء ${k + 1}/${outline.chapters.length}: ${ch.title} (${part.lines.length} جملة)`);
+  }
+  const music = (CINEMA_MUSIC as readonly string[]).includes(String(outline.music)) ? outline.music : "calm";
+  const grade = outline.grade === "cold" ? "cold" : "warm";
+  return cinemaScriptSchema.parse({ title: String(outline.title || "Untitled").slice(0, 160), format: o.format, lang: o.lang, music, grade, lines: lines.slice(0, 240), hold: 2 });
 }

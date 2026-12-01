@@ -63,7 +63,7 @@ export function CinemaDialog({ open, onOpenChange }: { open: boolean; onOpenChan
                 <Label>المدة</Label>
                 <Select value={seconds} onValueChange={setSeconds}>
                   <SelectTrigger aria-label="المدة"><SelectValue /></SelectTrigger>
-                  <SelectContent>{["20", "30", "45", "60", "90"].map(s => <SelectItem key={s} value={s}>{s} ثانية</SelectItem>)}</SelectContent>
+                  <SelectContent>{["20", "30", "45", "60", "90", "180", "300", "480", "600"].map(s => <SelectItem key={s} value={s}>{Number(s) >= 180 ? `${Number(s) / 60} دقائق — يوتيوب بفصول` : `${s} ثانية`}</SelectItem>)}</SelectContent>
                 </Select>
               </div>
               <div className="space-y-1.5">

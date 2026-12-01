@@ -9,7 +9,7 @@ import { z } from "zod";
 export const CINEMA_FORMATS = ["9:16", "16:9"] as const;
 export type CinemaFormat = (typeof CINEMA_FORMATS)[number];
 export const CINEMA_SIZE: Record<CinemaFormat, { w: number; h: number }> = { "9:16": { w: 1080, h: 1920 }, "16:9": { w: 1920, h: 1080 } };
-export const CINEMA_SHOTS = ["globe", "photo", "assemble", "launch", "flag", "dark", "newspaper", "document", "timeline"] as const;
+export const CINEMA_SHOTS = ["globe", "photo", "assemble", "launch", "flag", "dark", "newspaper", "document", "timeline", "bars", "line"] as const;
 export const CINEMA_TEXT_STYLES = ["slam", "show", "kicker", "counter", "stamp", "caption"] as const;
 export const CINEMA_MUSIC = ["epic", "tense", "calm", "upbeat", "tech", "playful"] as const;
 /** Free neural voices (Microsoft Edge) — documentary male first. */
@@ -61,6 +61,15 @@ const shotSchema = z.object({
   redactAt: word,
   // timeline
   events: z.array(z.object({ date: z.string().trim().max(24), label: z.string().trim().max(40), at: word })).max(6).optional(),
+  // bars: a ranked comparison; each bar grows (and its value counts up) on its own cue word
+  bars: z.array(z.object({ label: z.string().trim().max(32), value: z.number(), at: word, country: z.string().trim().max(60).optional(), color: z.enum(["gold", "red", "blue", "green", "white"]).optional() })).max(8).optional(),
+  // line: a trend drawn left to right, finishing on `endAt`
+  points: z.array(z.object({ x: z.string().trim().max(12), y: z.number() })).max(60).optional(),
+  endAt: word,
+  prefix: z.string().max(6).optional(),
+  suffix: z.string().max(12).optional(),
+  decimals: z.number().int().min(0).max(2).optional(),
+  note: z.string().trim().max(60).optional(),
 });
 const textSchema = z.object({
   text: z.string().trim().max(80).default(""),
@@ -86,10 +95,12 @@ export const cinemaScriptSchema = z.object({
   grade: z.enum(["warm", "cold"]).default("warm"),
   lines: z.array(z.object({
     say: z.string().trim().min(1).max(400),
+    /** Opens a new chapter of a long video: a chapter card shows this title on the line's first word. */
+    chapter: z.string().trim().max(60).optional(),
     pause: z.number().min(0).max(2).optional(),
     shots: z.array(shotSchema).max(3).default([]),
     texts: z.array(textSchema).max(6).default([]),
-  })).min(1).max(40),
+  })).min(1).max(240),
   hold: z.number().min(0).max(4).default(1.3),
 });
 export type CinemaScript = z.infer<typeof cinemaScriptSchema>;
@@ -129,7 +140,7 @@ export type CompiledPlan = {
   texts: Record<string, unknown>[];
   cues: { t: number; name: string; gain?: number; dur?: number }[];
   /** Shots whose pictures/countries the server must resolve (index into shots). */
-  needs: { shot: number; wiki?: string; query?: string; cutout?: boolean; country?: string; arcsFrom?: string[]; highlight?: { country: string; color: string }[] }[];
+  needs: { shot: number; wiki?: string; query?: string; cutout?: boolean; country?: string; arcsFrom?: string[]; highlight?: { country: string; color: string }[]; barCountries?: string[] }[];
 };
 
 /**
@@ -167,6 +178,7 @@ export function compileCinema(script: CinemaScript, timings: LineTiming[], opts?
   const texts: Record<string, unknown>[] = [];
   const cues: CompiledPlan["cues"] = [];
   const needs: CompiledPlan["needs"] = [];
+  let chapterNo = 1;
   script.lines.forEach((line, i) => {
     const ls = lineStarts[i];
     line.shots.forEach((s, k) => {
@@ -197,11 +209,26 @@ export function compileCinema(script: CinemaScript, timings: LineTiming[], opts?
           return { date: ev.date, label: ev.label, at: +t0.toFixed(3) };
         });
       }
+      if (s.bars?.length) {
+        let t0 = start;
+        shot.bars = s.bars.map((b, n) => {
+          let tt = -1;
+          for (let j = i; j < Math.min(script.lines.length, i + 3) && tt < 0; j++) {
+            const k = findWord(timings[j].words.map(x => x.w), b.at);
+            if (k >= 0) tt = lineStarts[j] + timings[j].words[k].s;
+          }
+          t0 = tt >= 0 ? Math.max(tt, t0) : t0 + (n === 0 ? 0.5 : 0.45);
+          return { label: b.label, value: b.value, color: b.color, country: b.country, at: +t0.toFixed(3) };
+        });
+      }
+      if (s.points?.length) { shot.points = s.points; shot.endAt = s.endAt ? at(i, s.endAt, lineEnds[i]) : lineEnds[i]; }
+      for (const k of ["prefix", "suffix", "decimals", "note"] as const) if (s[k] !== undefined) shot[k] = s[k];
       if (s.motion) shot.motion = s.motion;
       if (s.focusY != null) shot.focusY = s.focusY;
       if (s.type === "photo" || s.type === "globe" || s.type === "assemble" || s.type === "flag" || (s.type === "newspaper" && (s.wiki || s.query))) {
         shot.need = { wiki: s.wiki, query: s.query, cutout: s.type === "photo" ? s.cutout !== false : false, country: s.country, arcsFrom: s.arcsFrom, highlight: s.highlight };
       }
+      if (s.type === "bars" && s.bars?.some(b => b.country)) shot.need = { barCountries: s.bars.map(b => b.country ?? "") };
       shots.push(shot);
       cues.push({ t: start, name: shot.transition === "flash" ? "whoosh" : "whoosh-soft", gain: 0.8 });
       if (s.type === "globe" && s.dive) cues.push({ t: start, name: "swell", gain: 0.7, dur: 3.2 });
@@ -216,7 +243,14 @@ export function compileCinema(script: CinemaScript, timings: LineTiming[], opts?
       if (shot.stampAt != null) cues.push({ t: (shot.stampAt as number) + 0.12, name: "impact", gain: 1.2 });
       if (shot.redactAt != null) cues.push({ t: shot.redactAt as number, name: "glitch", gain: 0.5 });
       for (const ev of (shot.events as { at: number }[] | undefined) ?? []) cues.push({ t: ev.at, name: "pop", gain: 0.7 });
+      for (const b of (shot.bars as { at: number }[] | undefined) ?? []) cues.push({ t: b.at, name: "whoosh-soft", gain: 0.45 });
+      if (s.type === "line") cues.push({ t: start + 0.3, name: "riser", gain: 0.45, dur: Math.max(1, ((shot.endAt as number) ?? start + 2) - start - 0.3) });
     });
+    if (line.chapter) {
+      const k = chapterNo++;
+      texts.push({ text: `${String(k).padStart(2, "0")} — ${line.chapter}`, style: "kicker", at: +(ls + 0.05).toFixed(3), until: +Math.max(ls + 2.2, Math.min(lineEnds[i], ls + 3.2)).toFixed(3), pos: "top", size: "m" });
+      cues.push({ t: ls, name: "whoosh", gain: 0.6 });
+    }
     line.texts.forEach(x => {
       const start = at(i, x.at, ls + 0.05);
       const nextStart = i + 1 < lineStarts.length ? lineStarts[i + 1] - 0.15 : duration - 0.25;
