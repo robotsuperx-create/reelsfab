@@ -574,10 +574,13 @@ function drawGrain(frame) {
   for (let i = 0; i < d.length; i += 4) { const v = (r() * 255) | 0; d[i] = d[i + 1] = d[i + 2] = v; d[i + 3] = 255; }
   grain.putImageData(gimg, 0, 0);
 }
+let activeShot = null;
 function setText(t, now) {
   const el = t.el;
   const at = t.at, until = t.until ?? plan.duration + 1;
   if (now < at - 0.01 || now > until + 0.45) { el.style.visibility = "hidden"; return; }
+  // A word that outlives its moment steps aside while a chart or a front page holds the screen.
+  if (!t.onChart && activeShot && activeShot.start > at + 0.2 && ["bars", "line", "newspaper", "document", "timeline"].includes(activeShot.type)) { el.style.visibility = "hidden"; return; }
   el.style.visibility = "visible";
   let op = 1, y = 0, sc = 1, blur = 0, rot = t.rot;
   const e = now - at;
@@ -919,6 +922,7 @@ function drawDark(s, t) {
 window.DURATION = plan.duration;
 window.renderAt = now => {
   const active = shots.find(s => now >= s.start && now < s.end) ?? shots[shots.length - 1];
+  activeShot = active;
   fx.clearRect(0, 0, W, H);
   for (const s of shots) if (s.type === "photo" && s !== active) hidePhoto(s);
   for (const s of shots) if ((s.type === "newspaper" || s.type === "document" || s.type === "timeline" || s.type === "bars" || s.type === "line") && s !== active) hideCard(s);
