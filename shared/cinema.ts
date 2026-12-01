@@ -272,6 +272,21 @@ export function compileCinema(script: CinemaScript, timings: LineTiming[], opts?
   if (shots.length) shots[0].start = 0;
   shots.forEach((s, k) => { s.end = k + 1 < shots.length ? shots[k + 1].start : duration; });
   if (!shots.length) shots.push({ type: "dark", start: 0, end: duration });
+  // Items cued on words late in a line must still be readable before the shot cuts away: bars and timeline nodes
+  // that would land in the last moments are pulled earlier, evenly, and a trend line finishes before the cut.
+  for (const s of shots) {
+    const start = s.start as number, end = s.end as number;
+    for (const key of ["bars", "events"] as const) {
+      const list = s[key] as { at: number }[] | undefined;
+      if (!list?.length) continue;
+      const n = list.length, step = Math.min(0.5, Math.max(0.2, (end - start - 1.6) / Math.max(1, n)));
+      list.forEach((b, k) => {
+        const cap = end - 1.3 - (n - 1 - k) * step;
+        if (b.at > cap) b.at = +Math.max(start + 0.25 + k * step, cap).toFixed(3);
+      });
+    }
+    if (s.endAt != null) s.endAt = Math.min(s.endAt as number, end - 0.6);
+  }
   shots.forEach((s, k) => {
     if (s.need) needs.push({ shot: k, ...(s.need as object) });
     delete s.need;

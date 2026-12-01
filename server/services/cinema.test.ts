@@ -68,5 +68,18 @@ describe("cinema scripts", () => {
     expect(plan.texts.some(t => String(t.text).includes("The numbers") && t.style === "kicker")).toBe(true);
     expect(plan.needs.some(n => n.barCountries?.[0] === "CH")).toBe(true);
   });
+
+  it("bars cued at the very end of a shot are pulled earlier so they can be read", () => {
+    const script = cinemaScriptSchema.parse({ title: "t", lang: "en", format: "9:16", lines: [
+      { say: "Fourteen million watches, still six times smaller than pharma.", shots: [{ type: "bars", bars: [{ label: "Pharma", value: 152, at: "pharma" }, { label: "Watches", value: 25.6, at: "watches" }] }] },
+      { say: "Next line with a flag.", shots: [{ type: "flag", country: "CH" }] },
+    ] });
+    const plan = compileCinema(script, script.lines.map(l => estimateTiming(l.say)));
+    const bars = plan.shots.find(s => s.type === "bars")!;
+    const at = (bars.bars as { at: number }[]).map(b => b.at);
+    expect(at[0]).toBeLessThan((bars.end as number) - 1.3);
+    expect(at[1]).toBeGreaterThan(at[0]);
+    expect(at[1]).toBeLessThanOrEqual((bars.end as number) - 1.3 + 1e-6);
+  });
 });
 

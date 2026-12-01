@@ -511,7 +511,7 @@ const SIZE = { xl: 230, l: 170, m: 118, s: 84, xs: 60 };
 const texts = plan.texts.map((t, i) => ({ ...t, i }));
 for (const t of texts) {
   // Over a chart the words go to a strip under it, smaller, so they never sit on the title or the bars.
-  t.onChart = shots.some(s => (s.type === "bars" || s.type === "line") && t.at < s.end && (t.until ?? 1e9) > s.start);
+  t.onChart = shots.some(s => (s.type === "bars" || s.type === "line") && t.at >= s.start - 0.3 && (t.until ?? 1e9) <= s.end + 0.4);
   if (t.onChart) t.pos = "chart";
   const el = document.createElement("div");
   el.className = `t ${t.style === "kicker" ? "kicker" : t.style === "stamp" ? "stamp big" : t.style === "caption" ? "caption" : "big"} ${t.style === "kicker" || t.style === "caption" ? "" : t.color || "white"}`;
