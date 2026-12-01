@@ -48,31 +48,31 @@ const shotSchema = z.object({
   // assemble
   fillAt: word,
   // newspaper / document
-  masthead: z.string().trim().max(40).optional(),
-  headline: z.string().trim().max(90).optional(),
+  masthead: z.string().trim().max(60).optional(),
+  headline: z.string().trim().max(120).optional(),
   sub: z.string().trim().max(120).optional(),
   date: z.string().trim().max(40).optional(),
   highlightAt: word,
-  title: z.string().trim().max(40).optional(),
-  lines: z.array(z.string().trim().max(60)).max(7).optional(),
-  stamp: z.string().trim().max(24).optional(),
+  title: z.string().trim().max(90).optional(),
+  lines: z.array(z.string().trim().max(90)).max(8).optional(),
+  stamp: z.string().trim().max(40).optional(),
   stampAt: word,
   redact: z.array(z.number().int().min(0).max(6)).max(7).optional(),
   redactAt: word,
   // timeline
-  events: z.array(z.object({ date: z.string().trim().max(24), label: z.string().trim().max(40), at: word })).max(6).optional(),
+  events: z.array(z.object({ date: z.string().trim().max(30), label: z.string().trim().max(60), at: word })).max(6).optional(),
   // bars: a ranked comparison; each bar grows (and its value counts up) on its own cue word
-  bars: z.array(z.object({ label: z.string().trim().max(32), value: z.number(), at: word, country: z.string().trim().max(60).optional(), color: z.enum(["gold", "red", "blue", "green", "white"]).optional() })).max(8).optional(),
+  bars: z.array(z.object({ label: z.string().trim().max(48), value: z.number(), at: word, country: z.string().trim().max(60).optional(), color: z.enum(["gold", "red", "blue", "green", "white"]).optional() })).max(8).optional(),
   // line: a trend drawn left to right, finishing on `endAt`
   points: z.array(z.object({ x: z.string().trim().max(12), y: z.number() })).max(60).optional(),
   endAt: word,
   prefix: z.string().max(6).optional(),
   suffix: z.string().max(12).optional(),
   decimals: z.number().int().min(0).max(2).optional(),
-  note: z.string().trim().max(60).optional(),
+  note: z.string().trim().max(120).optional(),
 });
 const textSchema = z.object({
-  text: z.string().trim().max(80).default(""),
+  text: z.string().trim().max(100).default(""),
   style: z.enum(CINEMA_TEXT_STYLES).default("show"),
   at: word,
   until: word,

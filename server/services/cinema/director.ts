@@ -102,8 +102,9 @@ export async function writeCinemaScript(o: { idea: string; seconds: number; form
   let script: CinemaScript;
   try {
     script = parse(await o.ask(system, prompt, "سكربت الريل"));
-  } catch {
-    script = parse(await o.ask(system, `${prompt}\n\nYour last answer was not valid JSON for the schema. Return ONLY the JSON object.`, "سكربت الريل (إعادة)"));
+  } catch (e) {
+    const why = e instanceof Error ? e.message.replace(/\s+/g, " ").slice(0, 600) : "";
+    script = parse(await o.ask(system, `${prompt}\n\nYour last answer was not valid JSON for the schema${why ? ` (${why})` : ""}. Return ONLY the JSON object.`, "سكربت الريل (إعادة)"));
   }
   const problems = scriptProblems(script, o.seconds);
   if (problems.length) {
@@ -147,7 +148,14 @@ Part: ${k === 0 ? "the cold open (no chapter card)" : `chapter "${ch.title}" —
 What it must say: ${ch.beats.join(" | ")}
 ${prev ? `The previous part ended with: "${prev}" — continue from there, no repetition.` : "This is the very beginning: hook in the first sentence."}
 ${k === outline.chapters.length - 1 ? "This is the last part: land the payoff, then one line inviting the viewer to the next video." : "End on a line that makes the viewer want the next part."}`;
-    const part = await writeCinemaScript({ ...o, idea, seconds: secs });
+    let part: CinemaScript;
+    try {
+      part = await writeCinemaScript({ ...o, idea, seconds: secs });
+    } catch (e) {
+      // One chapter that will not parse is written once more; a film is not lost for one bad answer.
+      await o.log?.(`› الجزء ${k + 1} لم يُكتب صحيحًا — إعادة`);
+      try { part = await writeCinemaScript({ ...o, idea: `${idea}\nKeep every text field short.`, seconds: secs }); } catch { await o.log?.(`✗ الجزء ${k + 1} سقط: ${e instanceof Error ? e.message.slice(0, 120) : e}`); continue; }
+    }
     if (k > 0 && part.lines[0] && !part.lines[0].chapter) part.lines[0].chapter = ch.title.slice(0, 60);
     lines.push(...part.lines);
     await o.log?.(`✓ الجزء ${k + 1}/${outline.chapters.length}: ${ch.title} (${part.lines.length} جملة)`);
