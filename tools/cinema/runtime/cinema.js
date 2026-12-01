@@ -580,7 +580,7 @@ function setText(t, now) {
   const at = t.at, until = t.until ?? plan.duration + 1;
   if (now < at - 0.01 || now > until + 0.45) { el.style.visibility = "hidden"; return; }
   // A word that outlives its moment steps aside while a chart or a front page holds the screen.
-  if (!t.onChart && activeShot && activeShot.start > at + 0.2 && ["bars", "line", "newspaper", "document", "timeline"].includes(activeShot.type)) { el.style.visibility = "hidden"; return; }
+  if (!t.onChart && activeShot && ((activeShot.type === "bars" || activeShot.type === "line") || (activeShot.start > at + 0.2 && ["newspaper", "document", "timeline"].includes(activeShot.type)))) { el.style.visibility = "hidden"; return; }
   el.style.visibility = "visible";
   let op = 1, y = 0, sc = 1, blur = 0, rot = t.rot;
   const e = now - at;
