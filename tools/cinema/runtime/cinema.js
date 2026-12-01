@@ -506,10 +506,13 @@ function photoScale(s, t) {
 }
 
 /* ------------------------------------------------------------------ texts: build and lay out */
-const POS = VERT ? { top: 0.11, upper: 0.24, center: 0.44, lower: 0.64, bottom: 0.78 } : { top: 0.1, upper: 0.24, center: 0.42, lower: 0.62, bottom: 0.76 };
+const POS = VERT ? { top: 0.11, upper: 0.24, center: 0.44, lower: 0.64, bottom: 0.78, chart: 0.84 } : { top: 0.1, upper: 0.24, center: 0.42, lower: 0.62, bottom: 0.76, chart: 0.855 };
 const SIZE = { xl: 230, l: 170, m: 118, s: 84, xs: 60 };
 const texts = plan.texts.map((t, i) => ({ ...t, i }));
 for (const t of texts) {
+  // Over a chart the words go to a strip under it, smaller, so they never sit on the title or the bars.
+  t.onChart = shots.some(s => (s.type === "bars" || s.type === "line") && t.at < s.end && (t.until ?? 1e9) > s.start);
+  if (t.onChart) t.pos = "chart";
   const el = document.createElement("div");
   el.className = `t ${t.style === "kicker" ? "kicker" : t.style === "stamp" ? "stamp big" : t.style === "caption" ? "caption" : "big"} ${t.style === "kicker" || t.style === "caption" ? "" : t.color || "white"}`;
   const inner = document.createElement("span");
@@ -518,7 +521,7 @@ for (const t of texts) {
   el.appendChild(inner);
   if (t.strikeAt != null) { const st = document.createElement("div"); st.className = "strike"; inner.appendChild(st); t.strikeEl = st; }
   if (/^[\d\s.,%$+\-:]+$/.test(t.style === "counter" ? String(t.to) : t.text)) el.style.direction = "ltr";
-  const base = (t.style === "kicker" ? 50 : t.style === "caption" ? 58 : t.style === "stamp" ? 104 : SIZE[t.size || "l"]) * U;
+  const base = Math.min(t.onChart ? 72 : 1e9, t.style === "kicker" ? 50 : t.style === "caption" ? 58 : t.style === "stamp" ? 104 : SIZE[t.size || "l"]) * U;
   el.style.fontSize = base + "px";
   $("texts").appendChild(el);
   t.el = el; t.inner = inner;
@@ -821,11 +824,11 @@ function buildChart(s) {
   el.className = "chart";
   const rtl = plan.lang === "ar";
   if (s.title) { const t = document.createElement("div"); t.className = "ttl"; t.textContent = s.title; t.style.top = H * (VERT ? 0.13 : 0.08) + "px"; t.style.fontSize = (VERT ? 64 : 58) * U + "px"; el.appendChild(t); s.ttl = t; }
-  if (s.note) { const t = document.createElement("div"); t.className = "note"; t.textContent = s.note; t.style.bottom = H * (VERT ? 0.12 : 0.06) + "px"; t.style.fontSize = 30 * U + "px"; el.appendChild(t); }
+  if (s.note) { const t = document.createElement("div"); t.className = "note"; t.textContent = s.note; t.style.bottom = H * (VERT ? 0.06 : 0.025) + "px"; t.style.fontSize = 30 * U + "px"; el.appendChild(t); }
   if (s.type === "bars") {
     const bars = (s.bars || []).slice(0, 8);
     const n = Math.max(1, bars.length);
-    const top = H * (VERT ? 0.24 : 0.22), bottom = H * (VERT ? 0.8 : 0.86);
+    const top = H * (VERT ? 0.24 : 0.2), bottom = H * (VERT ? 0.78 : 0.8);
     const rowH = Math.min((bottom - top) / n, (VERT ? 200 : 120) * U);
     const fs = Math.min(rowH * 0.36, 46 * U);
     const shiftY = ((bottom - top) - n * rowH) / 2;
@@ -852,7 +855,7 @@ function buildChart(s) {
     });
   } else {
     const pts = (s.points || []).slice(0, 60);
-    const x0 = W * (VERT ? 0.1 : 0.1), x1 = W * (VERT ? 0.88 : 0.9), y0 = H * (VERT ? 0.3 : 0.24), y1 = H * (VERT ? 0.72 : 0.8);
+    const x0 = W * (VERT ? 0.1 : 0.1), x1 = W * (VERT ? 0.88 : 0.9), y0 = H * (VERT ? 0.3 : 0.24), y1 = H * (VERT ? 0.7 : 0.74);
     const ys = pts.map(p => p.y);
     let lo = Math.min(...ys), hi = Math.max(...ys);
     if (lo > 0 && hi / Math.max(lo, 1e-9) > 3) lo = 0;

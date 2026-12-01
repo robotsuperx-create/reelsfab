@@ -89,6 +89,8 @@ export function scriptProblems(s: CinemaScript, seconds: number) {
   });
   const types = s.lines.flatMap(l => l.shots.map(sh => sh.type));
   for (let i = 1; i < types.length; i++) if (types[i] === types[i - 1] && types[i] !== "globe" && types[i] !== "photo") out.push(`two "${types[i]}" shots in a row — vary`);
+  const darks = types.filter(t => t === "dark").length;
+  if (types.length >= 6 && darks / types.length > 0.12) out.push(`${darks} of ${types.length} shots are plain dark screens — replace most of them with a photo ("query": the concrete image the sentence evokes, e.g. "cargo ship port", "bank vault", "busy trading floor"), a chart or a globe; keep dark for at most one beat`);
   if (new Set(types).size < Math.min(4, Math.ceil(seconds / 8))) out.push(`only ${new Set(types).size} shot types — use more variety (globe, photo, newspaper, document, timeline, assemble, launch, flag…)`);
   return out;
 }
