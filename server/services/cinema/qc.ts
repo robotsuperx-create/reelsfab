@@ -41,9 +41,21 @@ export function alignWords(expected: string[], heard: string[]) {
 /** Numbers in words and digits are the same thing to a listener: "274" said as "two hundred seventy-four" is fine. */
 const SMALL = "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen".split(" ");
 const NUMWORD = /^(zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand|million|billion|trillion|and|percent|point)$/;
+/** British and American spellings are the same word to the ear. */
+const us = (k: string) => k.replace(/ise/g, "ize").replace(/our/g, "or").replace(/tre$/, "ter").replace(/ll/g, "l");
+/** Words as a listener hears them: "385,000" → "385000", "two-thirds" → "two" "thirds", Whisper's ",000" glued back. */
+export function speechTokens(text: string) {
+  const out: string[] = [];
+  for (const raw of text.replace(/(\d),(?=\d{3}\b)/g, "$1").split(/[\s\-–—]+/)) {
+    if (!raw) continue;
+    if (/^[,.]\d+/.test(raw) && out.length && /\d$/.test(out[out.length - 1])) { out[out.length - 1] += raw.replace(/^,/, ""); continue; }
+    if (wordKey(raw)) out.push(raw);
+  }
+  return out;
+}
 function spokenEq(exp: string, heard: string) {
   const e = wordKey(exp), h = wordKey(heard);
-  if (e === h) return true;
+  if (e === h || us(e) === us(h)) return true;
   // "a hundred" written as words and heard as "100" (or the reverse) is the same thing said.
   if ((/\d/.test(h) && NUMWORD.test(e)) || (/\d/.test(e) && NUMWORD.test(h))) return true;
   if (/^\d+$/.test(e) && SMALL[Number(e)] === h) return true;
@@ -55,10 +67,10 @@ export async function voiceCheck(script: CinemaScript, files: string[], transcri
   const misses: { line: number; expected: string; heard: string }[] = [];
   let errors = 0, total = 0;
   for (let k = 0; k < files.length; k++) {
-    const expected = script.lines[k].say.split(/\s+/).filter(w => wordKey(w));
+    const expected = speechTokens(script.lines[k].say);
     let heard: string[];
     try {
-      heard = (await transcribe(files[k], script.lang)).map(w => w.word.trim()).filter(Boolean);
+      heard = speechTokens((await transcribe(files[k], script.lang)).map(w => w.word.trim()).join(" "));
     } catch (e) {
       return { skipped: `Whisper: ${e instanceof Error ? e.message.slice(0, 120) : e}` };
     }

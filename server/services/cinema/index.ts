@@ -335,7 +335,7 @@ async function runJob(job: CinemaJob, userId: number | null, write?: (job: Cinem
       await say(job, `› بوابة الحقائق لم تكتمل: ${e instanceof Error ? e.message.slice(0, 140) : e}`);
     }
   }
-  const script = cinemaScriptSchema.parse({ ...job.script, format: job.options.format, voice: job.options.voice || job.script.voice, music: job.options.music || job.script.music });
+  const script = cinemaScriptSchema.parse({ ...job.script, format: job.options.format, voice: job.options.voice || job.script.voice, music: job.options.music || job.script.music, ...(job.options.series ? { look: "clean" } : {}) });
   job.script = script;
   job.status = "voicing";
   await say(job, "› الصوت الوثائقي جملة جملة مع توقيت كل كلمة…");

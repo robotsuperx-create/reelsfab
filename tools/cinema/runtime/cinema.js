@@ -37,6 +37,7 @@ $("gl").width = W; $("gl").height = H;
 $("fx").width = W; $("fx").height = H;
 $("grain").width = Math.round(W / 2); $("grain").height = Math.round(H / 2);
 const leakColor = plan.grade === "cold" ? "120,170,255" : "255,170,60";
+if (plan.look === "clean") { $("vig").style.opacity = "0.5"; $("grain").style.opacity = "0.06"; $("leak").style.opacity = "0.1"; }
 $("leak").style.background = `radial-gradient(45% 30% at 85% 15%,rgba(${leakColor},.55),rgba(0,0,0,0) 70%),radial-gradient(40% 25% at 10% 90%,rgba(212,175,55,.35),rgba(0,0,0,0) 70%)`;
 
 /* ------------------------------------------------------------------ data */
@@ -192,15 +193,17 @@ const escHtml = v => String(v ?? "").replace(/[<>&]/g, "");
 // moved: near things (the person) slide and grow differently from far ones (the wall behind), like a real dolly.
 const photoScene = new THREE.Scene();
 const orthoCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
-const TINTS = { sepia: 0, bw: 1, gold: 2, red: 3, cold: 4, none: 5 };
+const TINTS = { sepia: 0, bw: 1, gold: 2, red: 3, cold: 4, none: 5, natural: 6 };
+const CLEAN = plan.look === "clean";
+const DEF_TINT = CLEAN ? "natural" : "sepia";
 const photoMat = new THREE.ShaderMaterial({
-  uniforms: { map: { value: null }, depthMap: { value: null }, win: { value: new THREE.Vector2(1, 1) }, center: { value: new THREE.Vector2(0.5, 0.5) }, zoom: { value: 1.15 }, dolly: { value: 0 }, focus: { value: 0.7 }, shift: { value: new THREE.Vector2() }, blur: { value: 0.004 }, tint: { value: 0 }, aspect: { value: W / H } },
+  uniforms: { map: { value: null }, depthMap: { value: null }, win: { value: new THREE.Vector2(1, 1) }, center: { value: new THREE.Vector2(0.5, 0.5) }, zoom: { value: 1.15 }, dolly: { value: 0 }, focus: { value: 0.7 }, shift: { value: new THREE.Vector2() }, blur: { value: 0.004 }, tint: { value: 0 }, shadow: { value: 0.5 }, aspect: { value: W / H } },
   vertexShader: "varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }",
   fragmentShader: `
 precision highp float;
 uniform sampler2D map, depthMap;
 uniform vec2 win, center, shift;
-uniform float zoom, dolly, focus, blur, tint, aspect;
+uniform float zoom, dolly, focus, blur, tint, aspect, shadow;
 varying vec2 vUv;
 vec3 grade(vec3 c) {
   float l = dot(c, vec3(.299, .587, .114));
@@ -209,7 +212,8 @@ vec3 grade(vec3 c) {
   else if (tint < 2.5) { c = mix(c, vec3(l), .45) * vec3(1.14, .98, .70); c = (c - .5) * 1.12 + .5; }
   else if (tint < 3.5) { c = vec3((l - .5) * 1.25 + .5) * .9; }
   else if (tint < 4.5) { c = mix(c, vec3(l), .6) * vec3(.86, .96, 1.1); c = (c - .5) * 1.15 + .5; }
-  else { c = (c - .5) * 1.08 + .5; }
+  else if (tint < 5.5) { c = (c - .5) * 1.08 + .5; }
+  else { c = mix(vec3(l), c, 1.12); c = (c - .5) * 1.05 + .5; }
   return clamp(c, 0., 1.);
 }
 void main() {
@@ -234,7 +238,7 @@ void main() {
   }
   c = grade(c);
   // The subject keeps the light, the background falls into shadow.
-  c *= mix(.5, 1., smoothstep(focus - .5, focus - .02, dr));
+  c *= mix(shadow, 1., smoothstep(focus - .5, focus - .02, dr));
   gl_FragColor = vec4(c, 1.);
 }`,
   depthTest: false,
@@ -267,7 +271,8 @@ function drawDepthPhoto(s, t) {
   u.zoom.value = c.zoom; u.dolly.value = c.dolly; u.focus.value = s.focusDepth;
   u.shift.value.set(c.sx, c.sy);
   u.aspect.value = s.imgAspect;
-  u.tint.value = TINTS[s.tint || "sepia"] ?? 0;
+  u.tint.value = TINTS[s.tint || DEF_TINT] ?? 0;
+  u.shadow.value = CLEAN ? 0.8 : 0.5;
   const tm = renderer.toneMapping; renderer.toneMapping = THREE.NoToneMapping;
   renderer.render(photoScene, orthoCam);
   renderer.toneMapping = tm;
@@ -299,8 +304,8 @@ for (const s of shots) {
   if (s.type === "photo") {
     const box = document.createElement("div");
     box.className = "photo";
-    const tint = { sepia: "grayscale(1) sepia(.55) brightness(.5) blur(7px)", bw: "grayscale(1) contrast(1.2) brightness(.45) blur(6px)", gold: "grayscale(.6) sepia(.8) saturate(1.3) brightness(.5) blur(7px)", red: "grayscale(1) brightness(.42) blur(6px)", cold: "grayscale(.7) brightness(.45) hue-rotate(180deg) saturate(.6) blur(6px)", none: "brightness(.6) blur(5px)" }[s.tint || "sepia"];
-    const tintCut = { sepia: "grayscale(.85) sepia(.4) contrast(1.18) brightness(.98)", bw: "grayscale(1) contrast(1.25)", gold: "grayscale(.5) sepia(.6) saturate(1.25) contrast(1.12)", red: "grayscale(1) contrast(1.25) brightness(.9)", cold: "grayscale(.6) contrast(1.15)", none: "contrast(1.08)" }[s.tint || "sepia"];
+    const tint = { sepia: "grayscale(1) sepia(.55) brightness(.5) blur(7px)", bw: "grayscale(1) contrast(1.2) brightness(.45) blur(6px)", gold: "grayscale(.6) sepia(.8) saturate(1.3) brightness(.5) blur(7px)", red: "grayscale(1) brightness(.42) blur(6px)", cold: "grayscale(.7) brightness(.45) hue-rotate(180deg) saturate(.6) blur(6px)", none: "brightness(.6) blur(5px)", natural: "brightness(.78) saturate(1.1) blur(5px)" }[s.tint || DEF_TINT];
+    const tintCut = { sepia: "grayscale(.85) sepia(.4) contrast(1.18) brightness(.98)", bw: "grayscale(1) contrast(1.25)", gold: "grayscale(.5) sepia(.6) saturate(1.25) contrast(1.12)", red: "grayscale(1) contrast(1.25) brightness(.9)", cold: "grayscale(.6) contrast(1.15)", none: "contrast(1.08)", natural: "saturate(1.08) contrast(1.05)" }[s.tint || DEF_TINT];
     if (s.depth) {
       try {
         const [tex, depthTex, dImg] = await Promise.all([loadTex(s.img), loadTex(s.depth), loadImg(s.depth)]);
@@ -320,7 +325,7 @@ for (const s of shots) {
     if (s.cut) { const c = document.createElement("img"); c.src = s.cut; c.style.filter = tintCut; c.style.objectPosition = `50% ${(s.focusY ?? 0.35) * 100}%`; box.appendChild(c); s.cutEl = c; }
     const shade = document.createElement("div");
     shade.className = "shade";
-    shade.style.background = (s.tint === "red" ? "linear-gradient(180deg,rgba(90,0,0,.55),rgba(10,0,0,.2) 45%,rgba(0,0,0,.88))," : "") + "radial-gradient(75% 60% at 50% 40%,rgba(0,0,0,0),rgba(5,4,2,.78) 100%),linear-gradient(180deg,rgba(0,0,0,.55),rgba(0,0,0,0) 30%,rgba(0,0,0,0) 58%,rgba(0,0,0,.85))";
+    shade.style.background = (s.tint === "red" ? "linear-gradient(180deg,rgba(90,0,0,.55),rgba(10,0,0,.2) 45%,rgba(0,0,0,.88))," : "") + (CLEAN ? "radial-gradient(80% 70% at 50% 40%,rgba(0,0,0,0),rgba(0,0,0,.35) 100%),linear-gradient(180deg,rgba(0,0,0,.35),rgba(0,0,0,0) 26%,rgba(0,0,0,0) 62%,rgba(0,0,0,.6))" : "radial-gradient(75% 60% at 50% 40%,rgba(0,0,0,0),rgba(5,4,2,.78) 100%),linear-gradient(180deg,rgba(0,0,0,.55),rgba(0,0,0,0) 30%,rgba(0,0,0,0) 58%,rgba(0,0,0,.85))");
     box.appendChild(shade);
     $("photos").appendChild(box);
     s.box = box;

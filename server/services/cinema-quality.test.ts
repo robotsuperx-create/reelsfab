@@ -57,3 +57,11 @@ describe("quality gates", () => {
     expect(stamp(3725)).toBe("1:02:05");
   });
 });
+
+import { speechTokens } from "./cinema/qc";
+describe("speech tokens", () => {
+  it("reads numbers and hyphens like a listener", () => {
+    expect(speechTokens("about 385,000 kilometres, two-thirds of it")).toEqual(["about", "385000", "kilometres,", "two", "thirds", "of", "it"]);
+    expect(speechTokens("385 ,000 km")).toEqual(["385000", "km"]);
+  });
+});

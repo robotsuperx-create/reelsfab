@@ -17,7 +17,13 @@ export const RETENTION_RULES = `RETENTION (non-negotiable)
 - Within the first 15 seconds promise the payoff ("by the end you'll know …") and keep that promise at the end.
 - Every 20–30 seconds a re-hook: a turn, a surprise, a question the next part answers, or a stakes reminder. Never two calm minutes in a row.
 - Never invent statistics about the viewer ("only 2% of people get this right") or anything else: a claim you cannot source is not written.
-- End on the payoff, then one short line that sends the viewer to the next episode (no "like and subscribe").`;
+- End on the payoff, then one short line that sends the viewer to the next episode (no "like and subscribe").
+
+LOOK (this channel is bright and clean, not a dark political documentary)
+- Never use the "dark" shot. Every beat gets a picture, a chart, a timeline, a globe or a card.
+- No "tint" on photos except real archive photos (then "bw" or "sepia"); colour photos stay natural.
+- A globe gets a "country" only when the story is about that country; for space, climate or the whole planet leave "country" out (no highlighted country).
+- Photos: concrete, bright, sharp subjects ("query": "full moon over ocean", "astronaut on the moon", "nokia 3310 phone"), never vague moods.`;
 
 export const SERIES_RULES: Record<CinemaSeries, string> = {
   quiz: `SERIES: QUIZ SHOW (general knowledge, for a Western audience 25–65)

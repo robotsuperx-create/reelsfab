@@ -40,7 +40,7 @@ const shotSchema = z.object({
   wiki: z.string().trim().max(120).optional(),
   query: z.string().trim().max(80).optional(),
   cutout: z.boolean().optional(),
-  tint: z.enum(["sepia", "bw", "gold", "red", "cold", "none"]).optional(),
+  tint: z.enum(["sepia", "bw", "gold", "red", "cold", "none", "natural"]).optional(),
   motion: z.enum(["in", "out", "left", "right"]).optional(),
   cracksAt: word,
   shatterAt: word,
@@ -99,6 +99,8 @@ export const cinemaScriptSchema = z.object({
   voice: z.string().max(60).optional(),
   music: z.enum(CINEMA_MUSIC).default("epic"),
   grade: z.enum(["warm", "cold"]).default("warm"),
+  /** "documentary": dark, graded, grainy (political/history). "clean": bright natural photos, light grain (quiz, science, business). */
+  look: z.enum(["documentary", "clean"]).default("documentary"),
   lines: z.array(z.object({
     say: z.string().trim().min(1).max(400),
     /** Opens a new chapter of a long video: a chapter card shows this title on the line's first word. */
@@ -140,7 +142,7 @@ export function findWord(words: string[], cue: string | undefined, from = 0) {
 }
 
 export type CompiledPlan = {
-  w: number; h: number; duration: number; lang: string; grade: string;
+  w: number; h: number; duration: number; lang: string; grade: string; look: string;
   lineStarts: number[];
   shots: Record<string, unknown>[];
   texts: Record<string, unknown>[];
@@ -327,7 +329,7 @@ export function compileCinema(script: CinemaScript, timings: LineTiming[], opts?
     if (s.need) needs.push({ shot: k, ...(s.need as object) });
     delete s.need;
   });
-  return { w, h, duration, lang: script.lang, grade: script.grade, lineStarts, shots, texts, cues: cues.filter(c => c.t >= 0 && c.t < duration).sort((a, b) => a.t - b.t), needs };
+  return { w, h, duration, lang: script.lang, grade: script.grade, look: script.look, lineStarts, shots, texts, cues: cues.filter(c => c.t >= 0 && c.t < duration).sort((a, b) => a.t - b.t), needs };
 }
 
 /** Estimated word timings (no voice engine): Arabic ≈ 2.4 words/s, Latin ≈ 2.9. Each word by its letters. */
