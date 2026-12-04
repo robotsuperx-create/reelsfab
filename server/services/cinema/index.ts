@@ -440,9 +440,16 @@ async function runJob(job: CinemaJob, userId: number | null, write?: (job: Cinem
         const top = [...(pictures.length ? pictures : visual.frames)].sort((a, b) => b.score - a.score)[0];
         const k = visual.frames.indexOf(top);
         best = await readFile(join(dir, `qc${k}.jpg`)).catch(() => undefined);
-        // A bigger frame for the thumbnail than the critic's copy.
+        // The thumbnail is built on the shot's own photo when it has one (a video frame already carries the
+        // video's words, which would fight the thumbnail's), otherwise on a bigger frame than the critic's copy.
+        const shot = (plan.shots as { start: number; end: number; img?: string }[]).find(sh => top.t >= sh.start && top.t < sh.end);
+        const photo = shot?.img && !/\.svg$/i.test(shot.img) ? join(dir, shot.img.replace(/^\//, "")) : null;
         try {
-          await run("ffmpeg", ["-y", "-v", "error", "-ss", String(top.t), "-i", final, "-frames:v", "1", "-vf", "scale=1280:-2", "-q:v", "2", join(dir, "best.jpg")]);
+          if (photo && existsSync(photo)) {
+            await run("ffmpeg", ["-y", "-v", "error", "-i", photo, "-vf", "scale=1280:720:force_original_aspect_ratio=increase,crop=1280:720", "-q:v", "2", join(dir, "best.jpg")]);
+          } else {
+            await run("ffmpeg", ["-y", "-v", "error", "-ss", String(top.t), "-i", final, "-frames:v", "1", "-vf", "scale=1280:-2", "-q:v", "2", join(dir, "best.jpg")]);
+          }
           best = await readFile(join(dir, "best.jpg"));
         } catch { /* keep the small one */ }
       }
