@@ -18,7 +18,13 @@ import { designSoundtrack, type Cue } from "../../worker/sound/soundtrack";
 import { countryInfo } from "../code-maps";
 import { importWikiImage } from "../code-media";
 import { importStockPhoto, searchStockPhotos } from "../stock";
-import { recordCinema } from "./recorder";
+import { recordCinema, CINEMA_LIBS } from "./recorder";
+import type { CinemaSeries } from "../../../shared/cinema-series";
+import { agentEngines, ask } from "../code-agent";
+import { transcribeLocal } from "../video-understanding";
+import { factCheck, type FactReport } from "./factcheck";
+import { fileCheck, verdictOf, visualCheck, voiceCheck, writeRights, type QcReport } from "./qc";
+import { writePackage, type PublishPackage } from "./package";
 
 const run = promisify(execFile);
 const PY = process.platform === "win32" ? "python" : "python3";
@@ -27,12 +33,15 @@ const TOOLS = resolve(process.cwd(), "tools", "cinema");
 export type CinemaJob = {
   id: string;
   idea: string;
-  status: "writing" | "voicing" | "pictures" | "recording" | "mixing" | "done" | "failed";
+  status: "queued" | "writing" | "checking" | "voicing" | "pictures" | "recording" | "mixing" | "reviewing" | "done" | "failed";
   progress: number;
   log: string[];
   error?: string;
   script?: CinemaScript;
-  options: { format: "9:16" | "16:9"; seconds: number; voice?: string; engine?: CodeAgentEngine; music?: string };
+  options: { format: "9:16" | "16:9"; seconds: number; voice?: string; engine?: CodeAgentEngine; music?: string; series?: CinemaSeries; facts?: boolean; review?: boolean };
+  facts?: FactReport;
+  qc?: QcReport;
+  package?: PublishPackage;
   video?: string;
   poster?: string;
   createdAt: string;
@@ -271,20 +280,36 @@ async function mix(dir: string, files: string[], starts: number[], cues: Cue[], 
 
 /* ------------------------------------------------------------------ the job */
 
+/** One video at a time: a recorder and Whisper on the same machine at once would slow both to a crawl. */
+let chain: Promise<void> = Promise.resolve();
+let waiting = 0;
+
 export async function startCinemaJob(input: { idea: string; script?: CinemaScript; options: CinemaJob["options"]; userId: number | null; write?: (job: CinemaJob) => Promise<CinemaScript> }) {
   const id = `${new Date().toISOString().slice(0, 10)}-${Math.random().toString(36).slice(2, 8)}`;
   const now = new Date().toISOString();
-  const job: CinemaJob = { id, idea: input.idea, status: input.script ? "voicing" : "writing", progress: 0, log: [], options: input.options, script: input.script, createdAt: now, updatedAt: now };
+  const job: CinemaJob = { id, idea: input.idea, status: "queued", progress: 0, log: [], options: input.options, script: input.script, createdAt: now, updatedAt: now };
+  if (waiting || running.size) job.log.push(`${now.slice(11, 19)} › في الطابور (${waiting + running.size} قبله)`);
   await save(job);
-  running.add(id);
-  void runJob(job, input.userId, input.write)
-    .catch(async e => {
-      job.status = "failed";
-      job.error = e instanceof Error ? e.message : String(e);
-      await say(job, `✗ ${job.error.slice(0, 300)}`).catch(() => undefined);
-    })
-    .finally(() => running.delete(id));
+  waiting++;
+  chain = chain.then(async () => {
+    waiting--;
+    running.add(id);
+    job.status = input.script ? "voicing" : "writing";
+    await runJob(job, input.userId, input.write)
+      .catch(async e => {
+        job.status = "failed";
+        job.error = e instanceof Error ? e.message : String(e);
+        await say(job, `✗ ${job.error.slice(0, 300)}`).catch(() => undefined);
+      })
+      .finally(() => running.delete(id));
+  });
   return { id };
+}
+
+async function engineFor(job: CinemaJob): Promise<CodeAgentEngine | null> {
+  if (job.options.engine) return job.options.engine;
+  const e = await agentEngines();
+  return e.claudeCode ? "claude-code" : e.api ? "api" : null;
 }
 
 async function runJob(job: CinemaJob, userId: number | null, write?: (job: CinemaJob) => Promise<CinemaScript>) {
@@ -294,6 +319,21 @@ async function runJob(job: CinemaJob, userId: number | null, write?: (job: Cinem
     await say(job, "› المخرج يكتب التعليق ويختار لقطة لكل جملة…");
     job.script = cinemaScriptSchema.parse(await write(job));
     await say(job, `✓ «${job.script.title}» — ${job.script.lines.length} جملة`);
+  }
+  const engine = await engineFor(job);
+  const askText = (system: string, prompt: string, what: string) => ask(engine!, system, prompt, { id: 0, userId, what, refType: "cinema" });
+  // Fact gate: on by default for written scripts, before a single word is voiced.
+  if (engine && job.options.facts !== false && !job.facts) {
+    job.status = "checking";
+    await say(job, "› بوابة الحقائق: كل رقم واسم وجواب يُقارن بمقال ويكيبيديا…");
+    try {
+      const checked = await factCheck(job.script, askText, l => say(job, l));
+      job.script = checked.script;
+      job.facts = checked.report;
+      if (checked.report.fixed) await say(job, "✓ السكربت صُحّح من المصادر");
+    } catch (e) {
+      await say(job, `› بوابة الحقائق لم تكتمل: ${e instanceof Error ? e.message.slice(0, 140) : e}`);
+    }
   }
   const script = cinemaScriptSchema.parse({ ...job.script, format: job.options.format, voice: job.options.voice || job.script.voice, music: job.options.music || job.script.music });
   job.script = script;
@@ -327,6 +367,44 @@ async function runJob(job: CinemaJob, userId: number | null, write?: (job: Cinem
   await run("ffmpeg", ["-y", "-v", "error", "-i", join(dir, "silent.mp4"), "-i", join(dir, "mix.wav"), "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-c:a", "aac", "-b:a", "256k", "-shortest", "-movflags", "+faststart", final]);
   await run("ffmpeg", ["-y", "-v", "error", "-ss", String(Math.min(2.5, plan.duration / 3)), "-i", final, "-frames:v", "1", "-q:v", "3", join(dir, "poster.jpg")]);
   if (credits.length) await writeFile(join(dir, "credits.txt"), [...new Set(credits)].join("\n"));
+  await writeRights(dir, { voice: script.voice || (script.lang === "en" ? "en-US-AndrewNeural" : "ar-SA-HamedNeural"), credits: [...new Set(credits)], libs: ["three.js (MIT)", "postprocessing (Zlib)", "topojson-client (ISC)", ...Object.keys(CINEMA_LIBS).filter(k => !/three|postprocessing|topojson|countries/.test(k))] });
+  if (job.options.review !== false) {
+    job.status = "reviewing";
+    await say(job, "› الفحص الأخير: يسمع الصوت من جديد، يقيس الملف، والناقد يشاهد لقطة من كل مشهد…");
+    let best: Buffer | undefined;
+    try {
+      const voiceQc = await voiceCheck(script, voice.files, (f, lang) => transcribeLocal(f, lang === "ar" ? "arabic" : "english"));
+      const fileQc = await fileCheck(final);
+      const visual = engine
+        ? await visualCheck(final, dir, plan.shots as { type: string; start: number; end: number }[], (system, prompt, what, images) => ask(engine, system, prompt, { id: 0, userId, what, refType: "cinema" }, images))
+        : { skipped: "لا عقل متاح" };
+      const v = verdictOf(voiceQc, fileQc, visual, plan.duration);
+      job.qc = { verdict: v.verdict, notes: v.notes, voice: voiceQc, file: fileQc, visual, at: new Date().toISOString() };
+      await writeFile(join(dir, "qc.json"), JSON.stringify(job.qc, null, 1));
+      await say(job, `${v.verdict === "pass" ? "✓" : "›"} الفحص: ${v.verdict === "pass" ? "سليم" : v.verdict === "check" ? `${v.notes.length} ملاحظة تستحق نظرة` : "يحتاج إصلاحًا"}${"average" in visual ? ` — الناقد ${visual.average}/10` : ""}`);
+      if ("frames" in visual && visual.frames.length) {
+        const top = [...visual.frames].sort((a, b) => b.score - a.score)[0];
+        const k = visual.frames.indexOf(top);
+        best = await readFile(join(dir, `qc${k}.jpg`)).catch(() => undefined);
+        // A bigger frame for the thumbnail than the critic's copy.
+        try {
+          await run("ffmpeg", ["-y", "-v", "error", "-ss", String(top.t), "-i", final, "-frames:v", "1", "-vf", "scale=1280:-2", "-q:v", "2", join(dir, "best.jpg")]);
+          best = await readFile(join(dir, "best.jpg"));
+        } catch { /* keep the small one */ }
+      }
+      for (let k = 0; k < 24; k++) await unlink(join(dir, `qc${k}.jpg`)).catch(() => undefined);
+    } catch (e) {
+      await say(job, `› الفحص الأخير لم يكتمل: ${e instanceof Error ? e.message.slice(0, 160) : e}`);
+    }
+    if (engine) {
+      try {
+        job.package = await writePackage({ dir, script, lineStarts, duration: plan.duration, sources: job.facts?.sources ?? [], credits, bestFrame: best ?? (await readFile(join(dir, "poster.jpg")).catch(() => undefined)), ask: askText });
+        await say(job, `✓ حزمة النشر: «${job.package.title}»${job.package.thumbnail ? " + صورة مصغّرة" : ""}`);
+      } catch (e) {
+        await say(job, `› حزمة النشر لم تُكتب: ${e instanceof Error ? e.message.slice(0, 140) : e}`);
+      }
+    }
+  }
   // Keep only the finished reel: the silent picture and the stems are big and can be made again.
   for (const f of ["silent.mp4", "mix.wav", "bed.wav"]) await unlink(join(dir, f)).catch(() => undefined);
   job.video = `/api/output/cinema/${job.id}/final.mp4`;

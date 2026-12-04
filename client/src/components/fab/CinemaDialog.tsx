@@ -7,12 +7,17 @@ import { Textarea } from "@/components/ui/textarea";
 import { trpc } from "@/lib/trpc";
 import { cn } from "@/lib/utils";
 import { CINEMA_VOICES } from "@shared/cinema";
-import { Clapperboard, Download, RefreshCw } from "lucide-react";
+import { CINEMA_SERIES, CINEMA_SERIES_INFO, type CinemaSeries } from "@shared/cinema-series";
+import { CopyButton } from "@/components/fab/common";
+import { CircleAlert, CircleCheck, Clapperboard, Download, RefreshCw, TriangleAlert } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
 const STATUS: Record<string, string> = {
+  queued: "في الطابور",
   writing: "المخرج يكتب",
+  checking: "بوابة الحقائق",
+  reviewing: "الفحص الأخير وحزمة النشر",
   voicing: "الصوت",
   pictures: "الصور والبلدان",
   recording: "الرسم إطارًا إطارًا",
@@ -32,10 +37,22 @@ export function CinemaDialog({ open, onOpenChange }: { open: boolean; onOpenChan
   const [format, setFormat] = useState<"9:16" | "16:9">("9:16");
   const [voice, setVoice] = useState<string>(CINEMA_VOICES[0].id);
   const [jobId, setJobId] = useState<string | null>(null);
+  const [series, setSeries] = useState<CinemaSeries | "">("");
+  const [batchMode, setBatchMode] = useState(false);
+  const [facts, setFacts] = useState(true);
+  const pickSeries = (v: CinemaSeries | "") => {
+    setSeries(v);
+    if (v) { setFormat("16:9"); setSeconds(String(CINEMA_SERIES_INFO[v].seconds)); setVoice(CINEMA_SERIES_INFO[v].voice); }
+  };
+  const ideas = idea.split(/\n+/).map(x => x.trim()).filter(x => x.length >= 8);
   const list = trpc.cinema.list.useQuery(undefined, { enabled: open, refetchInterval: open ? 4000 : false });
   const job = trpc.cinema.get.useQuery({ id: jobId ?? "" }, { enabled: !!jobId && open, refetchInterval: q => (q.state.data && ["done", "failed"].includes(q.state.data.status) ? false : 2000) });
   const start = trpc.cinema.start.useMutation({
     onSuccess: r => { setJobId(r.id); toast.success("بدأ المخرج — الريل يُصنع على حاسوبك"); list.refetch(); },
+    onError: e => toast.error(e.message),
+  });
+  const batch = trpc.cinema.batch.useMutation({
+    onSuccess: r => { setJobId(r.ids[0] ?? null); toast.success(`${r.ids.length} حلقات في الطابور — تُصنع واحدة بعد الأخرى`); list.refetch(); },
     onError: e => toast.error(e.message),
   });
   useEffect(() => {
@@ -58,6 +75,21 @@ export function CinemaDialog({ open, onOpenChange }: { open: boolean; onOpenChan
         <div className="grid min-h-0 flex-1 gap-4 overflow-y-auto p-4 md:grid-cols-[minmax(0,1fr)_300px]">
           <div className="space-y-3">
             <Textarea value={idea} onChange={e => setIdea(e.target.value)} placeholder="مثال: إيران منذ 1979 محاصرة من العالم كله ومع ذلك لم تنكسر، صنعت صواريخها ووصلت للفضاء — أنا معها، هذه قناتي وهذا رأيي" className="min-h-[150px] text-sm leading-6" />
+            <div className="space-y-1.5">
+              <Label>السلسلة</Label>
+              <div className="flex flex-wrap gap-1.5" role="radiogroup" aria-label="السلسلة">
+                {(["", ...CINEMA_SERIES] as const).map(v => (
+                  <button key={v || "none"} type="button" role="radio" aria-checked={series === v} onClick={() => pickSeries(v)} title={v ? CINEMA_SERIES_INFO[v].hint : "فكرة حرة"}
+                    className={cn("rounded-full border px-3 py-1 text-xs", series === v ? "border-tally bg-tally/15 text-foreground" : "border-border text-muted-foreground hover:border-tally/60")}>
+                    {v ? CINEMA_SERIES_INFO[v].label : "حرّة"}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div className="flex flex-wrap gap-4 text-xs">
+              <label className="flex items-center gap-2"><input type="checkbox" checked={batchMode} onChange={e => setBatchMode(e.target.checked)} /> دفعة: كل سطر حلقة</label>
+              <label className="flex items-center gap-2"><input type="checkbox" checked={facts} onChange={e => setFacts(e.target.checked)} /> بوابة الحقائق (ويكيبيديا)</label>
+            </div>
             <div className="grid gap-3 sm:grid-cols-3">
               <div className="space-y-1.5">
                 <Label>المدة</Label>
@@ -81,18 +113,54 @@ export function CinemaDialog({ open, onOpenChange }: { open: boolean; onOpenChan
                 </Select>
               </div>
             </div>
-            <Button className="w-full bg-tally font-bold text-black hover:bg-tally/90" disabled={idea.trim().length < 8 || start.isPending || busy} onClick={() => start.mutate({ idea, seconds: Number(seconds), format, voice })}>
-              {start.isPending || busy ? <RefreshCw className="animate-spin" /> : <Clapperboard />} اصنع الريل
+            <Button className="w-full bg-tally font-bold text-black hover:bg-tally/90" disabled={(batchMode ? !ideas.length : idea.trim().length < 8) || start.isPending || batch.isPending}
+              onClick={() => {
+                const common = { seconds: Number(seconds), format, voice, series: series || undefined, facts };
+                if (batchMode) batch.mutate({ ...common, ideas: ideas.slice(0, 20) });
+                else start.mutate({ ...common, idea });
+              }}>
+              {start.isPending || batch.isPending ? <RefreshCw className="animate-spin" /> : <Clapperboard />} {batchMode ? `اصنع ${ideas.length || ""} حلقات` : busy ? "أضف للطابور" : "اصنع الفيديو"}
             </Button>
             {j && (
               <div className={cn("rounded-xl border p-3 text-xs", j.status === "failed" ? "border-stop/40 bg-stop/10" : "border-tally/30 bg-tally/5")}>
                 <div className="flex items-center justify-between font-semibold"><span>{STATUS[j.status] ?? j.status}</span>{j.status === "recording" && <span className="num">{j.progress}%</span>}</div>
-                {busy && <Progress className="mt-2 h-1.5" value={j.status === "recording" ? j.progress : ({ writing: 8, voicing: 20, pictures: 32, mixing: 96 } as Record<string, number>)[j.status] ?? 50} />}
+                {busy && <Progress className="mt-2 h-1.5" value={j.status === "recording" ? j.progress : ({ queued: 0, writing: 8, checking: 14, voicing: 20, pictures: 32, mixing: 90, reviewing: 96 } as Record<string, number>)[j.status] ?? 50} />}
                 <div className="mt-2 max-h-40 space-y-0.5 overflow-y-auto font-mono text-[11px] text-muted-foreground">{j.log.slice(-10).map((l, i) => <div key={i}>{l}</div>)}</div>
                 {j.video && (
                   <div className="mt-3">
                     <video key={j.video} src={j.video} poster={j.poster} controls playsInline className={cn("mx-auto rounded-lg bg-black", j.options.format === "9:16" ? "max-h-[60vh]" : "w-full")} />
                     <Button asChild size="sm" variant="secondary" className="mt-2"><a href={j.video} download={`${j.script?.title ?? "reel"}.mp4`}><Download /> تنزيل MP4</a></Button>
+                  </div>
+                )}
+                {j.qc && (
+                  <div className="mt-3 rounded-lg border border-border p-2">
+                    <div className="flex items-center gap-2 font-semibold">
+                      {j.qc.verdict === "pass" ? <CircleCheck className="size-4 text-tally" /> : j.qc.verdict === "check" ? <TriangleAlert className="size-4 text-amber-400" /> : <CircleAlert className="size-4 text-stop" />}
+                      الفحص: {j.qc.verdict === "pass" ? "سليم" : j.qc.verdict === "check" ? "شاهد هذه النقاط قبل النشر" : "يحتاج إصلاحًا"}
+                      {"average" in j.qc.visual && <span className="num text-muted-foreground">· الناقد {j.qc.visual.average}/10</span>}
+                      {"wer" in j.qc.voice && <span className="num text-muted-foreground">· مطابقة الصوت {Math.round((1 - j.qc.voice.wer) * 100)}%</span>}
+                      {j.qc.file.lufs != null && <span className="num text-muted-foreground">· {j.qc.file.lufs} LUFS</span>}
+                    </div>
+                    {j.qc.notes.length > 0 && <ul className="mt-1 list-disc space-y-0.5 ps-5 text-[12px] leading-5">{j.qc.notes.slice(0, 12).map((n, i) => <li key={i}>{n}</li>)}</ul>}
+                  </div>
+                )}
+                {j.facts && (
+                  <details className="mt-2"><summary className="cursor-pointer text-muted-foreground">الحقائق: {j.facts.claims.filter(c => c.verdict === "supported").length}/{j.facts.claims.length} مدعومة{j.facts.fixed ? " — صُحّح السكربت" : ""}</summary>
+                    <ul className="mt-1 space-y-1 text-[12px] leading-5">{j.facts.claims.map((c, i) => <li key={i}><span className={c.verdict === "supported" ? "text-tally" : c.verdict === "contradicted" ? "text-stop" : "text-amber-400"}>{c.verdict === "supported" ? "✓" : c.verdict === "contradicted" ? "✗" : "؟"}</span> {c.claim}{c.note && c.verdict !== "supported" ? ` — ${c.note}` : ""}</li>)}</ul>
+                  </details>
+                )}
+                {j.package && (
+                  <div className="mt-3 space-y-2 rounded-lg border border-border p-2">
+                    <div className="font-semibold">حزمة النشر</div>
+                    {j.package.thumbnail && <img src={`/api/output/cinema/${j.id}/${j.package.thumbnail}`} alt="الصورة المصغّرة" className="w-full max-w-sm rounded-md" />}
+                    <div className="text-sm font-medium">{j.package.title}</div>
+                    <div className="flex flex-wrap gap-2">
+                      <CopyButton text={j.package.title} label="نسخ العنوان" variant="secondary" />
+                      <CopyButton text={j.package.description} label="نسخ الوصف" variant="secondary" />
+                      <CopyButton text={j.package.tags.join(", ")} label="نسخ الوسوم" variant="secondary" />
+                      {j.package.thumbnail && <Button asChild size="sm" variant="secondary"><a href={`/api/output/cinema/${j.id}/${j.package.thumbnail}`} download><Download /> الصورة المصغّرة</a></Button>}
+                    </div>
+                    {j.package.hooks.length > 0 && <div className="text-[12px] leading-5 text-muted-foreground">بدايات للتجربة: {j.package.hooks.map(h => `«${h}»`).join(" · ")}</div>}
                   </div>
                 )}
                 {j.script && (

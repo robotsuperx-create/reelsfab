@@ -443,6 +443,7 @@ for (const s of shots) {
     s.el = el;
   }
   if (s.type === "bars" || s.type === "line") buildChart(s);
+  if (s.type === "quiz") buildQuiz(s);
   if (s.type === "flag") {
     const img = await loadImg(s.flag);
     const c = document.createElement("canvas"); c.width = 2100; c.height = 1200;
@@ -580,7 +581,7 @@ function setText(t, now) {
   const at = t.at, until = t.until ?? plan.duration + 1;
   if (now < at - 0.01 || now > until + 0.45) { el.style.visibility = "hidden"; return; }
   // A word that outlives its moment steps aside while a chart or a front page holds the screen.
-  if (!t.onChart && activeShot && ((activeShot.type === "bars" || activeShot.type === "line") || (activeShot.start > at + 0.2 && ["newspaper", "document", "timeline"].includes(activeShot.type)))) { el.style.visibility = "hidden"; return; }
+  if (!t.onChart && activeShot && ((activeShot.type === "bars" || activeShot.type === "line" || activeShot.type === "quiz") || (activeShot.start > at + 0.2 && ["newspaper", "document", "timeline"].includes(activeShot.type)))) { el.style.visibility = "hidden"; return; }
   el.style.visibility = "visible";
   let op = 1, y = 0, sc = 1, blur = 0, rot = t.rot;
   const e = now - at;
@@ -913,6 +914,73 @@ function drawChart(s, t) {
   }
 }
 function hideCard(s) { if (s.el) s.el.style.visibility = "hidden"; }
+/* ------------------------------------------------------------------ quiz: question, options, countdown, reveal */
+function buildQuiz(s) {
+  const rtl = plan.lang === "ar";
+  const esc = v => String(v ?? "").replace(/[<>&]/g, "");
+  const letters = rtl ? ["أ", "ب", "ج", "د"] : ["A", "B", "C", "D"];
+  const opts = (s.options || []).slice(0, 4);
+  const el = document.createElement("div");
+  el.className = "quiz" + (VERT ? " v" : "") + (opts.length <= 2 ? " two" : "");
+  el.style.direction = rtl ? "rtl" : "ltr";
+  el.style.fontSize = (VERT ? 50 : 46) * U + "px";
+  const qlen = String(s.question || "").length;
+  el.innerHTML = `<div class="qhead">${rtl ? "سؤال" : "QUESTION"} ${s.qno || 1}${s.qtotal ? `<span class="of"> / ${s.qtotal}</span>` : ""}</div>
+    <div class="qq" style="font-size:${qlen > 80 ? 1.15 : qlen > 50 ? 1.35 : 1.6}em">${esc(s.question)}</div>
+    <div class="qopts">${opts.map((o, k) => `<div class="qo"><span class="ql">${letters[k]}</span><span class="qt">${esc(o)}</span><span class="qok">✓</span></div>`).join("")}</div>
+    <div class="qring"><svg viewBox="0 0 100 100"><circle class="bg" cx="50" cy="50" r="44"/><circle class="fg" cx="50" cy="50" r="44"/></svg><span class="qn"></span></div>`;
+  $("cards").appendChild(el);
+  s.el = el;
+  s.head = el.querySelector(".qhead");
+  s.qq = el.querySelector(".qq");
+  s.opts = [...el.querySelectorAll(".qo")];
+  s.ring = el.querySelector(".qring");
+  s.fg = el.querySelector(".qring .fg");
+  s.qn = el.querySelector(".qn");
+}
+function drawQuizBack(t) {
+  const g = fx.createLinearGradient(0, 0, W, H);
+  g.addColorStop(0, "rgb(10,14,34)"); g.addColorStop(1, "rgb(4,5,12)");
+  fx.fillStyle = g; fx.fillRect(0, 0, W, H);
+  // Slow light blobs so the card never sits on a frozen background.
+  for (let k = 0; k < 3; k++) {
+    const x = W * (0.2 + 0.3 * k + 0.08 * Math.sin(t * 0.25 + k * 2)), y = H * (0.3 + 0.25 * Math.cos(t * 0.2 + k));
+    const r = Math.max(W, H) * 0.35;
+    const b = fx.createRadialGradient(x, y, 0, x, y, r);
+    b.addColorStop(0, k === 1 ? "rgba(212,175,55,.10)" : "rgba(70,110,255,.12)"); b.addColorStop(1, "rgba(0,0,0,0)");
+    fx.fillStyle = b; fx.fillRect(0, 0, W, H);
+  }
+}
+function drawQuiz(s, t) {
+  const lt = t - s.start;
+  s.el.style.visibility = "visible";
+  const k = E.out3(clamp(lt / 0.6));
+  s.el.style.opacity = k.toFixed(3);
+  s.head.style.transform = `translateY(${((1 - k) * -30 * U).toFixed(1)}px)`;
+  s.qq.style.transform = `translateY(${((1 - k) * 40 * U).toFixed(1)}px) scale(${lerp(0.96, 1, k).toFixed(4)})`;
+  const revealed = t >= s.revealAt;
+  const r = revealed ? E.out3(clamp((t - s.revealAt) / 0.45)) : 0;
+  s.opts.forEach((o, n) => {
+    const q = E.out3(clamp((lt - 0.55 - n * 0.22) / 0.45));
+    const right = n === s.answer;
+    const pop = right && revealed ? 1 + 0.06 * Math.sin(clamp((t - s.revealAt) / 0.5) * Math.PI) : 1;
+    o.style.opacity = (q * (revealed && !right ? lerp(1, 0.28, r) : 1)).toFixed(3);
+    o.style.transform = `translateY(${((1 - q) * 34 * U).toFixed(1)}px) scale(${(lerp(0.95, 1, q) * pop).toFixed(4)})`;
+    o.classList.toggle("ok", right && revealed);
+    o.style.setProperty("--okk", right ? r.toFixed(3) : "0");
+  });
+  const total = Math.max(0.5, s.countTo - s.countFrom);
+  const on = t >= s.countFrom - 0.35 && t < s.revealAt + 0.6;
+  const vis = on ? clamp((t - (s.countFrom - 0.35)) / 0.35) * (t > s.revealAt ? 1 - clamp((t - s.revealAt) / 0.6) : 1) : 0;
+  s.ring.style.opacity = vis.toFixed(3);
+  const p = clamp((t - s.countFrom) / total);
+  s.fg.style.strokeDashoffset = (276.46 * p).toFixed(2);
+  const left = Math.max(1, Math.ceil(s.countTo - t - 1e-6));
+  s.qn.textContent = t < s.countFrom ? String(Math.round(total)) : String(Math.min(Math.round(total), left));
+  const frac = t >= s.countFrom && t < s.countTo ? (t - s.countFrom) % 1 : 1;
+  s.ring.style.transform = `scale(${(1 + 0.12 * (1 - E.out3(clamp(frac / 0.35)))).toFixed(4)})`;
+  s.ring.classList.toggle("hot", t >= s.countTo - 2 && t < s.countTo);
+}
 function drawDark(s, t) {
   const g = fx.createRadialGradient(W / 2, H * 0.45, 0, W / 2, H * 0.45, Math.max(W, H) * 0.7);
   g.addColorStop(0, s.tint === "red" ? "rgba(60,6,6,1)" : "rgba(22,18,10,1)"); g.addColorStop(1, "rgba(3,4,6,1)");
@@ -925,7 +993,7 @@ window.renderAt = now => {
   activeShot = active;
   fx.clearRect(0, 0, W, H);
   for (const s of shots) if (s.type === "photo" && s !== active) hidePhoto(s);
-  for (const s of shots) if ((s.type === "newspaper" || s.type === "document" || s.type === "timeline" || s.type === "bars" || s.type === "line") && s !== active) hideCard(s);
+  for (const s of shots) if ((s.type === "newspaper" || s.type === "document" || s.type === "timeline" || s.type === "bars" || s.type === "line" || s.type === "quiz") && s !== active) hideCard(s);
   const gl = active.type === "globe" || active.type === "flag" || (active.type === "photo" && !!active.depth && !(active.shatterAt != null && now >= active.shatterAt));
   $("gl").style.visibility = gl ? "visible" : "hidden";
   if (active.type === "globe") drawGlobe(active, now);
@@ -935,6 +1003,7 @@ window.renderAt = now => {
   if (active.type === "launch") drawLaunch(active, now);
   if (active.type === "assemble") { drawDark({ tint: "none" }, now); drawAssemble(active, now); }
   if (active.type === "bars" || active.type === "line") { drawDark({ tint: "none" }, now); drawChart(active, now); }
+  if (active.type === "quiz") { drawQuizBack(now); drawQuiz(active, now); }
   if (active.type === "newspaper" || active.type === "document" || active.type === "timeline") {
     drawDark({ tint: active.tint || "none" }, now);
     if (active.type === "newspaper") drawNewspaper(active, now);

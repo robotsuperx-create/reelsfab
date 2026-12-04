@@ -5,6 +5,7 @@
  */
 import { CINEMA_MUSIC, cinemaScriptSchema, findWord, type CinemaScript } from "../../../shared/cinema";
 import { extractJsonObject } from "../../../shared/code-craft/storyboard";
+import { RETENTION_RULES, SERIES_RULES, type CinemaSeries } from "../../../shared/cinema-series";
 
 export const CINEMA_BRIEF = `You are the director, writer and motion designer of short narrated documentary reels for a channel that speaks with the owner's own voice and viewpoint. You write the narration AND choose, for every sentence, the shot that carries it and the words that hit the screen. A tested cinema engine renders it at top-channel quality: you never write code, only the JSON script.
 
@@ -51,13 +52,23 @@ EXAMPLE (30 s, Arabic, owner's angle: Iran held firm against the world):
 {"say":"صنعتْ صواريخَها بيدِها، ووصلتْ إلى الفضاء.","shots":[{"type":"launch"},{"type":"globe","at":"ووصلتْ","country":"IR","satellite":true}],"texts":[{"text":"صنعتْ صواريخَها","style":"show","at":"صنعتْ","pos":"top","size":"m","until":"بيدِها"},{"text":"بيدِها","style":"slam","at":"بيدِها","color":"gold","pos":"upper","size":"l"},{"text":"إلى الفضاء","style":"show","at":"الفضاء","pos":"bottom","size":"m"}]},
 {"say":"هذه ليست قصةَ دولةٍ مُحاصَرة... بل قصةُ دولةٍ صمدت.","shots":[{"type":"flag","country":"IR"}],"texts":[{"text":"ليست قصةَ دولةٍ","style":"show","at":"هذه","pos":"top","size":"m","until":"end"},{"text":"مُحاصَرة","style":"show","at":"مُحاصَرة","pos":"upper","size":"l","strikeAt":"بل","until":"end"},{"text":"بل قصةُ دولةٍ","style":"show","at":"بل","pos":"lower","size":"m","until":"end"},{"text":"صمدت","style":"slam","at":"صمدت","color":"gold","pos":"bottom","size":"xl","flash":true,"until":"end"}]}]}`;
 
-export function cinemaPrompt(idea: string, seconds: number, format: string, lang: "ar" | "en") {
-  return `${CINEMA_BRIEF}
+/** Seconds of silence the quiz countdowns add (they are not narration). */
+export function quizSilence(s: CinemaScript) {
+  return s.lines.reduce((a, l) => a + (l.shots.find(sh => sh.type === "quiz")?.countdown ?? (l.shots.some(sh => sh.type === "quiz") ? 5 : 0)), 0);
+}
 
+export function cinemaPrompt(idea: string, seconds: number, format: string, lang: "ar" | "en", series?: CinemaSeries | null) {
+  const talk = series === "quiz" ? Math.round(seconds * 0.7) : seconds;
+  return `${CINEMA_BRIEF}
+${series ? `
+${SERIES_RULES[series]}
+
+${RETENTION_RULES}
+` : ""}
 LONG VIDEOS: a line can open a chapter with "chapter":"<short chapter title>" — the engine shows the chapter card on its first word.
 
 NOW THE REAL ONE:
-- Length: ${seconds} seconds of narration (about ${Math.round(seconds * (lang === "ar" ? 1.9 : 2.4))} words in total — not more).
+- Length: ${talk} seconds of narration (about ${Math.round(talk * (lang === "ar" ? 1.9 : 2.4))} words in total — not more)${series === "quiz" ? `, plus the silent countdowns (the whole video ≈ ${seconds} s)` : ""}.
 - Format: ${format} (${format === "9:16" ? "vertical reel" : "horizontal YouTube"}).
 - Language: ${lang === "ar" ? "Arabic (Modern Standard)" : "English"}.
 - The owner's idea and angle:
@@ -67,10 +78,11 @@ Return ONLY the JSON script.`;
 }
 
 /** Problems a revision must fix: cue words that are not in their line, too many words on screen, monotony. */
-export function scriptProblems(s: CinemaScript, seconds: number) {
+export function scriptProblems(s: CinemaScript, seconds: number, series?: CinemaSeries | null) {
   const out: string[] = [];
   const total = s.lines.reduce((a, l) => a + l.say.split(/\s+/).filter(Boolean).length, 0);
-  const target = seconds * (s.lang === "ar" ? 1.9 : 2.4);
+  const quiz = series === "quiz";
+  const target = Math.max(10, seconds - quizSilence(s)) * (s.lang === "ar" ? 1.9 : 2.4);
   if (total < target * 0.7) out.push(`the narration has ${total} words but ${seconds} s needs about ${Math.round(target)} — add lines`);
   if (total > target * 1.35) out.push(`the narration has ${total} words but ${seconds} s needs about ${Math.round(target)} — cut`);
   s.lines.forEach((l, i) => {
@@ -84,10 +96,30 @@ export function scriptProblems(s: CinemaScript, seconds: number) {
       if (t.text.split(/\s+/).filter(Boolean).length > 5) out.push(`line ${i + 1}: text "${t.text}" has more than 5 words`);
     }
     if (i === 0 && !l.shots.length) out.push("line 1 has no shot — open on a globe dive or a strong photo");
-    if (words.length >= 13 && l.shots.length < 2) out.push(`line ${i + 1} is long (${words.length} words): give it a second shot on a later word`);
+    const q = l.shots.find(sh => sh.type === "quiz");
+    if (q) {
+      const n = q.options?.length ?? 0;
+      if (!q.question) out.push(`line ${i + 1}: the quiz shot has no "question"`);
+      if (n < 2) out.push(`line ${i + 1}: the quiz shot needs 2–4 "options"`);
+      if (q.answer == null || q.answer >= n) out.push(`line ${i + 1}: the quiz "answer" must be the index (0–${Math.max(0, n - 1)}) of the right option`);
+      const next = s.lines[i + 1];
+      if (!next) out.push(`line ${i + 1}: a quiz question needs an answer line after it`);
+      else {
+        if (q.revealAt && findWord(next.say.split(/\s+/).filter(Boolean), q.revealAt) < 0) out.push(`line ${i + 1}: quiz "revealAt" "${q.revealAt}" must be a word of the NEXT line (the answer line)`);
+        if (next.shots.length) out.push(`line ${i + 2}: the answer line must have no shot (the quiz card stays to show the answer)`);
+        if (q.answer != null && q.options?.[q.answer] && findWord(next.say.split(/\s+/).filter(Boolean), q.options[q.answer]) < 0) out.push(`line ${i + 2}: the answer line must say the right option ("${q.options[q.answer]}") as written`);
+      }
+      if (l.texts.length) out.push(`line ${i + 1}: no texts on a quiz question line (the card holds the screen)`);
+    }
+    if (!quiz && words.length >= 13 && l.shots.length < 2) out.push(`line ${i + 1} is long (${words.length} words): give it a second shot on a later word`);
     if (l.shots.some(sh => sh.type === "dark") && /أزمة|حرب|ثورة|معركة|اتفاق|crisis|war|revolution|battle|treaty/i.test(l.say)) out.push(`line ${i + 1}: an event is a picture, not a dark screen — use a photo with its Wikipedia title`);
   });
   const types = s.lines.flatMap(l => l.shots.map(sh => sh.type));
+  if (quiz) {
+    const qs = types.filter(t => t === "quiz").length;
+    if (qs < 6) out.push(`only ${qs} quiz questions — a quiz episode has 10–12`);
+    return out;
+  }
   for (let i = 1; i < types.length; i++) if (types[i] === types[i - 1] && types[i] !== "globe" && types[i] !== "photo") out.push(`two "${types[i]}" shots in a row — vary`);
   const darks = types.filter(t => t === "dark").length;
   if (types.length >= 6 && darks / types.length > 0.12) out.push(`${darks} of ${types.length} shots are plain dark screens — replace most of them with a photo ("query": the concrete image the sentence evokes, e.g. "cargo ship port", "bank vault", "busy trading floor"), a chart or a globe; keep dark for at most one beat`);
@@ -97,9 +129,9 @@ export function scriptProblems(s: CinemaScript, seconds: number) {
 
 export type Ask = (system: string, prompt: string, what: string) => Promise<string>;
 
-export async function writeCinemaScript(o: { idea: string; seconds: number; format: "9:16" | "16:9"; lang: "ar" | "en"; ask: Ask; log?: (s: string) => Promise<void> }): Promise<CinemaScript> {
+export async function writeCinemaScript(o: { idea: string; seconds: number; format: "9:16" | "16:9"; lang: "ar" | "en"; ask: Ask; log?: (s: string) => Promise<void>; series?: CinemaSeries | null }): Promise<CinemaScript> {
   const system = "You write narrated documentary reels as JSON scripts for a cinema engine. Answer with JSON only.";
-  const prompt = cinemaPrompt(o.idea, o.seconds, o.format, o.lang);
+  const prompt = cinemaPrompt(o.idea, o.seconds, o.format, o.lang, o.series);
   const parse = (raw: string) => cinemaScriptSchema.parse({ ...(extractJsonObject(raw) as object), format: o.format, lang: o.lang });
   let script: CinemaScript;
   try {
@@ -108,12 +140,12 @@ export async function writeCinemaScript(o: { idea: string; seconds: number; form
     const why = e instanceof Error ? e.message.replace(/\s+/g, " ").slice(0, 600) : "";
     script = parse(await o.ask(system, `${prompt}\n\nYour last answer was not valid JSON for the schema${why ? ` (${why})` : ""}. Return ONLY the JSON object.`, "سكربت الريل (إعادة)"));
   }
-  const problems = scriptProblems(script, o.seconds);
+  const problems = scriptProblems(script, o.seconds, o.series);
   if (problems.length) {
     await o.log?.(`› ${problems.length} ملاحظة على السكربت — يصلحها`);
     try {
       const again = parse(await o.ask(system, `${prompt}\n\nYOUR SCRIPT:\n${JSON.stringify(script)}\n\nFIX THESE:\n${problems.slice(0, 12).map(p => `- ${p}`).join("\n")}\n\nReturn the whole corrected JSON.`, "سكربت الريل (مراجعة)"));
-      if (scriptProblems(again, o.seconds).length <= problems.length) script = again;
+      if (scriptProblems(again, o.seconds, o.series).length <= problems.length) script = again;
     } catch { /* keep the first */ }
   }
   return script;
@@ -128,12 +160,16 @@ type Outline = { title: string; music?: string; grade?: string; chapters: { titl
  * each chapter as its own script that knows how the previous one ended. Chapters keep each answer small enough to
  * stay precise, and the outline keeps the whole film one argument.
  */
-export async function writeLongCinema(o: { idea: string; seconds: number; format: "9:16" | "16:9"; lang: "ar" | "en"; ask: Ask; log?: (s: string) => Promise<void> }): Promise<CinemaScript> {
+export async function writeLongCinema(o: { idea: string; seconds: number; format: "9:16" | "16:9"; lang: "ar" | "en"; ask: Ask; log?: (s: string) => Promise<void>; series?: CinemaSeries | null }): Promise<CinemaScript> {
   const system = "You write narrated documentary scripts as JSON for a cinema engine. Answer with JSON only.";
   const minutes = Math.round(o.seconds / 60);
   const raw = await o.ask(system, `Plan a ${minutes}-minute narrated ${o.lang === "ar" ? "Arabic" : "English"} documentary for YouTube (${o.format}) from this brief:
 """${o.idea}"""
-Structure: a cold-open hook (20–40 s: the paradox or the shocking number), then 4–7 chapters that each answer one question, then a payoff (the takeaway the viewer repeats to a friend). Keep the viewer with open loops: each chapter ends on a question the next one answers.
+${o.series ? `${SERIES_RULES[o.series]}
+
+${RETENTION_RULES}
+
+` : ""}Structure: a cold-open hook (20–40 s: the paradox or the shocking number), then 4–7 chapters that each answer one question, then a payoff (the takeaway the viewer repeats to a friend). Keep the viewer with open loops: each chapter ends on a question the next one answers.
 Use only facts and figures from the brief or that you are certain of; put the exact figures in the beats.
 Return JSON: {"title":"<YouTube title, ≤ 60 chars, curiosity + clarity>","music":"calm|epic|tense|upbeat|tech","grade":"warm|cold","chapters":[{"title":"<chapter title, ≤ 5 words>","seconds":<number>,"beats":["<what this part says, with its figures>", …]}, …]} — the first chapter is the cold open, seconds add up to about ${o.seconds}.`, "مخطط الفيديو الطويل");
   const outline = extractJsonObject(raw) as Outline;

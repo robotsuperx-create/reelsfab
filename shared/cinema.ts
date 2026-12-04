@@ -9,7 +9,7 @@ import { z } from "zod";
 export const CINEMA_FORMATS = ["9:16", "16:9"] as const;
 export type CinemaFormat = (typeof CINEMA_FORMATS)[number];
 export const CINEMA_SIZE: Record<CinemaFormat, { w: number; h: number }> = { "9:16": { w: 1080, h: 1920 }, "16:9": { w: 1920, h: 1080 } };
-export const CINEMA_SHOTS = ["globe", "photo", "assemble", "launch", "flag", "dark", "newspaper", "document", "timeline", "bars", "line"] as const;
+export const CINEMA_SHOTS = ["globe", "photo", "assemble", "launch", "flag", "dark", "newspaper", "document", "timeline", "bars", "line", "quiz"] as const;
 export const CINEMA_TEXT_STYLES = ["slam", "show", "kicker", "counter", "stamp", "caption"] as const;
 export const CINEMA_MUSIC = ["epic", "tense", "calm", "upbeat", "tech", "playful"] as const;
 /** Free neural voices (Microsoft Edge) — documentary male first. */
@@ -70,6 +70,12 @@ const shotSchema = z.object({
   suffix: z.string().max(12).optional(),
   decimals: z.number().int().min(0).max(2).optional(),
   note: z.string().trim().max(120).optional(),
+  // quiz: a question card with 2–4 options, a silent countdown after the line, then the right option lights up
+  question: z.string().trim().max(160).optional(),
+  options: z.array(z.string().trim().max(70)).min(2).max(4).optional(),
+  answer: z.number().int().min(0).max(3).optional(),
+  countdown: z.number().min(2).max(10).optional(),
+  revealAt: word,
 });
 const textSchema = z.object({
   text: z.string().trim().max(100).default(""),
@@ -153,8 +159,12 @@ export function compileCinema(script: CinemaScript, timings: LineTiming[], opts?
   const lineStarts: number[] = [];
   const lineEnds: number[] = [];
   let t = lead;
+  const quizGap = (i: number) => {
+    const q = script.lines[i]?.shots.find(s => s.type === "quiz");
+    return q ? q.countdown ?? 5 : 0;
+  };
   script.lines.forEach((line, i) => {
-    if (i > 0) t += line.pause ?? gap;
+    if (i > 0) t += quizGap(i - 1) ? quizGap(i - 1) + 0.25 : line.pause ?? gap;
     lineStarts.push(t);
     const tm = timings[i];
     const last = tm.words[tm.words.length - 1];
@@ -179,6 +189,8 @@ export function compileCinema(script: CinemaScript, timings: LineTiming[], opts?
   const cues: CompiledPlan["cues"] = [];
   const needs: CompiledPlan["needs"] = [];
   let chapterNo = 1;
+  let quizNo = 0;
+  const quizTotal = script.lines.filter(l => l.shots.some(s => s.type === "quiz")).length;
   script.lines.forEach((line, i) => {
     const ls = lineStarts[i];
     line.shots.forEach((s, k) => {
@@ -221,6 +233,20 @@ export function compileCinema(script: CinemaScript, timings: LineTiming[], opts?
           return { label: b.label, value: b.value, color: b.color, country: b.country, at: +t0.toFixed(3) };
         });
       }
+      if (s.type === "quiz") {
+        quizNo++;
+        const opts = (s.options ?? []).slice(0, 4);
+        const count = s.countdown ?? 5;
+        const countFrom = +(lineEnds[i] + 0.1).toFixed(3);
+        let reveal = -1;
+        for (let j = i + 1; j < Math.min(script.lines.length, i + 3) && reveal < 0 && s.revealAt; j++) {
+          const k = findWord(timings[j].words.map(x => x.w), s.revealAt);
+          if (k >= 0) reveal = lineStarts[j] + timings[j].words[k].s;
+        }
+        if (reveal < 0) reveal = countFrom + count + 0.15;
+        Object.assign(shot, { question: s.question ?? "", options: opts, answer: Math.min(s.answer ?? 0, Math.max(0, opts.length - 1)), countFrom, countTo: +(countFrom + count).toFixed(3), revealAt: +reveal.toFixed(3), qno: quizNo, qtotal: quizTotal });
+        shot.transition = "fade";
+      }
       if (s.points?.length) { shot.points = s.points; shot.endAt = s.endAt ? at(i, s.endAt, lineEnds[i]) : lineEnds[i]; }
       for (const k of ["prefix", "suffix", "decimals", "note"] as const) if (s[k] !== undefined) shot[k] = s[k];
       if (s.motion) shot.motion = s.motion;
@@ -244,6 +270,16 @@ export function compileCinema(script: CinemaScript, timings: LineTiming[], opts?
       if (shot.redactAt != null) cues.push({ t: shot.redactAt as number, name: "glitch", gain: 0.5 });
       for (const ev of (shot.events as { at: number }[] | undefined) ?? []) cues.push({ t: ev.at, name: "pop", gain: 0.7 });
       for (const b of (shot.bars as { at: number }[] | undefined) ?? []) cues.push({ t: b.at, name: "whoosh-soft", gain: 0.45 });
+      if (s.type === "quiz") {
+        opt: for (let n = 0; n < ((shot.options as string[]) ?? []).length; n++) {
+          const tt = start + 0.55 + n * 0.22;
+          if (tt >= (shot.countFrom as number)) break opt;
+          cues.push({ t: +tt.toFixed(3), name: "pop", gain: 0.5 });
+        }
+        const from = shot.countFrom as number, to = shot.countTo as number;
+        for (let k = 0; from + k < to - 0.05; k++) cues.push({ t: +(from + k).toFixed(3), name: "tick", gain: k >= to - from - 3 ? 0.95 : 0.7 });
+        cues.push({ t: shot.revealAt as number, name: "ding", gain: 1.1 }, { t: (shot.revealAt as number) + 0.02, name: "shimmer", gain: 0.7 });
+      }
       if (s.type === "line") cues.push({ t: start + 0.3, name: "riser", gain: 0.45, dur: Math.max(1, ((shot.endAt as number) ?? start + 2) - start - 0.3) });
     });
     if (line.chapter) {
