@@ -59,7 +59,7 @@ renderer.setSize(W, H, false);
 renderer.setClearColor(0x030406, 1);
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.15;
+renderer.toneMappingExposure = plan.look === "clean" ? 1.5 : 1.15;
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(VERT ? 34 : 22, W / H, 0.05, 200);
 scene.add(new THREE.AmbientLight(0x8090b0, 0.35));
@@ -625,7 +625,7 @@ function drawGlobe(s, t) {
   tilt.rotation.x = rotX; globe.rotation.y = rotY;
   camera.position.set(0, 0, camZ); camera.lookAt(0, 0, 0);
   const glow = s.dive ? lerp(0.1, 1.25, clamp((lt - 1.6) / 1.4)) : 1;
-  earthMat.emissiveIntensity = 0.25 + glow * (0.75 + 0.25 * Math.sin(t * 4));
+  earthMat.emissiveIntensity = (plan.look === "clean" ? 0.5 : 0.25) + glow * (0.75 + 0.25 * Math.sin(t * 4));
   beacon.position.copy(s.pos.clone().multiplyScalar(1.003)); beacon.lookAt(0, 0, 0);
   const ph = (t * 0.9) % 1;
   beacon.scale.setScalar(1 + ph * 2.5);

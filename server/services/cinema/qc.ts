@@ -42,7 +42,7 @@ export function alignWords(expected: string[], heard: string[]) {
 const SMALL = "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen".split(" ");
 const NUMWORD = /^(zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand|million|billion|trillion|and|percent|point)$/;
 /** British and American spellings are the same word to the ear. */
-const us = (k: string) => k.replace(/ise/g, "ize").replace(/our/g, "or").replace(/tre$/, "ter").replace(/ll/g, "l");
+const us = (k: string) => k.replace(/ise/g, "ize").replace(/our/g, "or").replace(/tre(s?)$/, "ter$1").replace(/ll/g, "l");
 /** Words as a listener hears them: "385,000" → "385000", "two-thirds" → "two" "thirds", Whisper's ",000" glued back. */
 export function speechTokens(text: string) {
   const out: string[] = [];

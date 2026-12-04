@@ -266,7 +266,7 @@ async function resolveNeeds(plan: ReturnType<typeof compileCinema>, dir: string,
     if (type === "photo" || type === "newspaper" || type === "quiz") {
       let got: { file: string; rel: string } | null = null;
       const name = `p${n.shot}`;
-      if (n.wiki) {
+      if (n.wiki && !(type === "quiz" && n.query)) {
         try {
           const r = await importWikiImage(n.wiki, userId);
           if (r?.asset) { got = await assetToFile(r.asset.url, dir, name); credits.push(r.credit); }
@@ -325,7 +325,7 @@ async function mix(dir: string, files: string[], starts: number[], cues: Cue[], 
   parts.push(`[voice]asplit=2[vo][key]`);
   parts.push(`[${b}:a]aformat=sample_fmts=fltp:sample_rates=48000:channel_layouts=stereo,volume=0.75[bed]`);
   parts.push(`[bed][key]sidechaincompress=threshold=0.04:ratio=6:attack=20:release=350[ducked]`);
-  parts.push(`[vo][ducked]amix=inputs=2:normalize=0,atrim=0:${duration},loudnorm=I=-14:TP=-1.2:LRA=9[out]`);
+  parts.push(`[vo][ducked]amix=inputs=2:normalize=0,atrim=0:${duration},loudnorm=I=-14:TP=-1.5:LRA=9,aresample=48000,alimiter=limit=0.84:level=0[out]`);
   await run("ffmpeg", ["-y", "-v", "error", ...inputs, "-filter_complex", parts.join(";"), "-map", "[out]", "-ar", "48000", join(dir, "mix.wav")], { maxBuffer: 16 * 1024 * 1024 });
 }
 
