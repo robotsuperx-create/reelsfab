@@ -247,8 +247,11 @@ async function choosePhoto(items: StockPhoto[], query: string, brief: PhotoBrief
   for (const [k, it] of items.slice(0, 6).entries()) {
     try {
       const r = await fetch(it.thumb || it.file, { signal: AbortSignal.timeout(15_000) });
-      if (!r.ok) continue;
-      thumbs.push(Buffer.from(await r.arrayBuffer()));
+      // Only JPEG/PNG go to the model as pictures; a WebP or GIF thumbnail made the whole request fail.
+      if (!r.ok || !/jpe?g|png/i.test(r.headers.get("content-type") ?? "")) continue;
+      const b = Buffer.from(await r.arrayBuffer());
+      if (b.length > 3_500_000) continue;
+      thumbs.push(b);
       kept.push(k);
     } catch { /* skip */ }
   }
