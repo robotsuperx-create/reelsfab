@@ -21,6 +21,10 @@ export const CINEMA_VOICES = [
   { id: "ar-AE-FatimaNeural", label: "فاطمة — امرأة" },
   { id: "en-US-AndrewNeural", label: "Andrew — English, male" },
   { id: "en-GB-RyanNeural", label: "Ryan — English (UK), male" },
+  { id: "kokoro:am_michael", label: "Michael — English, male (محلي، آمن للربح)" },
+  { id: "kokoro:am_adam", label: "Adam — English, male, deep (محلي)" },
+  { id: "kokoro:bm_george", label: "George — English (UK), male (محلي)" },
+  { id: "kokoro:af_heart", label: "Heart — English, female (محلي)" },
 ] as const;
 
 const word = z.string().trim().max(60).optional();
@@ -330,6 +334,48 @@ export function compileCinema(script: CinemaScript, timings: LineTiming[], opts?
     delete s.need;
   });
   return { w, h, duration, lang: script.lang, grade: script.grade, look: script.look, lineStarts, shots, texts, cues: cues.filter(c => c.t >= 0 && c.t < duration).sort((a, b) => a.t - b.t), needs };
+}
+
+/**
+ * Word timings for a voice that gives none (Kokoro): the script's words are aligned to what a speech recogniser heard
+ * (word keys, edit distance), matched words take the heard times, the rest are spread between their neighbours.
+ */
+export function timingsFromHeard(say: string, heard: { word: string; start: number; end: number }[], seconds: number): LineTiming {
+  const words = say.split(/\s+/).filter(Boolean);
+  const a = words.map(wordKey), b = heard.map(h => wordKey(h.word));
+  const n = a.length, m = b.length;
+  const d: number[][] = Array.from({ length: n + 1 }, (_, i) => Array.from({ length: m + 1 }, (_, j) => (i === 0 ? j : j === 0 ? i : 0)));
+  for (let i = 1; i <= n; i++) for (let j = 1; j <= m; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] || (a[i - 1] && b[j - 1] && (a[i - 1].startsWith(b[j - 1]) || b[j - 1].startsWith(a[i - 1]))) ? 0 : 1));
+  const at: (number | null)[] = Array(n).fill(null), to: (number | null)[] = Array(n).fill(null);
+  let i = n, j = m;
+  while (i > 0 && j > 0) {
+    const same = d[i][j] === d[i - 1][j - 1] + (a[i - 1] === b[j - 1] || (a[i - 1] && b[j - 1] && (a[i - 1].startsWith(b[j - 1]) || b[j - 1].startsWith(a[i - 1]))) ? 0 : 1);
+    if (same) { at[i - 1] = heard[j - 1].start; to[i - 1] = heard[j - 1].end; i--; j--; }
+    else if (d[i][j] === d[i - 1][j] + 1) i--;
+    else j--;
+  }
+  // Unmatched words: shared out evenly between the nearest known times.
+  const total = Math.max(seconds, 0.3);
+  for (let k = 0; k < n; k++) {
+    if (at[k] != null) continue;
+    let p = k - 1; while (p >= 0 && at[p] == null) p--;
+    let q = k + 1; while (q < n && at[q] == null) q++;
+    const t0 = p >= 0 ? (to[p] ?? at[p]!) : 0.05, t1 = q < n ? at[q]! : total - 0.1;
+    const span = q - p - 1;
+    for (let r = p + 1; r < q; r++) {
+      const s0 = t0 + ((t1 - t0) * (r - p - 1)) / span;
+      at[r] = s0; to[r] = t0 + ((t1 - t0) * (r - p)) / span;
+    }
+    k = q - 1;
+  }
+  let last = 0;
+  const out = words.map((w, k) => {
+    const s = Math.min(Math.max(at[k] ?? 0, last), total);
+    const e = Math.max(s + 0.08, Math.min(to[k] ?? s + 0.3, total));
+    last = s;
+    return { w, s: +s.toFixed(3), d: +(e - s).toFixed(3) };
+  });
+  return { words: out, seconds: +total.toFixed(2) };
 }
 
 /** Estimated word timings (no voice engine): Arabic ≈ 2.4 words/s, Latin ≈ 2.9. Each word by its letters. */

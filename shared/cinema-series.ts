@@ -6,9 +6,9 @@ export const CINEMA_SERIES = ["quiz", "whatif", "company"] as const;
 export type CinemaSeries = (typeof CINEMA_SERIES)[number];
 
 export const CINEMA_SERIES_INFO: Record<CinemaSeries, { label: string; hint: string; music: string; seconds: number; voice: string }> = {
-  quiz: { label: "مسابقة", hint: "10–12 سؤالاً بعدّاد وكشف الجواب", music: "upbeat", seconds: 180, voice: "en-US-AndrewNeural" },
-  whatif: { label: "ماذا لو؟", hint: "سيناريو علمي خطوة بخطوة بالأرقام", music: "tense", seconds: 180, voice: "en-US-AndrewNeural" },
-  company: { label: "قصة شركة / تاريخ", hint: "صعود وسقوط بالخرائط والخط الزمني", music: "calm", seconds: 180, voice: "en-US-AndrewNeural" },
+  quiz: { label: "مسابقة", hint: "10–12 سؤالاً بعدّاد وكشف الجواب", music: "upbeat", seconds: 180, voice: "kokoro:am_michael" },
+  whatif: { label: "ماذا لو؟", hint: "سيناريو علمي خطوة بخطوة بالأرقام", music: "tense", seconds: 180, voice: "kokoro:am_michael" },
+  company: { label: "قصة شركة / تاريخ", hint: "صعود وسقوط بالخرائط والخط الزمني", music: "calm", seconds: 180, voice: "kokoro:am_michael" },
 };
 
 /** Rules every long video follows: the viewer decides in 3 seconds and leaves at the first flat stretch. */

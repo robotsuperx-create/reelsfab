@@ -65,3 +65,16 @@ describe("speech tokens", () => {
     expect(speechTokens("385 ,000 km")).toEqual(["385000", "km"]);
   });
 });
+
+import { timingsFromHeard } from "../../shared/cinema";
+describe("timings from what was heard", () => {
+  it("gives every script word a time, matched or spread", () => {
+    const t = timingsFromHeard("Saturn has 274 moons today.", [{ word: "Saturn", start: 0.1, end: 0.5 }, { word: "has", start: 0.55, end: 0.7 }, { word: "moons", start: 1.9, end: 2.2 }, { word: "today", start: 2.3, end: 2.7 }], 3);
+    expect(t.words.map(w => w.w)).toEqual(["Saturn", "has", "274", "moons", "today."]);
+    expect(t.words[0].s).toBeCloseTo(0.1);
+    expect(t.words[2].s).toBeGreaterThanOrEqual(0.7);
+    expect(t.words[2].s).toBeLessThan(1.9);
+    expect(t.words[3].s).toBeCloseTo(1.9);
+    expect(t.seconds).toBe(3);
+  });
+});

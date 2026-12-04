@@ -10,15 +10,28 @@ async def main():
     job = json.loads(sys.stdin.buffer.read().decode("utf-8"))
     out = []
     for i, text in enumerate(job["lines"]):
-        c = edge_tts.Communicate(text, job.get("voice") or "ar-SA-HamedNeural", rate=job.get("rate", "+0%"), pitch=job.get("pitch", "-4Hz"), boundary="WordBoundary")
-        words = []
-        with open(os.path.join(job["out"], f"line{i}.mp3"), "wb") as f:
-            async for ch in c.stream():
-                if ch["type"] == "audio":
-                    f.write(ch["data"])
-                elif ch["type"] == "WordBoundary":
-                    words.append({"w": ch["text"], "s": round(ch["offset"] / 1e7, 3), "d": round(ch["duration"] / 1e7, 3)})
-        out.append({"words": words})
+        # The online voice sometimes answers with no audio: each line is tried again after a pause, then once more
+        # with symbols that can trip it removed.
+        last = None
+        for attempt in range(4):
+            say = text if attempt < 3 else "".join(ch for ch in text if ch.isalnum() or ch in " ,.;:!?'-").strip()
+            try:
+                c = edge_tts.Communicate(say, job.get("voice") or "ar-SA-HamedNeural", rate=job.get("rate", "+0%"), pitch=job.get("pitch", "-4Hz"), boundary="WordBoundary")
+                words = []
+                with open(os.path.join(job["out"], f"line{i}.mp3"), "wb") as f:
+                    async for ch in c.stream():
+                        if ch["type"] == "audio":
+                            f.write(ch["data"])
+                        elif ch["type"] == "WordBoundary":
+                            words.append({"w": ch["text"], "s": round(ch["offset"] / 1e7, 3), "d": round(ch["duration"] / 1e7, 3)})
+                out.append({"words": words})
+                last = None
+                break
+            except Exception as e:  # noqa: BLE001 — any failure of the online service is retried
+                last = e
+                await asyncio.sleep([2, 5, 10, 0][attempt])
+        if last is not None:
+            raise last
     sys.stdout.buffer.write(json.dumps(out, ensure_ascii=False).encode("utf-8"))
 
 asyncio.run(main())

@@ -10,7 +10,7 @@ import { existsSync } from "node:fs";
 import { copyFile, mkdir, readdir, readFile, rename, unlink, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { promisify } from "node:util";
-import { CINEMA_SIZE, cinemaScriptSchema, compileCinema, estimateTiming, type CinemaScript, type LineTiming } from "../../../shared/cinema";
+import { CINEMA_SIZE, cinemaScriptSchema, compileCinema, estimateTiming, timingsFromHeard, type CinemaScript, type LineTiming } from "../../../shared/cinema";
 import type { CodeAgentEngine } from "../../../shared/code-video";
 import { outputDir } from "../../output";
 import { storageDownload, storageKeyFromUrl } from "../../storage";
@@ -90,8 +90,59 @@ export async function listCinemaJobs(limit = 30) {
 
 /* ------------------------------------------------------------------ voice */
 
+function runPy(file: string, payload: unknown, timeoutMs: number) {
+  return new Promise<string>((res, rej) => {
+    const p = spawn(PY, [join(TOOLS, file)], { stdio: ["pipe", "pipe", "pipe"], env: { ...process.env, PYTHONIOENCODING: "utf-8", PYTHONUTF8: "1" } });
+    let o = "", e = "";
+    const timer = setTimeout(() => { p.kill(); rej(new Error(`${file}: timeout`)); }, timeoutMs);
+    p.stdout.on("data", d => { o += d; });
+    p.stderr.on("data", d => { e += d; });
+    p.on("error", err => { clearTimeout(timer); rej(err); });
+    p.on("close", c => { clearTimeout(timer); c === 0 ? res(o) : rej(new Error(e.slice(-400) || `${file} ${c}`)); });
+    p.stdin.end(Buffer.from(JSON.stringify(payload), "utf8"));
+  });
+}
+
+/** Estimated timings stretched to the real length of the line's audio. */
+function scaledEstimate(say: string, seconds: number): LineTiming {
+  const est = estimateTiming(say);
+  const f = seconds > 0 ? seconds / est.seconds : 1;
+  return { words: est.words.map(w => ({ w: w.w, s: +(w.s * f).toFixed(3), d: +(w.d * f).toFixed(3) })), seconds };
+}
+
+/**
+ * Kokoro, local and licence-safe: the audio is made offline, then Whisper hears each line so every script word gets
+ * the moment it is actually said (cues need word times).
+ */
+async function kokoroLines(script: CinemaScript, dir: string, voice: string) {
+  const out = await runPy("kokoro_tts.py", { voice, speed: 1.0, lines: script.lines.map(l => l.say), out: dir }, 60 * 60_000);
+  const secs = JSON.parse(out) as { seconds: number }[];
+  const files: string[] = [];
+  const timings: LineTiming[] = [];
+  for (let i = 0; i < script.lines.length; i++) {
+    const wav = join(dir, `line${i}.wav`), mp3 = join(dir, `line${i}.mp3`);
+    await run("ffmpeg", ["-y", "-v", "error", "-i", wav, "-c:a", "libmp3lame", "-q:a", "2", mp3]);
+    await unlink(wav).catch(() => undefined);
+    files.push(mp3);
+    const seconds = secs[i]?.seconds ?? 0;
+    const heard = await transcribeLocal(mp3, "english").catch(() => []);
+    timings.push(heard.length ? timingsFromHeard(script.lines[i].say, heard, seconds) : scaledEstimate(script.lines[i].say, seconds));
+  }
+  return { timings, files };
+}
+
 async function voiceLines(script: CinemaScript, dir: string): Promise<{ timings: LineTiming[]; files: string[]; engine: string }> {
   const files = script.lines.map((_, i) => join(dir, `line${i}.mp3`));
+  let fallback = "";
+  if (script.voice?.startsWith("kokoro:")) {
+    try {
+      return { ...(await kokoroLines(script, dir, script.voice.slice(7))), engine: "kokoro" };
+    } catch (e) {
+      // Kokoro not installed yet (python -m pip install --user kokoro-onnx soundfile): the online voice takes over.
+      fallback = ` — Kokoro لم يعمل (${e instanceof Error ? e.message.split("\n").filter(Boolean).pop()?.slice(0, 120) : e}) فاستُعمل صوت Edge`;
+      script = { ...script, voice: script.lang === "en" ? "en-US-AndrewNeural" : "ar-SA-HamedNeural" };
+    }
+  }
   try {
     const out = await new Promise<string>((res, rej) => {
       const p = spawn(PY, [join(TOOLS, "tts.py")], { stdio: ["pipe", "pipe", "pipe"], env: { ...process.env, PYTHONIOENCODING: "utf-8", PYTHONUTF8: "1" } });
@@ -109,7 +160,7 @@ async function voiceLines(script: CinemaScript, dir: string): Promise<{ timings:
       const w = words[i]?.words ?? [];
       timings.push(w.length ? { words: w, seconds: Number(stdout.trim()) || 0 } : estimateTiming(script.lines[i].say));
     }
-    return { timings, files, engine: "edge" };
+    return { timings, files, engine: `edge${fallback}` };
   } catch (e) {
     const why = e instanceof Error ? e.message : String(e);
     if (!process.env.CINEMA_SILENT_OK) throw new Error(`الصوت لم يُصنع (edge-tts): ${why.split("\n").filter(Boolean).slice(-2).join(" ").slice(0, 240)} — ثبّته بـ: python -m pip install --user edge-tts`);
@@ -340,7 +391,7 @@ async function runJob(job: CinemaJob, userId: number | null, write?: (job: Cinem
   job.status = "voicing";
   await say(job, "› الصوت الوثائقي جملة جملة مع توقيت كل كلمة…");
   const voice = await voiceLines(script, dir);
-  await say(job, voice.engine === "edge" ? `✓ الصوت جاهز (${script.voice || "ar-SA-HamedNeural"})` : `› بلا صوت — ${voice.engine}`);
+  await say(job, voice.engine === "kokoro" ? `✓ الصوت جاهز محليًا (Kokoro ${script.voice?.slice(7)})` : voice.engine.startsWith("edge") ? `✓ الصوت جاهز (${script.voice || "ar-SA-HamedNeural"})${voice.engine.slice(4)}` : `› بلا صوت — ${voice.engine}`);
   const plan = compileCinema(script, voice.timings);
   job.status = "pictures";
   await say(job, `› ${plan.shots.length} لقطة في ${plan.duration.toFixed(1)} ث — يجلب الصور والبلدان ويفصل الأشخاص عن خلفياتهم…`);
@@ -367,7 +418,8 @@ async function runJob(job: CinemaJob, userId: number | null, write?: (job: Cinem
   await run("ffmpeg", ["-y", "-v", "error", "-i", join(dir, "silent.mp4"), "-i", join(dir, "mix.wav"), "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-c:a", "aac", "-b:a", "256k", "-shortest", "-movflags", "+faststart", final]);
   await run("ffmpeg", ["-y", "-v", "error", "-ss", String(Math.min(2.5, plan.duration / 3)), "-i", final, "-frames:v", "1", "-q:v", "3", join(dir, "poster.jpg")]);
   if (credits.length) await writeFile(join(dir, "credits.txt"), [...new Set(credits)].join("\n"));
-  await writeRights(dir, { voice: script.voice || (script.lang === "en" ? "en-US-AndrewNeural" : "ar-SA-HamedNeural"), credits: [...new Set(credits)], libs: ["three.js (MIT)", "postprocessing (Zlib)", "topojson-client (ISC)", ...Object.keys(CINEMA_LIBS).filter(k => !/three|postprocessing|topojson|countries/.test(k))] });
+  const defaultVoice = script.lang === "en" ? "en-US-AndrewNeural" : "ar-SA-HamedNeural";
+  await writeRights(dir, { voice: voice.engine === "kokoro" ? script.voice! : script.voice && !script.voice.startsWith("kokoro:") ? script.voice : defaultVoice, credits: [...new Set(credits)], libs: ["three.js (MIT)", "postprocessing (Zlib)", "topojson-client (ISC)", ...Object.keys(CINEMA_LIBS).filter(k => !/three|postprocessing|topojson|countries/.test(k))] });
   if (job.options.review !== false) {
     job.status = "reviewing";
     await say(job, "› الفحص الأخير: يسمع الصوت من جديد، يقيس الملف، والناقد يشاهد لقطة من كل مشهد…");
