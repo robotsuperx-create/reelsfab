@@ -59,6 +59,8 @@ export const montageSpecSchema = z.object({
     /** 0..1 linear gain applied before ducking. */
     volume: z.number().min(0).max(1),
     duck: z.boolean(),
+    /** Cuts moved onto the music's beats (beat tracking on the track). */
+    beatSync: z.boolean().optional(),
   }),
   hook: z.object({ show: z.boolean() }),
   cta: z.object({ show: z.boolean() }),

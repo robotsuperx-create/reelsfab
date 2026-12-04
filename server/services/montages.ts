@@ -12,6 +12,8 @@ import { defaultMontageSpec, MONTAGE_MOTIONS, montageSpecSchema, newSegmentId, t
 import { requireDb } from "../db";
 import { storageDownload, storageKeyFromUrl, storagePut } from "../storage";
 import { describeSpec, renderMontage, type MontageRenderResult } from "../worker/montage";
+import { detectBeats, snapToBeats } from "../worker/sound/beats";
+import { probeDuration } from "../worker/tts";
 import { createRenderRecord } from "./render-records";
 
 const CLIP_MAX_SECONDS = 12.8;
@@ -88,10 +90,20 @@ export async function resolveSources(spec: MontageSpec, dir: string) {
 /** Renders a montage (preview at 540×960 or final 1080×1920). */
 export async function renderMontageProject(montageId: number, opts: { preview: boolean }) {
   const { montage, script, character } = await loadMontageContext(montageId);
-  const spec = montageSpecSchema.parse(montage.spec);
+  let spec = montageSpecSchema.parse(montage.spec);
   const dir = await mkdtemp(join(tmpdir(), "montage-src-"));
   try {
     const { files, musicFile } = await resolveSources(spec, dir);
+    if (spec.music.beatSync && musicFile) {
+      try {
+        const { beats, bpm } = await detectBeats(musicFile);
+        const lengths = await Promise.all(spec.segments.map((s, i) => (s.kind === "video" ? probeDuration(files[i]).catch(() => null) : Promise.resolve(null))));
+        spec = snapToBeats(spec, beats, lengths);
+        console.log(`[montage] #${montageId} cuts on the beat (${bpm} BPM, ${beats.length} beats)`);
+      } catch (e) {
+        console.warn("[montage] beat sync", e instanceof Error ? e.message : e);
+      }
+    }
     const out = await renderMontage({
       spec,
       files,

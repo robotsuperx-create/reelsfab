@@ -586,6 +586,10 @@ function SpecSettings({ spec, onChange, media, hasCta }: { spec: MontageSpec; on
               <span>خفض الموسيقى تلقائيًا تحت الصوت (ducking)</span>
               <Switch checked={spec.music.duck} onCheckedChange={v => onChange(s => ({ ...s, music: { ...s.music, duck: v } }))} aria-label="خفض الموسيقى تلقائيًا" />
             </label>
+            <label className="flex items-center justify-between gap-3">
+              <span>القطع على إيقاع الموسيقى (يكشف الضربات ويضع كل قطع عليها)</span>
+              <Switch checked={!!spec.music.beatSync} onCheckedChange={v => onChange(s => ({ ...s, music: { ...s.music, beatSync: v } }))} aria-label="القطع على إيقاع الموسيقى" />
+            </label>
           </>
         )}
       </div>
