@@ -118,6 +118,9 @@ export function scriptProblems(s: CinemaScript, seconds: number, series?: Cinema
   if (quiz) {
     const qs = types.filter(t => t === "quiz").length;
     if (qs < 6) out.push(`only ${qs} quiz questions — a quiz episode has 10–12`);
+    const answers = s.lines.flatMap(l => l.shots.filter(sh => sh.type === "quiz").map(sh => sh.answer ?? 0));
+    const most = Math.max(0, ...[0, 1, 2, 3].map(k => answers.filter(x => x === k).length));
+    if (answers.length >= 6 && most > answers.length * 0.4) out.push(`the right answer is option ${"ABCD"[answers.indexOf(answers.find(x => answers.filter(y => y === x).length === most)!)] ?? "?"} too often (${most} of ${answers.length}) — spread the right answer across A, B, C and D (reorder the options, and read them in the new order)`);
     return out;
   }
   for (let i = 1; i < types.length; i++) if (types[i] === types[i - 1] && types[i] !== "globe" && types[i] !== "photo") out.push(`two "${types[i]}" shots in a row — vary`);
