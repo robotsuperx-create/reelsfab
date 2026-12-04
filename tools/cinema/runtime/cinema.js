@@ -97,9 +97,12 @@ function globeTextures(focusId, highlight) {
   const emi = document.createElement("canvas"); emi.width = tw; emi.height = th;
   const m = map.getContext("2d"), e = emi.getContext("2d");
   const og = m.createLinearGradient(0, 0, 0, th);
-  og.addColorStop(0, "#05080e"); og.addColorStop(0.5, "#070b14"); og.addColorStop(1, "#05080e");
+  // Clean look: a readable blue planet with soft green-grey land; documentary look: the night-black map.
+  const clean = plan.look === "clean";
+  if (clean) { og.addColorStop(0, "#0b2a4a"); og.addColorStop(0.5, "#14497a"); og.addColorStop(1, "#0b2a4a"); }
+  else { og.addColorStop(0, "#05080e"); og.addColorStop(0.5, "#070b14"); og.addColorStop(1, "#05080e"); }
   m.fillStyle = og; m.fillRect(0, 0, tw, th);
-  m.strokeStyle = "rgba(120,140,170,.10)"; m.lineWidth = 2;
+  m.strokeStyle = clean ? "rgba(200,225,255,.10)" : "rgba(120,140,170,.10)"; m.lineWidth = 2;
   for (let lon = -180; lon <= 180; lon += 15) { const x = ((lon + 180) / 360) * tw; m.beginPath(); m.moveTo(x, 0); m.lineTo(x, th); m.stroke(); }
   for (let lat = -75; lat <= 75; lat += 15) { const y = ((90 - lat) / 180) * th; m.beginPath(); m.moveTo(0, y); m.lineTo(tw, y); m.stroke(); }
   e.fillStyle = "#000"; e.fillRect(0, 0, tw, th);
@@ -112,8 +115,8 @@ function globeTextures(focusId, highlight) {
     if (!f.geometry) continue;
     const c = colorOf(f);
     traceGeo(m, f.geometry, tw, th);
-    m.fillStyle = c ?? "#161c27"; m.fill();
-    m.strokeStyle = c ? "rgba(255,240,190,.9)" : "rgba(150,165,190,.28)"; m.lineWidth = c ? 3 : 1.4; m.stroke();
+    m.fillStyle = c ?? (clean ? "#6c8c78" : "#161c27"); m.fill();
+    m.strokeStyle = c ? "rgba(255,240,190,.9)" : clean ? "rgba(235,245,240,.45)" : "rgba(150,165,190,.28)"; m.lineWidth = c ? 3 : 1.4; m.stroke();
     if (c) { traceGeo(e, f.geometry, tw, th); e.fillStyle = c; e.fill(); e.strokeStyle = "#fff0b0"; e.lineWidth = 6; e.stroke(); }
   }
   const a = new THREE.CanvasTexture(map), b = new THREE.CanvasTexture(emi);
@@ -633,7 +636,8 @@ function drawGlobe(s, t) {
   beacon.position.copy(s.pos.clone().multiplyScalar(1.003)); beacon.lookAt(0, 0, 0);
   const ph = (t * 0.9) % 1;
   beacon.scale.setScalar(1 + ph * 2.5);
-  beacon.material.opacity = glow * (0.6 + 0.4 * Math.sin(t * 5)) * (1 - ph);
+  // No country in focus: no marker (a ring on nothing reads as a mistake).
+  beacon.material.opacity = s.focus && s.focus.id ? glow * (0.6 + 0.4 * Math.sin(t * 5)) * (1 - ph) : 0;
   pulses.forEach((m, i) => {
     m.position.copy(s.pos.clone().multiplyScalar(1.004)); m.lookAt(0, 0, 0);
     const pk = s.pulseAt == null ? -1 : (t - s.pulseAt) / 1.6;
