@@ -82,8 +82,8 @@ export async function renderThumbnail(frame: Buffer, text: string, rtl: boolean)
 @font-face{font-family:T;font-weight:900;src:url(data:font/woff2;base64,${cairo.toString("base64")}) format("woff2")}
 @font-face{font-family:T;font-weight:900;src:url(data:font/woff2;base64,${cairoAr.toString("base64")}) format("woff2");unicode-range:U+0600-06FF}
 html,body{margin:0;width:1280px;height:720px;overflow:hidden;background:#000}
-.bg{position:absolute;inset:0;background:url(data:image/jpeg;base64,${frame.toString("base64")}) center/cover;filter:saturate(1.25) contrast(1.12)}
-.sh{position:absolute;inset:0;background:linear-gradient(${rtl ? "270deg" : "90deg"},rgba(0,0,0,.85) 0%,rgba(0,0,0,.55) 45%,rgba(0,0,0,0) 75%)}
+.bg{position:absolute;inset:0;background:url(data:image/jpeg;base64,${frame.toString("base64")}) center/cover;filter:saturate(1.25) contrast(1.12) brightness(.85) blur(1.5px);transform:scale(1.03)}
+.sh{position:absolute;inset:0;background:linear-gradient(${rtl ? "270deg" : "90deg"},rgba(0,0,0,.92) 0%,rgba(0,0,0,.7) 50%,rgba(0,0,0,.1) 85%)}
 .t{position:absolute;top:50%;${rtl ? "right" : "left"}:60px;transform:translateY(-50%);width:760px;direction:${rtl ? "rtl" : "ltr"};font-family:T,sans-serif;font-weight:900;line-height:.98;color:#fff;font-size:${words.length > 3 ? 104 : 124}px;text-transform:${rtl ? "none" : "uppercase"};-webkit-text-stroke:3px #000;paint-order:stroke fill;text-shadow:0 10px 30px rgba(0,0,0,.7)}
 .t span:last-child{color:#ffd23f}
 </style><div class="bg"></div><div class="sh"></div><div class="t">${words.map(w => `<span>${w}</span>`).join(" ")}</div>`;

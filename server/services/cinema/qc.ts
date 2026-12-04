@@ -40,9 +40,12 @@ export function alignWords(expected: string[], heard: string[]) {
 
 /** Numbers in words and digits are the same thing to a listener: "274" said as "two hundred seventy-four" is fine. */
 const SMALL = "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen".split(" ");
+const NUMWORD = /^(zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand|million|billion|trillion|and|percent|point)$/;
 function spokenEq(exp: string, heard: string) {
   const e = wordKey(exp), h = wordKey(heard);
   if (e === h) return true;
+  // "a hundred" written as words and heard as "100" (or the reverse) is the same thing said.
+  if ((/\d/.test(h) && NUMWORD.test(e)) || (/\d/.test(e) && NUMWORD.test(h))) return true;
   if (/^\d+$/.test(e) && SMALL[Number(e)] === h) return true;
   if (/^\d+$/.test(h) && SMALL[Number(h)] === e) return true;
   return false;
@@ -85,7 +88,12 @@ export async function fileCheck(file: string): Promise<FileCheck> {
     const { stdout } = await run("ffprobe", ["-v", "error", "-select_streams", stream, "-show_entries", "stream=duration", "-of", "csv=p=0", file]);
     return Number(stdout.trim().split("\n")[0]) || 0;
   };
-  const duration = await probe("v:0"), audioDuration = await probe("a:0");
+  const fmt = async () => {
+    const { stdout } = await run("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", file]);
+    return Number(stdout.trim()) || 0;
+  };
+  // A copied video stream often carries no duration of its own; the container's is then the picture's length.
+  const duration = (await probe("v:0")) || (await fmt()), audioDuration = (await probe("a:0")) || duration;
   const { stderr } = await run("ffmpeg", ["-hide_banner", "-nostats", "-i", file,
     "-filter_complex", "[0:v]fps=6,scale=320:-2,blackdetect=d=1.0:pix_th=0.06,freezedetect=n=0.002:d=4[v];[0:a]ebur128=peak=true,silencedetect=n=-50dB:d=2.5[a]",
     "-map", "[v]", "-map", "[a]", "-f", "null", "-"], { maxBuffer: 64 * 1024 * 1024 });

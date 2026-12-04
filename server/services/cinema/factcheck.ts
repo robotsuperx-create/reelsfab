@@ -7,19 +7,41 @@ import { cinemaScriptSchema, type CinemaScript } from "../../../shared/cinema";
 import { extractJsonObject } from "../../../shared/code-craft/storyboard";
 
 export type Ask = (system: string, prompt: string, what: string) => Promise<string>;
-export type FactVerdict = "supported" | "contradicted" | "unverified";
+export type FactVerdict = "supported" | "contradicted" | "unverified" | "unchecked";
 export type FactClaim = { line: number; claim: string; wiki: string[]; verdict: FactVerdict; note?: string; source?: string };
 export type FactReport = { claims: FactClaim[]; fixed: boolean; sources: string[]; checkedAt: string };
 
-const UA = { "User-Agent": "ReellllLocaL/1.0 (fact check; studio)" };
+const UA = { "User-Agent": "ReellllLocaL/1.0 (https://github.com/robotsuperx-create/reelsfab; fact check)", "Api-User-Agent": "ReellllLocaL/1.0 fact check" };
+
+/** Wikipedia asks bots to go slowly and back off on 429/503: one request at a time, retried with growing pauses. */
+let lastCall = 0;
+async function wikiFetch(u: URL): Promise<Response | null> {
+  for (let attempt = 0; attempt < 4; attempt++) {
+    const wait = lastCall + 350 - Date.now();
+    if (wait > 0) await new Promise(r => setTimeout(r, wait));
+    lastCall = Date.now();
+    try {
+      const r = await fetch(u, { headers: UA, signal: AbortSignal.timeout(20_000) });
+      if (r.status === 429 || r.status >= 500) {
+        const after = Number(r.headers.get("retry-after")) || [2, 5, 10, 20][attempt];
+        await new Promise(res => setTimeout(res, after * 1000));
+        continue;
+      }
+      return r;
+    } catch {
+      await new Promise(res => setTimeout(res, [1, 3, 6, 10][attempt] * 1000));
+    }
+  }
+  return null;
+}
 
 /** Plain text of an English Wikipedia article (redirects followed), or null. */
 export async function wikiText(title: string, lang = "en"): Promise<{ title: string; url: string; text: string } | null> {
   const u = new URL(`https://${lang}.wikipedia.org/w/api.php`);
   for (const [k, v] of Object.entries({ action: "query", prop: "extracts", explaintext: "1", redirects: "1", format: "json", formatversion: "2", titles: title.slice(0, 250) })) u.searchParams.set(k, v);
   try {
-    const r = await fetch(u, { headers: UA, signal: AbortSignal.timeout(20_000) });
-    if (!r.ok) return null;
+    const r = await wikiFetch(u);
+    if (!r?.ok) return null;
     const j = (await r.json()) as { query?: { pages?: { title?: string; missing?: boolean; extract?: string }[] } };
     const p = j.query?.pages?.[0];
     if (!p || p.missing || !p.extract) return null;
@@ -34,7 +56,8 @@ async function wikiSearch(q: string, lang = "en") {
   const u = new URL(`https://${lang}.wikipedia.org/w/api.php`);
   for (const [k, v] of Object.entries({ action: "query", list: "search", srsearch: q.slice(0, 200), srlimit: "1", format: "json", formatversion: "2" })) u.searchParams.set(k, v);
   try {
-    const r = await fetch(u, { headers: UA, signal: AbortSignal.timeout(15_000) });
+    const r = await wikiFetch(u);
+    if (!r?.ok) return null;
     const j = (await r.json()) as { query?: { search?: { title: string }[] } };
     return j.query?.search?.[0]?.title ?? null;
   } catch {
@@ -90,12 +113,11 @@ Return {"claims":[{"line":<line number>,"claim":"<the claim, self-contained, in 
 
   const cache = new Map<string, Awaited<ReturnType<typeof wikiText>>>();
   const article = async (t: string) => {
-    if (!cache.has(t)) {
-      let a = await wikiText(t);
-      if (!a) { const found = await wikiSearch(t); a = found ? await wikiText(found) : null; }
-      cache.set(t, a);
-    }
-    return cache.get(t)!;
+    if (cache.has(t)) return cache.get(t)!;
+    let a = await wikiText(t);
+    if (!a) { const found = await wikiSearch(t); a = found ? await wikiText(found) : null; }
+    if (a) cache.set(t, a);
+    return a;
   };
   const evidence: { claim: (typeof listed)[number]; text: string; urls: string[] }[] = [];
   for (const c of listed) {
@@ -116,10 +138,13 @@ Return {"claims":[{"line":<line number>,"claim":"<the claim, self-contained, in 
   }
 
   const claims: FactClaim[] = [];
-  for (let k = 0; k < evidence.length; k += 10) {
-    const batch = evidence.slice(k, k + 10);
+  // No article reached at all (network, rate limit): the claim is "unchecked", never rewritten on that basis.
+  for (const e of evidence.filter(x => !x.text)) claims.push({ line: e.claim.line, claim: e.claim.claim, wiki: e.claim.wiki ?? [], verdict: "unchecked", note: "لم يُعثر على مقال" });
+  const withText = evidence.filter(x => x.text);
+  for (let k = 0; k < withText.length; k += 10) {
+    const batch = withText.slice(k, k + 10);
     const judged = await ask(SYSTEM, `Judge each claim ONLY against its evidence text (Wikipedia). "supported" = the text states it (numbers may be rounded; "as of" years matter). "contradicted" = the text says something different — give the correct statement in "note". "unverified" = the text does not cover it.
-${batch.map((e, n) => `CLAIM ${n + 1} (line ${e.claim.line}): ${e.claim.claim}\nEVIDENCE:\n${e.text || "(no article found)"}`).join("\n\n=====\n\n")}
+${batch.map((e, n) => `CLAIM ${n + 1} (line ${e.claim.line}): ${e.claim.claim}\nEVIDENCE:\n${e.text}`).join("\n\n=====\n\n")}
 Return {"verdicts":[{"n":<claim number>,"verdict":"supported|contradicted|unverified","note":"<correction or why>"}]}`, "فحص الحقائق: حكم");
     const vs = (extractJsonObject(judged) as { verdicts?: { n: number; verdict: string; note?: string }[] })?.verdicts ?? [];
     batch.forEach((e, n) => {
@@ -128,15 +153,17 @@ Return {"verdicts":[{"n":<claim number>,"verdict":"supported|contradicted|unveri
       claims.push({ line: e.claim.line, claim: e.claim.claim, wiki: e.claim.wiki ?? [], verdict, note: v?.note?.slice(0, 300), source: e.urls[0] });
     });
   }
-  const bad = claims.filter(c => c.verdict !== "supported");
-  const ok = claims.length - bad.length;
-  await log(`✓ مدعومة ${ok}/${claims.length}${bad.length ? ` — ${claims.filter(c => c.verdict === "contradicted").length} خاطئة و${claims.filter(c => c.verdict === "unverified").length} بلا مصدر: يصلحها` : ""}`);
+  claims.sort((a, b) => a.line - b.line);
+  const bad = claims.filter(c => c.verdict === "contradicted" || c.verdict === "unverified");
+  const ok = claims.filter(c => c.verdict === "supported").length;
+  const unchecked = claims.filter(c => c.verdict === "unchecked").length;
+  await log(`✓ مدعومة ${ok}/${claims.length}${unchecked ? ` — ${unchecked} لم تُفحص (لا مقال)` : ""}${bad.length ? ` — ${claims.filter(c => c.verdict === "contradicted").length} خاطئة و${claims.filter(c => c.verdict === "unverified").length} لا يذكرها المصدر: يصلحها` : ""}`);
   const sources = [...new Set(claims.filter(c => c.verdict === "supported" && c.source).map(c => c.source!))];
   if (!bad.length) return { script, report: { claims, fixed: false, sources, checkedAt: new Date().toISOString() } };
 
   const fixRaw = await ask(SYSTEM, `Correct this video script. Keep its style, structure, shots, word cues and length as much as possible.
 - CONTRADICTED claims: rewrite them to the correct statement given.
-- UNVERIFIED claims: remove them or replace them with something you are certain is true and commonplace; a quiz question whose answer is unverified is replaced by another question (same two-line pattern) whose answer is a well-known fact, or removed together with its answer line.
+- UNVERIFIED claims (the article passage did not mention them): if the claim is a side detail (an extra number, a "fun fact"), remove or simplify it to what the evidence does say; if it is the core answer of a quiz question and you are certain it is a well-known fact, keep the question and only drop the uncertain detail.
 - Every "at"/"revealAt"/cue word must still be a word of its line (or, for "revealAt", of the next line).
 Problems:
 ${bad.map(c => `- line ${c.line} [${c.verdict}] ${c.claim}${c.note ? ` → ${c.note}` : ""}`).join("\n")}

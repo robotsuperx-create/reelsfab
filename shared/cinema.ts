@@ -251,7 +251,7 @@ export function compileCinema(script: CinemaScript, timings: LineTiming[], opts?
       for (const k of ["prefix", "suffix", "decimals", "note"] as const) if (s[k] !== undefined) shot[k] = s[k];
       if (s.motion) shot.motion = s.motion;
       if (s.focusY != null) shot.focusY = s.focusY;
-      if (s.type === "photo" || s.type === "globe" || s.type === "assemble" || s.type === "flag" || (s.type === "newspaper" && (s.wiki || s.query))) {
+      if (s.type === "photo" || s.type === "globe" || s.type === "assemble" || s.type === "flag" || ((s.type === "newspaper" || s.type === "quiz") && (s.wiki || s.query))) {
         shot.need = { wiki: s.wiki, query: s.query, cutout: s.type === "photo" ? s.cutout !== false : false, country: s.country, arcsFrom: s.arcsFrom, highlight: s.highlight };
       }
       if (s.type === "bars" && s.bars?.some(b => b.country)) shot.need = { barCountries: s.bars.map(b => b.country ?? "") };

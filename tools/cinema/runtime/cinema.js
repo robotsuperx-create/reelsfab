@@ -921,11 +921,12 @@ function buildQuiz(s) {
   const letters = rtl ? ["أ", "ب", "ج", "د"] : ["A", "B", "C", "D"];
   const opts = (s.options || []).slice(0, 4);
   const el = document.createElement("div");
-  el.className = "quiz" + (VERT ? " v" : "") + (opts.length <= 2 ? " two" : "");
+  el.className = "quiz" + (VERT ? " v" : "") + (opts.length <= 2 ? " two" : "") + (s.img ? " img" : "") + (rtl ? " rtl" : "");
   el.style.direction = rtl ? "rtl" : "ltr";
   el.style.fontSize = (VERT ? 50 : 46) * U + "px";
   const qlen = String(s.question || "").length;
-  el.innerHTML = `<div class="qhead">${rtl ? "سؤال" : "QUESTION"} ${s.qno || 1}${s.qtotal ? `<span class="of"> / ${s.qtotal}</span>` : ""}</div>
+  const dots = s.qtotal > 1 && s.qtotal <= 20 ? `<div class="qdots">${Array.from({ length: s.qtotal }, (_, k) => `<i class="${k + 1 < s.qno ? "done" : k + 1 === s.qno ? "now" : ""}"></i>`).join("")}</div>` : "";
+  el.innerHTML = `${s.img ? `<div class="qimg"><img src="${s.img}" alt=""></div>` : ""}<div class="qhead">${rtl ? "سؤال" : "QUESTION"} ${s.qno || 1}${s.qtotal ? `<span class="of"> / ${s.qtotal}</span>` : ""}${dots}</div>
     <div class="qq" style="font-size:${qlen > 80 ? 1.15 : qlen > 50 ? 1.35 : 1.6}em">${esc(s.question)}</div>
     <div class="qopts">${opts.map((o, k) => `<div class="qo"><span class="ql">${letters[k]}</span><span class="qt">${esc(o)}</span><span class="qok">✓</span></div>`).join("")}</div>
     <div class="qring"><svg viewBox="0 0 100 100"><circle class="bg" cx="50" cy="50" r="44"/><circle class="fg" cx="50" cy="50" r="44"/></svg><span class="qn"></span></div>`;
@@ -936,6 +937,7 @@ function buildQuiz(s) {
   s.opts = [...el.querySelectorAll(".qo")];
   s.ring = el.querySelector(".qring");
   s.fg = el.querySelector(".qring .fg");
+  s.pic = el.querySelector(".qimg img");
   s.qn = el.querySelector(".qn");
 }
 function drawQuizBack(t) {
@@ -957,6 +959,7 @@ function drawQuiz(s, t) {
   const k = E.out3(clamp(lt / 0.6));
   s.el.style.opacity = k.toFixed(3);
   s.head.style.transform = `translateY(${((1 - k) * -30 * U).toFixed(1)}px)`;
+  if (s.pic) s.pic.style.transform = `scale(${lerp(1.04, 1.16, E.inOut(clamp(lt / Math.max(1, s.end - s.start)))).toFixed(4)})`;
   s.qq.style.transform = `translateY(${((1 - k) * 40 * U).toFixed(1)}px) scale(${lerp(0.96, 1, k).toFixed(4)})`;
   const revealed = t >= s.revealAt;
   const r = revealed ? E.out3(clamp((t - s.revealAt) / 0.45)) : 0;

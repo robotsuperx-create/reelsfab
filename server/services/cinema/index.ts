@@ -212,7 +212,7 @@ async function resolveNeeds(plan: ReturnType<typeof compileCinema>, dir: string,
       shot.highlight = (n.highlight ?? []).map(h => ({ c: countryInfo(h.country), color: h.color })).filter(h => h.c).map(h => ({ id: h.c!.id, color: h.color }));
     }
     if (type === "assemble" && !shot.country) shot.type = "dark";
-    if (type === "photo" || type === "newspaper") {
+    if (type === "photo" || type === "newspaper" || type === "quiz") {
       let got: { file: string; rel: string } | null = null;
       const name = `p${n.shot}`;
       if (n.wiki) {
@@ -383,7 +383,9 @@ async function runJob(job: CinemaJob, userId: number | null, write?: (job: Cinem
       await writeFile(join(dir, "qc.json"), JSON.stringify(job.qc, null, 1));
       await say(job, `${v.verdict === "pass" ? "✓" : "›"} الفحص: ${v.verdict === "pass" ? "سليم" : v.verdict === "check" ? `${v.notes.length} ملاحظة تستحق نظرة` : "يحتاج إصلاحًا"}${"average" in visual ? ` — الناقد ${visual.average}/10` : ""}`);
       if ("frames" in visual && visual.frames.length) {
-        const top = [...visual.frames].sort((a, b) => b.score - a.score)[0];
+        // The thumbnail wants a picture (photo, globe, flag…), not a text card, when the video has one.
+        const pictures = visual.frames.filter(f => ["photo", "globe", "flag", "launch", "assemble"].includes(f.shot) && f.score >= 6);
+        const top = [...(pictures.length ? pictures : visual.frames)].sort((a, b) => b.score - a.score)[0];
         const k = visual.frames.indexOf(top);
         best = await readFile(join(dir, `qc${k}.jpg`)).catch(() => undefined);
         // A bigger frame for the thumbnail than the critic's copy.
