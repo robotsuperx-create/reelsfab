@@ -23,7 +23,9 @@ import type { CinemaSeries } from "../../../shared/cinema-series";
 import { agentEngines, ask } from "../code-agent";
 import { transcribeLocal } from "../video-understanding";
 import { factCheck, type FactReport } from "./factcheck";
-import { fileCheck, verdictOf, visualCheck, voiceCheck, writeRights, type QcReport } from "./qc";
+import { fileCheck, verdictOf, visualCheck, voiceCheck, writeRights, type AskImages, type QcReport } from "./qc";
+import type { StockPhoto } from "../stock";
+import { extractJsonObject } from "../../../shared/code-craft/storyboard";
 import { writePackage, type PublishPackage } from "./package";
 
 const run = promisify(execFile);
@@ -232,7 +234,39 @@ async function depthMap(file: string, out: string) {
 }
 const flagFile =(a2: string) => resolve(process.cwd(), "node_modules", "flag-icons", "flags", "4x3", `${a2}.svg`);
 
-async function resolveNeeds(plan: ReturnType<typeof compileCinema>, dir: string, userId: number | null, log: (s: string) => Promise<void>) {
+/** Picture editor: what a shot's picture must show, in words, for the eye that chooses it. */
+export type PhotoBrief = { say: string; quiz?: { question: string; options: string[]; answer: number } };
+
+/**
+ * Looks at up to six stock candidates for a shot and picks the one that truly shows what the line is about (for a quiz:
+ * the question's topic, never the answer or a wrong option). Returns the index, or -1 with a better query to try.
+ */
+async function choosePhoto(items: StockPhoto[], query: string, brief: PhotoBrief, look: AskImages): Promise<{ pick: number; better?: string }> {
+  const thumbs: Buffer[] = [];
+  const kept: number[] = [];
+  for (const [k, it] of items.slice(0, 6).entries()) {
+    try {
+      const r = await fetch(it.thumb || it.file, { signal: AbortSignal.timeout(15_000) });
+      if (!r.ok) continue;
+      thumbs.push(Buffer.from(await r.arrayBuffer()));
+      kept.push(k);
+    } catch { /* skip */ }
+  }
+  if (!thumbs.length) return { pick: 0 };
+  const quiz = brief.quiz
+    ? `This picture sits beside the quiz question "${brief.quiz.question}" (options: ${brief.quiz.options.join(", ")}; right answer: ${brief.quiz.options[brief.quiz.answer]}). It must show the question's topic WITHOUT showing or hinting at the right answer, and must not show a wrong option as if it were the subject.`
+    : `This picture fills the screen while the narrator says: "${brief.say}". It must show exactly what is being talked about (the right object, place, era, technology).`;
+  const raw = await look("You are a strict picture editor for documentary and quiz videos. Answer with JSON only.",
+    `${quiz}
+The stock search was "${query}". Here are ${thumbs.length} candidates in order (1…${thumbs.length}). Reject wrong subjects, anachronisms, misleading pictures, text-heavy images, collages, diagrams, watermarks, blurry or very dark pictures.
+Return {"pick": <number of the best fitting candidate, or 0 if none fits>, "better": "<if 0: a better 2–5 word stock query>"}`, "محرر الصور", thumbs);
+  const j = extractJsonObject(raw) as { pick?: number; better?: string } | null;
+  const n = Number(j?.pick);
+  if (n >= 1 && n <= kept.length) return { pick: kept[n - 1] };
+  return { pick: -1, better: typeof j?.better === "string" ? j.better.slice(0, 80) : undefined };
+}
+
+async function resolveNeeds(plan: ReturnType<typeof compileCinema>, dir: string, userId: number | null, log: (s: string) => Promise<void>, briefs?: (shot: number) => PhotoBrief, look?: AskImages) {
   await mkdir(join(dir, "a"), { recursive: true });
   const credits: string[] = [];
   for (const n of plan.needs) {
@@ -280,9 +314,24 @@ async function resolveNeeds(plan: ReturnType<typeof compileCinema>, dir: string,
       }
       if (!got && n.query) {
         try {
-          const found = await searchStockPhotos(n.query, 1, plan.h > plan.w ? "portrait" : "landscape");
-          const item = found.items[0];
-          if (item) { const imp = await importStockPhoto(item, { query: n.query, userId }); got = await assetToFile(imp.asset.url, dir, name); credits.push(item.credit); }
+          const orient = plan.h > plan.w ? "portrait" : "landscape";
+          let query = n.query;
+          let found = await searchStockPhotos(query, 1, orient);
+          let item: StockPhoto | undefined = found.items[0];
+          // The picture editor looks before anything is imported; one better search when nothing fits.
+          if (look && briefs && found.items.length > 1) {
+            try {
+              let c = await choosePhoto(found.items, query, briefs(n.shot), look);
+              if (c.pick < 0 && c.better) {
+                query = c.better;
+                found = await searchStockPhotos(query, 1, orient);
+                c = found.items.length ? await choosePhoto(found.items, query, briefs(n.shot), look) : { pick: -1 };
+                await log(`› محرر الصور: «${n.query}» لا يناسب — جرّب «${query}»`);
+              }
+              item = c.pick >= 0 ? found.items[c.pick] : found.items[0];
+            } catch (e) { await log(`› محرر الصور لم يعمل: ${e instanceof Error ? e.message.slice(0, 80) : e}`); }
+          }
+          if (item) { const imp = await importStockPhoto(item, { query, userId }); got = await assetToFile(imp.asset.url, dir, name); credits.push(item.credit); }
         } catch (e) { await log(`› صورة مجانية «${n.query}»: ${e instanceof Error ? e.message.slice(0, 100) : e}`); }
       }
       if (!got && (n.query || n.wiki)) {
@@ -331,7 +380,7 @@ async function mix(dir: string, files: string[], starts: number[], cues: Cue[], 
   parts.push(`[voice]asplit=2[vo][key]`);
   parts.push(`[${b}:a]aformat=sample_fmts=fltp:sample_rates=48000:channel_layouts=stereo,volume=0.75[bed]`);
   parts.push(`[bed][key]sidechaincompress=threshold=0.04:ratio=6:attack=20:release=350[ducked]`);
-  parts.push(`[vo][ducked]amix=inputs=2:normalize=0,atrim=0:${duration},loudnorm=I=-14:TP=-1.5:LRA=9,aresample=48000,alimiter=limit=0.84:level=0[out]`);
+  parts.push(`[vo][ducked]amix=inputs=2:normalize=0,atrim=0:${duration},loudnorm=I=-14:TP=-2:LRA=9,aresample=48000,alimiter=limit=0.72:level=0[out]`);
   await run("ffmpeg", ["-y", "-v", "error", ...inputs, "-filter_complex", parts.join(";"), "-map", "[out]", "-ar", "48000", join(dir, "mix.wav")], { maxBuffer: 16 * 1024 * 1024 });
 }
 
@@ -401,7 +450,15 @@ async function runJob(job: CinemaJob, userId: number | null, write?: (job: Cinem
   const plan = compileCinema(script, voice.timings);
   job.status = "pictures";
   await say(job, `› ${plan.shots.length} لقطة في ${plan.duration.toFixed(1)} ث — يجلب الصور والبلدان ويفصل الأشخاص عن خلفياتهم…`);
-  const credits = await resolveNeeds(plan, dir, userId, l => say(job, l));
+  // Which line each shot plays under, so the picture editor knows what the narrator is saying.
+  const briefs = (k: number): PhotoBrief => {
+    const sh = plan.shots[k] as { start: number; type: string; question?: string; options?: string[]; answer?: number };
+    let li = 0;
+    for (let i = 0; i < plan.lineStarts.length; i++) if (plan.lineStarts[i] <= sh.start + 0.01) li = i;
+    return { say: script.lines[li]?.say ?? "", quiz: sh.type === "quiz" ? { question: sh.question ?? "", options: sh.options ?? [], answer: sh.answer ?? 0 } : undefined };
+  };
+  const look: AskImages | undefined = engine ? (system, prompt, what, images) => ask(engine, system, prompt, { id: 0, userId, what, refType: "cinema" }, images) : undefined;
+  const credits = await resolveNeeds(plan, dir, userId, l => say(job, l), briefs, look);
   const { needs: _n, cues, lineStarts, ...page } = plan;
   await writeFile(join(dir, "plan.json"), JSON.stringify(page));
   job.status = "recording";
