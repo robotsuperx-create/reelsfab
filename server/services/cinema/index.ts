@@ -247,7 +247,13 @@ async function resolveNeeds(plan: ReturnType<typeof compileCinema>, dir: string,
     }
     if (n.country) {
       const c = countryInfo(n.country);
-      if (!c) { await log(`› لم أعرف البلد «${n.country}» — صار المشهد بلا تركيز`); }
+      const org = /^(un|united nations|eu|european union)$/i.test(n.country.trim()) ? (/^(un|united)/i.test(n.country.trim()) ? "un" : "eu") : null;
+      if (!c && type === "flag" && org && existsSync(flagFile(org))) shot.flag = `/lib/flags/${org}.svg`;
+      else if (!c && type === "flag") {
+        // No flag to show: a calm globe instead (a flag shot without an image would stop the page).
+        shot.type = "globe"; shot.focus = { id: "", lat: 25, lon: 30 }; shot.arcs = []; shot.highlight = [];
+        await log(`› لا علم لـ «${n.country}» — كرة أرضية بدله`);
+      } else if (!c) { await log(`› لم أعرف البلد «${n.country}» — صار المشهد بلا تركيز`); }
       else {
         if (type === "globe") shot.focus = { id: c.id, lat: c.lat, lon: c.lon };
         if (type === "assemble") shot.country = { id: c.id, lat: c.lat };

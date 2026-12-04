@@ -288,7 +288,12 @@ export function compileCinema(script: CinemaScript, timings: LineTiming[], opts?
       }
       if (s.type === "line") cues.push({ t: start + 0.3, name: "riser", gain: 0.45, dur: Math.max(1, ((shot.endAt as number) ?? start + 2) - start - 0.3) });
     });
-    if (line.chapter) {
+    // A chapter card sits on a picture; over a document, newspaper, chart, timeline or quiz card it would collide
+    // with the card's own heading, so there the chapter only marks the video's chapters list.
+    const firstShot = line.shots[0]?.type;
+    const cardFirst = firstShot && ["document", "newspaper", "timeline", "bars", "line", "quiz"].includes(firstShot);
+    if (line.chapter && cardFirst) chapterNo++;
+    if (line.chapter && !cardFirst) {
       const k = chapterNo++;
       texts.push({ text: `${String(k).padStart(2, "0")} — ${line.chapter}`, style: "kicker", at: +(ls + 0.05).toFixed(3), until: +Math.max(ls + 2.2, Math.min(lineEnds[i], ls + 3.2)).toFixed(3), pos: "top", size: "m" });
       cues.push({ t: ls, name: "whoosh", gain: 0.6 });

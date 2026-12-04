@@ -172,7 +172,8 @@ ${o.series ? `${SERIES_RULES[o.series]}
 
 ${RETENTION_RULES}
 
-` : ""}Structure: a cold-open hook (20–40 s: the paradox or the shocking number), then 4–7 chapters that each answer one question, then a payoff (the takeaway the viewer repeats to a friend). Keep the viewer with open loops: each chapter ends on a question the next one answers.
+` : ""}The first shot of every chapter's first line is a photo, globe or launch (the chapter title card sits on it).
+Structure: a cold-open hook (20–40 s: the paradox or the shocking number), then 4–7 chapters that each answer one question, then a payoff (the takeaway the viewer repeats to a friend). Keep the viewer with open loops: each chapter ends on a question the next one answers.
 Use only facts and figures from the brief or that you are certain of; put the exact figures in the beats.
 Return JSON: {"title":"<YouTube title, ≤ 60 chars, curiosity + clarity>","music":"calm|epic|tense|upbeat|tech","grade":"warm|cold","chapters":[{"title":"<chapter title, ≤ 5 words>","seconds":<number>,"beats":["<what this part says, with its figures>", …]}, …]} — the first chapter is the cold open, seconds add up to about ${o.seconds}.`, "مخطط الفيديو الطويل");
   const outline = extractJsonObject(raw) as Outline;

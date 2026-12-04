@@ -431,11 +431,15 @@ for (const s of shots) {
         d.querySelector(".dot").style.top = 26 * U + "px";
       } else {
         const x = W * (0.12 + (0.76 * (plan.lang === "ar" ? n - 1 - k : k)) / Math.max(1, n - 1 || 1));
-        d.style.left = x - 160 * U + "px";
-        d.style.width = 320 * U + "px";
+        // Each label gets at most its share of the line and wraps; the box never leaves the frame (the dot stays on x).
+        const w = Math.min(340 * U, n > 1 ? (W * 0.76) / (n - 1) - 24 * U : 340 * U);
+        const left = Math.max(W * 0.03, Math.min(x - w / 2, W * 0.97 - w));
+        d.style.left = left + "px";
+        d.style.width = w + "px";
         d.style.textAlign = "center";
         d.style.top = H * 0.5 - 30 * U + "px";
-        const dot = d.querySelector(".dot"); dot.style.left = 160 * U - 12 * U + "px"; dot.style.top = -40 * U + "px";
+        for (const t of d.querySelectorAll(".date,.lab")) { t.style.whiteSpace = "normal"; t.style.lineHeight = "1.15"; }
+        const dot = d.querySelector(".dot"); dot.style.left = x - left - 12 * U + "px"; dot.style.top = -40 * U + "px";
         d.querySelector(".date").style.marginTop = 10 * U + "px";
       }
       el.appendChild(d);
