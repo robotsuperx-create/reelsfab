@@ -51,6 +51,10 @@ export function CinemaDialog({ open, onOpenChange }: { open: boolean; onOpenChan
     onSuccess: r => { setJobId(r.id); toast.success("بدأ المخرج — الريل يُصنع على حاسوبك"); list.refetch(); },
     onError: e => toast.error(e.message),
   });
+  const short = trpc.cinema.short.useMutation({
+    onSuccess: r => { setJobId(r.id); toast.success("الـ Short العمودي في الطابور"); list.refetch(); },
+    onError: e => toast.error(e.message),
+  });
   const batch = trpc.cinema.batch.useMutation({
     onSuccess: r => { setJobId(r.ids[0] ?? null); toast.success(`${r.ids.length} حلقات في الطابور — تُصنع واحدة بعد الأخرى`); list.refetch(); },
     onError: e => toast.error(e.message),
@@ -129,7 +133,10 @@ export function CinemaDialog({ open, onOpenChange }: { open: boolean; onOpenChan
                 {j.video && (
                   <div className="mt-3">
                     <video key={j.video} src={j.video} poster={j.poster} controls playsInline className={cn("mx-auto rounded-lg bg-black", j.options.format === "9:16" ? "max-h-[60vh]" : "w-full")} />
-                    <Button asChild size="sm" variant="secondary" className="mt-2"><a href={j.video} download={`${j.script?.title ?? "reel"}.mp4`}><Download /> تنزيل MP4</a></Button>
+                    <div className="mt-2 flex flex-wrap gap-2">
+                      <Button asChild size="sm" variant="secondary"><a href={j.video} download={`${j.script?.title ?? "reel"}.mp4`}><Download /> تنزيل MP4</a></Button>
+                      {j.options.format === "16:9" && <Button size="sm" variant="outline" disabled={short.isPending} onClick={() => short.mutate({ id: j.id })}>اصنع منه Short عموديًا</Button>}
+                    </div>
                   </div>
                 )}
                 {j.qc && (

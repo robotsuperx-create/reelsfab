@@ -78,3 +78,16 @@ describe("timings from what was heard", () => {
     expect(t.seconds).toBe(3);
   });
 });
+
+import { shortLines } from "../modules/cinema";
+describe("short from a long video", () => {
+  it("takes the cold open up to the first chapter", () => {
+    const l = (say: string, chapter?: string) => ({ say, chapter, shots: [] as { type: string }[] });
+    expect(shortLines([l("a b"), l("c d"), l("e", "Rise"), l("f")]).map(x => x.say)).toEqual(["a b", "c d"]);
+  });
+  it("keeps a quiz question with its answer and stops after two", () => {
+    const q = (say: string) => ({ say, shots: [{ type: "quiz" }] as { type: string }[] });
+    const a = (say: string) => ({ say, shots: [] as { type: string }[] });
+    expect(shortLines([a("hook"), q("q1"), a("a1"), q("q2"), a("a2"), q("q3"), a("a3")]).map(x => x.say)).toEqual(["hook", "q1", "a1", "q2", "a2"]);
+  });
+});

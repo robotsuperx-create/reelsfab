@@ -49,6 +49,26 @@ export function queueCinema(input: z.infer<typeof startInput>, engine: CodeAgent
   });
 }
 
+/**
+ * The lines of a Short: the cold open of a long video (everything before the first chapter), or for a quiz the hook
+ * and the first two questions with their answers; capped near 60 s of speech (≈ 150 English words).
+ */
+export function shortLines<L extends { say: string; chapter?: string; shots: { type: string }[] }>(lines: L[]) {
+  const out: L[] = [];
+  let words = 0, quizzes = 0;
+  for (const [k, l] of lines.entries()) {
+    if (k > 0 && l.chapter) break;
+    const isQuiz = l.shots.some(s => s.type === "quiz");
+    if (isQuiz && quizzes === 2) break;
+    const w = l.say.split(/\s+/).length;
+    if (words + w > 150 && !(out.length && out[out.length - 1].shots.some(s => s.type === "quiz"))) break;
+    out.push(l);
+    words += w;
+    if (isQuiz) quizzes++;
+  }
+  return out;
+}
+
 export const cinemaRouter = router({
   /** Starts a narrated cinema video: the director writes it, then facts, voice, pictures, recording, mix and review run in the background. */
   start: memberProcedure.input(startInput).mutation(async ({ input, ctx }) => queueCinema(input, await pickEngine(input.engine), ctx.user?.id ?? null)),
@@ -70,6 +90,15 @@ export const cinemaRouter = router({
     const j = await getCinemaJob(input.id);
     if (!j?.script) throw new TRPCError({ code: "BAD_REQUEST", message: "لا سكربت محفوظ لهذا الريل" });
     return startCinemaJob({ idea: j.idea, script: j.script, userId: ctx.user?.id ?? null, options: { ...j.options, voice: input.voice ?? j.options.voice, format: input.format ?? j.options.format, facts: j.facts ? false : j.options.facts } });
+  }),
+  /** A vertical Short cut from a finished long video: its cold open (up to the first chapter, ≤ 60 s) re-rendered 9:16. */
+  short: memberProcedure.input(z.object({ id: z.string().max(40) })).mutation(async ({ input, ctx }) => {
+    const j = await getCinemaJob(input.id);
+    if (!j?.script) throw new TRPCError({ code: "BAD_REQUEST", message: "لا سكربت محفوظ لهذا الفيديو" });
+    const lines = shortLines(j.script.lines);
+    if (!lines.length) throw new TRPCError({ code: "BAD_REQUEST", message: "لا مقطع افتتاحي يصلح لـ Short" });
+    const script = { ...j.script, title: `${j.script.title} #shorts`.slice(0, 160), format: "9:16" as const, lines: lines.map(l => ({ ...l, chapter: undefined })) };
+    return startCinemaJob({ idea: `Short: ${j.idea}`.slice(0, 12000), script, userId: ctx.user?.id ?? null, options: { ...j.options, format: "9:16", seconds: 0, facts: false } });
   }),
   get: memberProcedure.input(z.object({ id: z.string().max(40) })).query(async ({ input }) => {
     const j = await getCinemaJob(input.id);
