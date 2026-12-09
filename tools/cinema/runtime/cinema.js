@@ -42,7 +42,7 @@ const ILLU = plan.look === "illustrated";
 $("grain").width = Math.round(W / 2); $("grain").height = Math.round(H / 2);
 const leakColor = plan.grade === "cold" ? "120,170,255" : "255,170,60";
 if (plan.look === "clean") { $("vig").style.opacity = "0.5"; $("grain").style.opacity = "0.06"; $("leak").style.opacity = "0.1"; }
-if (ILLU) { $("vig").style.opacity = "0.32"; $("grain").style.opacity = "0.05"; }
+if (ILLU) { stage.classList.add("illu"); $("vig").style.opacity = "0.32"; $("grain").style.opacity = "0.05"; }
 $("subs").style.fontSize = Math.round(44 * Math.min(W, H) / 1080) + "px";
 $("leak").style.background = `radial-gradient(45% 30% at 85% 15%,rgba(${leakColor},.55),rgba(0,0,0,0) 70%),radial-gradient(40% 25% at 10% 90%,rgba(212,175,55,.35),rgba(0,0,0,0) 70%)`;
 
