@@ -104,32 +104,50 @@ function drawAir(ctx, s, t) {
 }
 
 /* ------------------------------------------------------------------ characters */
+/*
+ * The studio's own cast: a round off-white head with real eyes (white, pupil, lids), brows and a mouth that act;
+ * a coloured tunic; ink limbs. A figure has a base pose and mood and may change both on words ("beats"), blending
+ * over a fraction of a second with a little overshoot, like a hand-animated character. Mouths move on the
+ * narration's words (speaks) or while a bubble is said.
+ */
 const POSES = {
   // [upper arm, forearm] in degrees from hanging straight down; positive swings outward (the front arm: toward the
   // face; the back arm: away behind).
   stand: { a: [[8, 6], [8, 6]] },
   talk: { a: [[8, 6], [35, 70]] },
+  explain: { a: [[40, 60], [40, 60]] },
   point: { a: [[8, 6], [88, 4]] },
+  pointup: { a: [[8, 6], [150, 10]] },
   think: { a: [[8, 6], [-20, -155]] },
+  scratch: { a: [[8, 6], [165, 60]] },
+  facepalm: { a: [[8, 6], [160, 103]] },
   shock: { a: [[150, 25], [150, 25]] },
   walk: { a: [[0, 10], [0, 10]] },
   run: { a: [[0, 60], [0, 60]] },
   sad: { a: [[3, 2], [3, 2]] },
   cheer: { a: [[165, 15], [165, 15]] },
+  wave: { a: [[8, 6], [150, 35]] },
+  clap: { a: [[-30, -70], [-30, -70]] },
+  thumbs: { a: [[8, 6], [70, -80]] },
   arms: { a: [[-25, -100], [-25, -100]] },
   shrug: { a: [[30, 100], [30, 100]] },
+  hold: { a: [[-20, -85], [-20, -85]] },
   sit: { a: [[15, 40], [15, 40]] },
+  kneel: { a: [[10, 20], [60, 40]] },
 };
+const MOOD_MARK = { angry: "anger", worried: "sweat", scared: "sweat", confused: "question", surprised: "exclaim", laugh: "sparkle", sad: null };
 function limb(ctx, x, y, a1, a2, l1, l2, w) {
   const x1 = x + Math.sin(a1 * D) * l1, y1 = y + Math.cos(a1 * D) * l1;
   const x2 = x1 + Math.sin((a1 + a2) * D) * l2, y2 = y1 + Math.cos((a1 + a2) * D) * l2;
   ctx.lineWidth = w; ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.strokeStyle = INK;
-  ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
-  return [x2, y2];
+  ctx.beginPath(); ctx.moveTo(x, y); ctx.quadraticCurveTo(x1, y1, (x1 + x2) / 2 * 0.02 + x1 * 0.98, (y1 + y2) / 2 * 0.02 + y1 * 0.98); ctx.lineTo(x2, y2); ctx.stroke();
+  return [x2, y2, a1 + a2];
 }
-function hand(ctx, x, y, u) {
+function hand(ctx, x, y, u, kind = "open", ang = 0) {
   ctx.fillStyle = SKIN; ctx.strokeStyle = INK; ctx.lineWidth = 2.2 * u;
-  ctx.beginPath(); ctx.arc(x, y, 3.6 * u, 0, 6.283); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.arc(x, y, 3.8 * u, 0, 6.283); ctx.fill(); ctx.stroke();
+  if (kind === "thumb") { ctx.beginPath(); ctx.ellipse(x, y - 5 * u, 1.6 * u, 3 * u, 0, 0, 6.283); ctx.fill(); ctx.stroke(); }
+  if (kind === "point") { const dx = Math.sin(ang * D), dy = Math.cos(ang * D); ctx.lineWidth = 2.6 * u; ctx.beginPath(); ctx.moveTo(x + dx * 3 * u, y + dy * 3 * u); ctx.lineTo(x + dx * 7.5 * u, y + dy * 7.5 * u); ctx.stroke(); }
 }
 function rounded(ctx, x, y, w, h, r) {
   ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
@@ -139,47 +157,187 @@ function figureX(f, s, t) {
   const k = inOut(clamp((t - f.at) / Math.max(0.8, s.end - f.at - 0.3)));
   return lerp(f.x, f.walkTo, k);
 }
+/** The figure's state at t: the base, then each beat that has started; with the previous state for blending. */
+function stateAt(f, t) {
+  let cur = { pose: f.pose || "stand", mood: f.mood || "neutral", look: f.look || null, face: f.face || "front", mark: f.mark || null, head: null, since: f.at };
+  let prev = cur;
+  for (const b of f.beats || []) {
+    if (t < b.at) break;
+    prev = cur;
+    cur = { pose: b.pose || cur.pose, mood: b.mood || cur.mood, look: b.look ?? cur.look, face: b.face || cur.face, mark: b.mark ?? cur.mark, head: b.head || null, since: b.at };
+  }
+  return { cur, prev, k: prev === cur ? 1 : back(clamp((t - cur.since) / 0.32)) };
+}
+function armsFor(pose, t, idx, ph, walking, e) {
+  const p = POSES[pose] || POSES.stand;
+  const arms = p.a.map(a => [...a]);
+  if (walking) { const sw = Math.sin(ph) * (pose === "run" ? 40 : 26); arms[0] = [sw, 16]; arms[1] = [sw, 16]; }
+  if (pose === "talk") arms[1] = [35 + 18 * Math.sin(t * 5.2 + idx), 60 + 25 * Math.sin(t * 3.7)];
+  if (pose === "explain") { arms[0][0] += 10 * Math.sin(t * 3.1 + idx); arms[1][0] += 10 * Math.sin(t * 3.1 + idx + 1.5); }
+  if (pose === "cheer") { arms[0][0] += 10 * Math.sin(t * 7); arms[1][0] -= 10 * Math.sin(t * 7 + 1); }
+  if (pose === "wave") arms[1][1] = 35 + 30 * Math.sin(t * 9 + idx);
+  if (pose === "scratch") arms[1][1] = 60 + 8 * Math.sin(t * 14);
+  if (pose === "clap") { const c = Math.abs(Math.sin(t * 7)); arms[0] = [-30 + 18 * c, -70]; arms[1] = [-30 + 18 * c, -70]; }
+  if (pose === "point" || pose === "pointup") { const k = out3(e / 0.4); arms[1] = [lerp(8, arms[1][0], k), arms[1][1]]; }
+  return arms;
+}
+/** Mouth openness from the narration's words (or a bubble): syllables flap inside a word, closed between words. */
+function mouthAt(f, t) {
+  let open = 0;
+  if (f.words) for (const [a, b] of f.words) if (t >= a && t < b) { open = 0.35 + 0.65 * Math.abs(Math.sin((t - a) * 19)); break; }
+  if (f.sayAt != null && t >= f.sayAt && t < f.sayAt + (f.sayFor || 2.2)) open = Math.max(open, 0.35 + 0.65 * Math.abs(Math.sin((t - f.sayAt) * 17)));
+  return open;
+}
+function face(ctx, st, f, t, idx, u, ink, dir, e) {
+  const mood = st.mood, ex = dir * 3.2 * u;
+  if (mood === "angry") { ctx.fillStyle = "rgba(200,40,30,.14)"; ctx.beginPath(); ctx.arc(0, 0, 12.4 * u, 0, 6.283); ctx.fill(); }
+  // Where the eyes look: set by the beat, else toward the facing side, with small glances now and then.
+  const L = { left: [-1, 0], right: [1, 0], up: [0, -1], down: [0, 1], viewer: [0, 0] }[st.look || ""] || [dir * 0.7, 0];
+  const glance = Math.floor((t + idx * 0.9) / 1.7), gr = rng(glance * 7 + idx);
+  const lx = clamp(L[0] + (gr() - 0.5) * 0.5, -1, 1), ly = clamp(L[1] + (gr() - 0.5) * 0.4, -1, 1);
+  const blink = ((t + idx * 1.7) % 3.6) < 0.12 || (mood === "laugh");
+  const big = mood === "surprised" || mood === "scared" || (f.pose === "shock" && e < 2.5);
+  const lid = mood === "smug" ? 0.5 : mood === "angry" ? 0.35 : mood === "sad" ? 0.3 : mood === "determined" ? 0.25 : 0;
+  for (const side of [-1, 1]) {
+    const cx = ex + side * 4.8 * u, cy = -2 * u, rx = (big ? 3.8 : 3.2) * u, ry = (big ? 4.6 : 3.9) * u;
+    const wink = mood === "wink" && side === 1;
+    if (blink || wink || mood === "happy" && ((t * 0.6 + idx) % 4) < 1.2) {
+      ctx.strokeStyle = INK; ctx.lineWidth = ink * 0.7;
+      ctx.beginPath();
+      if (mood === "laugh" || mood === "happy" || wink) ctx.arc(cx, cy + 1.5 * u, rx * 0.9, 1.15 * Math.PI, 1.85 * Math.PI);
+      else { ctx.moveTo(cx - rx, cy); ctx.quadraticCurveTo(cx, cy + 1.2 * u, cx + rx, cy); }
+      ctx.stroke();
+      continue;
+    }
+    ctx.fillStyle = "#fff"; ctx.strokeStyle = INK; ctx.lineWidth = ink * 0.45;
+    ctx.beginPath(); ctx.ellipse(cx, cy, rx, ry, 0, 0, 6.283); ctx.fill(); ctx.stroke();
+    const pr = (mood === "scared" ? 1.2 : big ? 1.7 : 1.9) * u;
+    ctx.fillStyle = INK; ctx.beginPath(); ctx.arc(cx + lx * (rx - pr - 0.3 * u), cy + ly * (ry - pr - 0.4 * u), pr, 0, 6.283); ctx.fill();
+    ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(cx + lx * (rx - pr) + 0.6 * u, cy + ly * (ry - pr) - 0.7 * u, 0.55 * u, 0, 6.283); ctx.fill();
+    if (lid) {
+      ctx.fillStyle = SKIN; ctx.beginPath(); ctx.ellipse(cx, cy, rx + 0.4 * u, ry + 0.4 * u, 0, Math.PI, 2 * Math.PI); ctx.lineTo(cx + rx + 0.4 * u, cy - ry + lid * 2 * ry); ctx.lineTo(cx - rx - 0.4 * u, cy - ry + lid * 2 * ry); ctx.closePath();
+      ctx.save(); ctx.beginPath(); ctx.ellipse(cx, cy, rx, ry, 0, 0, 6.283); ctx.clip();
+      ctx.fillRect(cx - rx - u, cy - ry - u, 2 * rx + 2 * u, lid * 2 * ry + u);
+      ctx.restore();
+      ctx.strokeStyle = INK; ctx.lineWidth = ink * 0.5; ctx.beginPath(); ctx.moveTo(cx - rx, cy - ry + lid * 2 * ry); ctx.lineTo(cx + rx, cy - ry + lid * 2 * ry); ctx.stroke();
+    }
+  }
+  // Brows: inner/outer heights per mood (negative is up), with a lift when talking.
+  const BROW = { neutral: [0, 0], happy: [-0.6, -0.6], laugh: [-0.8, -0.8], angry: [1.8, -1], sad: [-1.6, 0.6], worried: [-1.6, 0.4], surprised: [-2.2, -2.2], scared: [-2, -1.2], smug: [0.4, -1.4], confused: [1, -1.6], thinking: [0.6, -0.8], determined: [1.2, -0.3], wink: [-0.4, -0.4] }[mood] || [0, 0];
+  const talking = mouthAt(f, t) > 0;
+  const lift = talking ? Math.abs(Math.sin(t * 4.3 + idx)) * -0.6 : 0;
+  ctx.strokeStyle = INK; ctx.lineWidth = ink * 0.75; ctx.lineCap = "round";
+  for (const side of [-1, 1]) {
+    const bx = ex + side * 4.8 * u, by = (big ? -8.8 : -8) * u + lift * u;
+    const inner = BROW[0] * (mood === "confused" && side === 1 ? -1 : 1), outer = BROW[1] * (mood === "smug" && side === -1 ? 0.2 : 1);
+    ctx.beginPath(); ctx.moveTo(bx - side * 2.8 * u, by + inner * u); ctx.lineTo(bx + side * 2.8 * u, by + outer * u); ctx.stroke();
+  }
+  // Mouth: shape by mood, opened by speech.
+  const open = mouthAt(f, t);
+  const mx = ex * 0.8, my = 6 * u;
+  ctx.lineWidth = ink * 0.7; ctx.strokeStyle = INK; ctx.fillStyle = INK;
+  if (open > 0) {
+    const w = (mood === "angry" ? 3.6 : 3) * u, h = (0.6 + 2.6 * open) * u;
+    ctx.beginPath(); ctx.ellipse(mx, my, w, h, 0, 0, 6.283); ctx.fill();
+    if (open > 0.6) { ctx.fillStyle = "#c2504a"; ctx.beginPath(); ctx.ellipse(mx, my + h * 0.45, w * 0.55, h * 0.35, 0, 0, 6.283); ctx.fill(); }
+  } else if (mood === "surprised" || (big && mood !== "scared")) { ctx.beginPath(); ctx.ellipse(mx, my + 0.5 * u, 2 * u, 2.8 * u, 0, 0, 6.283); ctx.fill(); }
+  else if (mood === "laugh") { ctx.beginPath(); ctx.moveTo(mx - 4.5 * u, my - 1.5 * u); ctx.quadraticCurveTo(mx, my + 7 * u, mx + 4.5 * u, my - 1.5 * u); ctx.closePath(); ctx.fill(); ctx.fillStyle = "#c2504a"; ctx.beginPath(); ctx.ellipse(mx, my + 2.6 * u, 2.2 * u, 1.3 * u, 0, 0, 6.283); ctx.fill(); }
+  else if (mood === "happy" || mood === "wink") { ctx.beginPath(); ctx.arc(mx, my - 2.5 * u, 4 * u, 0.15 * Math.PI, 0.85 * Math.PI); ctx.stroke(); }
+  else if (mood === "sad") { ctx.beginPath(); ctx.arc(mx, my + 3.2 * u, 3.2 * u, 1.15 * Math.PI, 1.85 * Math.PI); ctx.stroke(); }
+  else if (mood === "angry") { ctx.beginPath(); ctx.moveTo(mx - 3.4 * u, my + 1 * u); ctx.lineTo(mx + 3.4 * u, my + 1 * u); ctx.stroke(); ctx.lineWidth = ink * 0.4; for (const k of [-1.7, 0, 1.7]) { ctx.beginPath(); ctx.moveTo(mx + k * u, my - 0.2 * u); ctx.lineTo(mx + k * u, my + 2.2 * u); ctx.stroke(); } }
+  else if (mood === "worried" || mood === "scared") { ctx.beginPath(); ctx.moveTo(mx - 3.4 * u, my + 1 * u); for (let k = 1; k <= 4; k++) ctx.lineTo(mx - 3.4 * u + k * 1.7 * u, my + (k % 2 ? -0.4 : 1) * u); ctx.stroke(); }
+  else if (mood === "smug") { ctx.beginPath(); ctx.moveTo(mx - 2.5 * u, my + 0.6 * u); ctx.quadraticCurveTo(mx + 1.5 * u, my + 1.6 * u, mx + 3.6 * u, my - 1.2 * u); ctx.stroke(); }
+  else if (mood === "confused" || mood === "thinking") { ctx.beginPath(); ctx.moveTo(mx - 2.6 * u, my + 0.8 * u); ctx.lineTo(mx + 2.6 * u, my - 0.4 * u); ctx.stroke(); }
+  else if (mood === "determined") { ctx.beginPath(); ctx.moveTo(mx - 3 * u, my); ctx.lineTo(mx + 3 * u, my); ctx.stroke(); }
+  else { ctx.beginPath(); ctx.arc(mx, my - 1.8 * u, 3 * u, 0.2 * Math.PI, 0.8 * Math.PI); ctx.stroke(); }
+  // Cheeks.
+  if (mood === "happy" || mood === "laugh" || mood === "wink") { ctx.fillStyle = "rgba(230,110,100,.35)"; for (const side of [-1, 1]) { ctx.beginPath(); ctx.ellipse(ex + side * 8 * u, 3.5 * u, 2.4 * u, 1.4 * u, 0, 0, 6.283); ctx.fill(); } }
+}
+function mark(ctx, kind, hx, hy, u, t, fwd, ink) {
+  if (!kind) return;
+  ctx.save();
+  ctx.strokeStyle = INK; ctx.lineWidth = ink * 0.7; ctx.fillStyle = INK;
+  const p = Math.sin(t * 6) * 0.5 + 0.5;
+  if (kind === "sweat") {
+    const y = hy - 6 * u + ((t * 9) % 6) * u;
+    ctx.fillStyle = "#8fd0f0"; ctx.beginPath(); ctx.moveTo(hx + fwd * -15 * u, y - 4 * u); ctx.quadraticCurveTo(hx + fwd * -12 * u, y + 2 * u, hx + fwd * -15 * u, y + 2.5 * u); ctx.quadraticCurveTo(hx + fwd * -18 * u, y + 2 * u, hx + fwd * -15 * u, y - 4 * u); ctx.fill(); ctx.stroke();
+  } else if (kind === "anger") {
+    ctx.strokeStyle = "#c1121f"; ctx.lineWidth = ink * 0.8;
+    const cx = hx + fwd * 11 * u, cy = hy - 12 * u, r = (2.6 + p) * u;
+    for (const [a, b] of [[0.25, 0.75], [0.75, 1.25], [1.25, 1.75], [1.75, 2.25]]) { ctx.beginPath(); ctx.arc(cx + Math.cos(a * Math.PI) * r * 1.4, cy + Math.sin(a * Math.PI) * r * 1.4, r, (a + 0.6) * Math.PI, (b + 0.4) * Math.PI); ctx.stroke(); }
+  } else if (kind === "question" || kind === "exclaim") {
+    ctx.font = `700 ${20 * u}px ${HAND}`; ctx.textAlign = "center"; ctx.globalAlpha *= 0.65 + 0.35 * p;
+    ctx.fillText(kind === "question" ? "؟" : "!", hx + fwd * 17 * u, hy - 17 * u - p * 2 * u);
+  } else if (kind === "idea") {
+    const cx = hx, cy = hy - 27 * u;
+    ctx.fillStyle = "#ffe27a"; ctx.beginPath(); ctx.arc(cx, cy, 5.5 * u, 0, 6.283); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#9a9a9a"; ctx.fillRect(cx - 2.4 * u, cy + 5 * u, 4.8 * u, 3 * u); ctx.strokeRect(cx - 2.4 * u, cy + 5 * u, 4.8 * u, 3 * u);
+    ctx.strokeStyle = "#e0a800"; for (let k = 0; k < 6; k++) { const a = (k / 6) * Math.PI * 2 + t; ctx.beginPath(); ctx.moveTo(cx + Math.cos(a) * 8 * u, cy + Math.sin(a) * 8 * u); ctx.lineTo(cx + Math.cos(a) * (10.5 + p) * u, cy + Math.sin(a) * (10.5 + p) * u); ctx.stroke(); }
+  } else if (kind === "hearts" || kind === "stars" || kind === "sparkle") {
+    for (let k = 0; k < 3; k++) {
+      const a = t * 1.8 + k * 2.1, cx = hx + Math.cos(a) * 18 * u, cy = hy - 14 * u + Math.sin(a) * 5 * u;
+      ctx.fillStyle = kind === "hearts" ? "#e0475b" : "#ffd24a";
+      ctx.beginPath();
+      if (kind === "hearts") { ctx.moveTo(cx, cy + 2.4 * u); ctx.bezierCurveTo(cx - 4 * u, cy - 1 * u, cx - 1.6 * u, cy - 4 * u, cx, cy - 1.6 * u); ctx.bezierCurveTo(cx + 1.6 * u, cy - 4 * u, cx + 4 * u, cy - 1 * u, cx, cy + 2.4 * u); }
+      else for (let q = 0; q < 8; q++) { const r = q % 2 ? 1.3 * u : 3.6 * u, b = (q / 8) * Math.PI * 2 - Math.PI / 2; ctx.lineTo(cx + Math.cos(b) * r, cy + Math.sin(b) * r); }
+      ctx.closePath(); ctx.fill(); ctx.lineWidth = ink * 0.4; ctx.stroke();
+    }
+  } else if (kind === "tears") {
+    ctx.fillStyle = "#8fd0f0";
+    for (const side of [-1, 1]) { const y = hy + ((t * 20 + side * 3) % 14) * u; ctx.beginPath(); ctx.ellipse(hx + side * 5 * u, y, 1.2 * u, 2 * u, 0, 0, 6.283); ctx.fill(); }
+  } else if (kind === "zzz") {
+    ctx.font = `700 ${11 * u}px ${HAND}`; ctx.textAlign = "center";
+    for (let k = 0; k < 3; k++) { const q = ((t * 0.7 + k / 3) % 1); ctx.globalAlpha = 1 - q; ctx.fillText("z", hx + fwd * (12 + q * 12) * u, hy - (14 + q * 16) * u); }
+  }
+  ctx.restore();
+}
 function drawFigure(ctx, f, s, t, idx) {
   if (t < f.at - 0.01) return;
   const e = t - f.at;
+  const { cur, prev, k } = stateAt(f, t);
   const size = f.h * H, u = size / 100;
   const pop = e < 0.45 ? back(e / 0.45) : 1;
-  const walking = f.pose === "walk" || f.pose === "run" || (f.walkTo != null && Math.abs(f.walkTo - f.x) > 0.01);
-  const dir = f.face === "left" ? -1 : f.face === "right" ? 1 : f.walkTo != null ? Math.sign(f.walkTo - f.x) || 0 : 0;
+  const walking = cur.pose === "walk" || cur.pose === "run" || (f.walkTo != null && Math.abs(f.walkTo - f.x) > 0.01 && t < s.end - 0.3);
+  const dir = cur.face === "left" ? -1 : cur.face === "right" ? 1 : f.walkTo != null && walking ? Math.sign(f.walkTo - f.x) || 0 : 0;
   const fwd = dir || 1;
   const x = figureX(f, s, t) * W;
   let y = f.y * H;
-  const speedy = f.pose === "run" ? 13 : 8;
+  const speedy = cur.pose === "run" ? 13 : 8;
   const ph = (t + idx * 0.37) * (walking ? speedy : 2.1);
-  const bob = walking ? Math.abs(Math.sin(ph)) * -3 * u : Math.sin(ph) * 0.9 * u;
-  if (f.pose === "shock" && e < 0.5) y -= Math.sin(clamp(e / 0.5) * Math.PI) * 14 * u;
-  if (f.pose === "cheer") y -= Math.abs(Math.sin(t * 5 + idx)) * 4 * u;
+  const talking = mouthAt(f, t) > 0;
+  const bob = walking ? Math.abs(Math.sin(ph)) * -3 * u : Math.sin(ph) * 0.9 * u + (talking ? Math.abs(Math.sin(t * 6.5)) * -0.9 * u : 0);
+  const since = t - cur.since;
+  if (cur.pose === "shock" && since < 0.5) y -= Math.sin(clamp(since / 0.5) * Math.PI) * 14 * u;
+  if (cur.pose === "cheer" || cur.mood === "laugh") y -= Math.abs(Math.sin(t * (cur.mood === "laugh" ? 11 : 5) + idx)) * (cur.mood === "laugh" ? 2 : 4) * u;
+  const shake = cur.mood === "scared" ? Math.sin(t * 60) * 0.8 * u : 0;
   ctx.save();
   ctx.globalAlpha *= clamp(e / 0.18);
-  ctx.translate(x, y);
-  ctx.scale(pop, pop);
-  // Ground shadow.
+  ctx.translate(x + shake, y);
+  // Squash on landing, stretch on the way up; a breath in the chest.
+  const sq = e < 0.45 ? 1 + 0.08 * Math.sin(clamp(e / 0.45) * Math.PI * 2) : 1;
+  ctx.scale(pop / Math.sqrt(sq), pop * sq);
   ctx.fillStyle = "rgba(0,0,0,.28)";
   ctx.beginPath(); ctx.ellipse(0, 0, 22 * u, 4.5 * u, 0, 0, 6.283); ctx.fill();
-  const lean = f.pose === "run" ? 10 * fwd : f.pose === "sad" ? -2 * fwd : 0;
+  const lean = cur.pose === "run" ? 10 * fwd : cur.pose === "sad" || cur.mood === "sad" ? -2 * fwd : cur.pose === "explain" ? 2 * fwd : 0;
   ctx.rotate(lean * D * 0.6);
   ctx.translate(0, bob);
   const ink = Math.max(2.4, 3.4 * u);
-  const sit = f.pose === "sit";
-  // Legs.
-  const hipY = sit ? -24 * u : -36 * u;
+  const sit = cur.pose === "sit", kneel = cur.pose === "kneel";
+  const hipY = sit ? -24 * u : kneel ? -26 * u : -36 * u;
   for (const side of [-1, 1]) {
-    const sw = walking ? Math.sin(ph + (side > 0 ? 0 : Math.PI)) * (f.pose === "run" ? 34 : 24) : 0;
+    const sw = walking ? Math.sin(ph + (side > 0 ? 0 : Math.PI)) * (cur.pose === "run" ? 34 : 24) : 0;
     const [fx, fy] = sit
       ? limb(ctx, side * 5 * u, hipY, 90 * fwd, -90 * fwd, 14 * u, 22 * u, ink)
-      : limb(ctx, side * 6 * u, hipY, sw * fwd + side * 4, walking ? Math.max(0, -sw) * 0.8 * fwd : 0, 18 * u, 18 * u, ink);
+      : kneel
+        ? limb(ctx, side * 6 * u, hipY, side > 0 ? 70 * fwd : -10 * fwd, side > 0 ? -70 * fwd : 100 * fwd, 14 * u, 14 * u, ink)
+        : limb(ctx, side * 6 * u, hipY, sw * fwd + side * 4, walking ? Math.max(0, -sw) * 0.8 * fwd : 0, 18 * u, 18 * u, ink);
     ctx.fillStyle = INK;
     ctx.beginPath(); ctx.ellipse(fx + 3 * u * fwd, fy + 0.5 * u, 5.5 * u, 2.6 * u, 0, 0, 6.283); ctx.fill();
   }
-  // Torso: a rounded tunic in the character's colour (a suit is dark with a shirt and tie).
   const suit = f.wear === "suit";
   const body = f.color || (suit ? "#2b3550" : "#6d8a52");
-  const top = sit ? -62 * u : -74 * u, bot = hipY + 3 * u;
+  const breath = 1 + 0.015 * Math.sin(t * 2.2 + idx);
+  const top = (sit ? -62 : kneel ? -64 : -74) * u * breath, bot = hipY + 3 * u;
   ctx.fillStyle = body; ctx.strokeStyle = INK; ctx.lineWidth = ink;
   ctx.beginPath();
   ctx.moveTo(-12 * u, top + 3 * u); ctx.quadraticCurveTo(0, top - 2 * u, 12 * u, top + 3 * u);
@@ -189,112 +347,84 @@ function drawFigure(ctx, f, s, t, idx) {
     ctx.fillStyle = "#f2efe6"; ctx.beginPath(); ctx.moveTo(-5 * u, top + 1 * u); ctx.lineTo(0, top + 14 * u); ctx.lineTo(5 * u, top + 1 * u); ctx.closePath(); ctx.fill();
     ctx.fillStyle = "#b3261e"; ctx.beginPath(); ctx.moveTo(-1.6 * u, top + 3 * u); ctx.lineTo(1.6 * u, top + 3 * u); ctx.lineTo(2.4 * u, top + 17 * u); ctx.lineTo(0, top + 20 * u); ctx.lineTo(-2.4 * u, top + 17 * u); ctx.closePath(); ctx.fill();
   } else {
-    // A belt line and a fold give the tunic weight.
     ctx.strokeStyle = "rgba(0,0,0,.35)"; ctx.lineWidth = ink * 0.6;
     ctx.beginPath(); ctx.moveTo(-13 * u, bot - 10 * u); ctx.quadraticCurveTo(0, bot - 7 * u, 13 * u, bot - 10 * u); ctx.stroke();
   }
-  // Arms.
-  const pose = POSES[f.pose] || POSES.stand;
-  const arms = pose.a.map(a => [...a]);
-  if (walking) { const sw = Math.sin(ph) * (f.pose === "run" ? 40 : 26); arms[0] = [sw, 16]; arms[1] = [sw, 16]; }
-  if (f.pose === "talk" || (f.sayAt != null && t >= f.sayAt && t < f.sayAt + 2.4)) { arms[1] = [35 + 18 * Math.sin(t * 5.2 + idx), 60 + 25 * Math.sin(t * 3.7)]; }
-  if (f.pose === "cheer") { arms[0][0] += 10 * Math.sin(t * 7); arms[1][0] -= 10 * Math.sin(t * 7 + 1); }
-  if (f.pose === "point") { const k = out3(e / 0.4); arms[1] = [lerp(8, 88, k), 4]; }
+  // Arms: the new pose's angles blended from the last one's (with overshoot), so gestures land like a hand animator's.
+  const a1 = armsFor(cur.pose, t, idx, ph, walking, since);
+  const a0 = k < 1 ? armsFor(prev.pose, t, idx, ph, walking, since) : a1;
+  const arms = a1.map((a, n) => [lerp(a0[n][0], a[0], k), lerp(a0[n][1], a[1], k)]);
+  if (talking && (cur.pose === "stand" || cur.pose === "sit")) arms[1] = [lerp(arms[1][0], 30 + 14 * Math.sin(t * 4.8 + idx), 0.8), lerp(arms[1][1], 55 + 20 * Math.sin(t * 3.3), 0.8)];
   const shoulderY = top + 5 * u;
-  const handsAt = [];
+  const hands = [];
   for (const n of [0, 1]) {
-    // Arm 1 is the one toward the face; angles swing toward the face direction.
     const sg = n === 1 ? fwd : -fwd;
-    const [a1, a2] = arms[n];
-    const p = limb(ctx, sg * 11 * u, shoulderY, a1 * sg, a2 * sg, 17 * u, 16 * u, ink);
-    handsAt.push(p);
+    const [b1, b2] = arms[n];
+    hands.push(limb(ctx, sg * 11 * u, shoulderY, b1 * sg, b2 * sg, 17 * u, 16 * u, ink));
   }
-  for (const [hx, hy] of handsAt) hand(ctx, hx, hy, u);
-  // Head.
-  const tilt = f.pose === "sad" ? 10 * fwd : f.pose === "think" ? -8 * fwd : Math.sin(t * 1.3 + idx) * 2;
-  const hx = 0, hy = top - 13 * u;
+  // Something held in both hands: a paper with lines.
+  if (cur.pose === "hold") {
+    const cx = (hands[0][0] + hands[1][0]) / 2, cy = (hands[0][1] + hands[1][1]) / 2 - 4 * u;
+    ctx.save(); ctx.translate(cx, cy); ctx.rotate(-4 * D * fwd);
+    ctx.fillStyle = "#fbf8f0"; ctx.strokeStyle = INK; ctx.lineWidth = ink * 0.6; ctx.fillRect(-9 * u, -12 * u, 18 * u, 22 * u); ctx.strokeRect(-9 * u, -12 * u, 18 * u, 22 * u);
+    ctx.lineWidth = ink * 0.35; for (let q = 0; q < 4; q++) { ctx.beginPath(); ctx.moveTo(-6 * u, (-7 + q * 4.5) * u); ctx.lineTo(6 * u, (-7 + q * 4.5) * u); ctx.stroke(); }
+    ctx.restore();
+  }
+  hands.forEach(([hx2, hy2, ang], n) => hand(ctx, hx2, hy2, u, n === 1 && cur.pose === "thumbs" ? "thumb" : n === 1 && (cur.pose === "point" || cur.pose === "pointup") ? "point" : "open", ang * (n === 1 ? fwd : -fwd)));
+  // Head: tilt by mood, nod or shake on a beat, a lean toward the listener while talking.
+  let tilt = cur.mood === "sad" ? 10 * fwd : cur.mood === "confused" ? -12 * fwd : cur.pose === "think" ? -8 * fwd : cur.mood === "smug" ? -6 * fwd : Math.sin(t * 1.3 + idx) * 2;
+  let hdx = 0, hdy = 0;
+  if (cur.head === "nod" && since < 1.2) hdy = Math.sin(since * 14) * 2 * u * (1 - since / 1.2);
+  if (cur.head === "shake" && since < 1.2) hdx = Math.sin(since * 16) * 2.4 * u * (1 - since / 1.2);
+  if (cur.head === "tilt") tilt += 14 * fwd * out3(since / 0.4);
+  if (cur.pose === "facepalm") tilt += 8 * fwd;
+  const hx = hdx, hy = top - 13 * u + hdy;
   ctx.save();
   ctx.translate(hx, hy); ctx.rotate(tilt * D);
   if (f.wear === "ghutra" || f.wear === "shemagh") {
-    // Head cloth falling to the shoulders, behind the face.
     ctx.fillStyle = f.wear === "ghutra" ? "#f7f5ef" : "#f1ece2"; ctx.strokeStyle = INK; ctx.lineWidth = ink * 0.9;
     ctx.beginPath(); ctx.moveTo(-15 * u, -4 * u); ctx.quadraticCurveTo(-17 * u, 12 * u, -13 * u, 20 * u); ctx.lineTo(13 * u, 20 * u); ctx.quadraticCurveTo(17 * u, 12 * u, 15 * u, -4 * u); ctx.closePath(); ctx.fill(); ctx.stroke();
   }
   ctx.fillStyle = SKIN; ctx.strokeStyle = INK; ctx.lineWidth = ink;
   ctx.beginPath(); ctx.arc(0, 0, 13 * u, 0, 6.283); ctx.fill(); ctx.stroke();
-  // Face.
-  const ex = dir * 3.6 * u, shock = f.pose === "shock" && e < 2.5;
-  const blink = ((t + idx * 1.7) % 3.8) < 0.11;
-  ctx.fillStyle = INK;
-  for (const side of [-1, 1]) {
-    ctx.beginPath(); ctx.ellipse(ex + side * 4.6 * u, -1.5 * u, (shock ? 2.6 : 2.1) * u, blink ? 0.35 * u : (shock ? 3.6 : 3) * u, 0, 0, 6.283); ctx.fill();
-    if (!blink) { ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(ex + side * 4.6 * u + 0.7 * u, -2.6 * u, 0.75 * u, 0, 6.283); ctx.fill(); ctx.fillStyle = INK; }
-  }
-  // Brows.
-  ctx.strokeStyle = INK; ctx.lineWidth = ink * 0.7;
-  const brow = f.pose === "sad" ? 1 : f.pose === "arms" ? -1 : shock ? 0 : f.pose === "think" ? 0.5 : 0;
-  for (const side of [-1, 1]) {
-    const bx = ex + side * 4.6 * u, by = (shock ? -8.5 : -7) * u;
-    ctx.beginPath(); ctx.moveTo(bx - 2.6 * u, by + side * brow * 1.4 * u); ctx.lineTo(bx + 2.6 * u, by - side * brow * 1.4 * u); ctx.stroke();
-  }
-  // Mouth.
-  const talking = f.pose === "talk" || (f.sayAt != null && t >= f.sayAt && t < f.sayAt + 2.4);
-  const my = 5.5 * u, mx = ex * 0.8;
-  if (shock) { ctx.fillStyle = INK; ctx.beginPath(); ctx.ellipse(mx, my + 0.6 * u, 2.2 * u, 3 * u, 0, 0, 6.283); ctx.fill(); }
-  else if (talking) { const o = 0.4 + 0.6 * Math.abs(Math.sin(t * 13 + idx)); ctx.fillStyle = INK; ctx.beginPath(); ctx.ellipse(mx, my, 2.8 * u, 2.2 * u * o + 0.3 * u, 0, 0, 6.283); ctx.fill(); }
-  else {
-    ctx.beginPath();
-    if (f.pose === "sad") ctx.arc(mx, my + 3 * u, 3 * u, 1.15 * Math.PI, 1.85 * Math.PI);
-    else if (f.pose === "cheer") { ctx.fillStyle = INK; ctx.arc(mx, my - 0.5 * u, 3.6 * u, 0.05 * Math.PI, 0.95 * Math.PI); ctx.fill(); }
-    else if (f.pose === "arms") { ctx.moveTo(mx - 2.6 * u, my); ctx.lineTo(mx + 2.6 * u, my); }
-    else ctx.arc(mx, my - 1.5 * u, 3 * u, 0.2 * Math.PI, 0.8 * Math.PI);
-    ctx.stroke();
-  }
-  // Headwear on top of the head.
+  // Mood blends: the old face fades out under the new one for a beat.
+  if (k < 1 && prev.mood !== cur.mood) { ctx.save(); ctx.globalAlpha *= 1 - clamp(k); face(ctx, prev, f, t, idx, u, ink, dir, e); ctx.restore(); ctx.save(); ctx.globalAlpha *= clamp(k); face(ctx, cur, f, t, idx, u, ink, dir, e); ctx.restore(); }
+  else face(ctx, cur, f, t, idx, u, ink, dir, e);
   ctx.lineWidth = ink * 0.9; ctx.strokeStyle = INK;
   if (f.wear === "ghutra" || f.wear === "shemagh") {
     ctx.fillStyle = f.wear === "ghutra" ? "#f7f5ef" : "#f1ece2";
     ctx.beginPath(); ctx.ellipse(0, -6.5 * u, 15 * u, 9.5 * u, 0, Math.PI, 2 * Math.PI); ctx.quadraticCurveTo(0, -9.5 * u, -15 * u, -6.5 * u); ctx.closePath(); ctx.fill(); ctx.stroke();
     if (f.wear === "shemagh") {
       ctx.fillStyle = "#b3261e";
-      for (let gx = -12; gx <= 12; gx += 4) for (let gy = -13; gy <= -4; gy += 4) if ((gx + gy) % 8 === 0) { ctx.beginPath(); ctx.arc(gx * u, gy * u, 1 * u, 0, 6.283); ctx.fill(); }
+      for (let gx = -12; gx <= 12; gx += 4) for (let gy = -13; gy <= -8; gy += 4) if ((gx + gy) % 8 === 0) { ctx.beginPath(); ctx.arc(gx * u, gy * u, 1 * u, 0, 6.283); ctx.fill(); }
     }
     ctx.lineWidth = ink * 1.1; ctx.strokeStyle = INK;
     ctx.beginPath(); ctx.ellipse(0, -13.5 * u, 11.5 * u, 2.6 * u, 0, Math.PI, 2 * Math.PI); ctx.stroke();
     ctx.beginPath(); ctx.ellipse(0, -11.2 * u, 12.4 * u, 2.6 * u, 0, Math.PI, 2 * Math.PI); ctx.stroke();
   } else if (f.wear === "turban" || f.wear === "scarf") {
     ctx.fillStyle = f.wear === "turban" ? "#f3f0e6" : "#c9a227";
-    ctx.beginPath(); ctx.ellipse(0, -9.5 * u, 14.5 * u, 7 * u, 0, Math.PI * 0.95, Math.PI * 2.05); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(0, -10.5 * u, 14.5 * u, 6.5 * u, 0, Math.PI * 0.95, Math.PI * 2.05); ctx.closePath(); ctx.fill(); ctx.stroke();
     ctx.strokeStyle = "rgba(0,0,0,.4)"; ctx.lineWidth = ink * 0.5;
-    for (let k = 0; k < 3; k++) { ctx.beginPath(); ctx.ellipse(0, (-12 + k * 2.4) * u, (13 - k) * u, 3 * u, 0, Math.PI * 1.05, Math.PI * 1.95); ctx.stroke(); }
-    if (f.wear === "scarf") { ctx.fillStyle = "#7b2d26"; for (let k = -10; k <= 10; k += 5) { ctx.beginPath(); ctx.arc(k * u, -10 * u, 1.1 * u, 0, 6.283); ctx.fill(); } }
+    for (let q = 0; q < 3; q++) { ctx.beginPath(); ctx.ellipse(0, (-13 + q * 2.4) * u, (13 - q) * u, 3 * u, 0, Math.PI * 1.05, Math.PI * 1.95); ctx.stroke(); }
+    if (f.wear === "scarf") { ctx.fillStyle = "#7b2d26"; for (let q = -10; q <= 10; q += 5) { ctx.beginPath(); ctx.arc(q * u, -11 * u, 1.1 * u, 0, 6.283); ctx.fill(); } }
   } else if (f.wear === "helmet") {
     ctx.fillStyle = "#5d6b3f";
-    ctx.beginPath(); ctx.arc(0, -6 * u, 14.6 * u, Math.PI, 2 * Math.PI); ctx.lineTo(17 * u, -6 * u); ctx.lineTo(-17 * u, -6 * u); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.arc(0, -7 * u, 14.6 * u, Math.PI, 2 * Math.PI); ctx.lineTo(17 * u, -7 * u); ctx.lineTo(-17 * u, -7 * u); ctx.closePath(); ctx.fill(); ctx.stroke();
   } else if (f.wear === "cap") {
     ctx.fillStyle = "#33415c";
-    ctx.beginPath(); ctx.arc(0, -4 * u, 13.4 * u, Math.PI, 2 * Math.PI); ctx.closePath(); ctx.fill(); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(fwd * 4 * u, -4 * u); ctx.lineTo(fwd * 20 * u, -3 * u); ctx.stroke();
+    ctx.beginPath(); ctx.arc(0, -6 * u, 13.4 * u, Math.PI, 2 * Math.PI); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(fwd * 4 * u, -6 * u); ctx.lineTo(fwd * 20 * u, -5 * u); ctx.stroke();
   }
-  if (f.wear === "glasses" || (suit && f.glasses)) {
+  if (f.wear === "glasses") {
     ctx.strokeStyle = INK; ctx.lineWidth = ink * 0.6;
-    for (const side of [-1, 1]) { ctx.beginPath(); ctx.arc(ex + side * 4.6 * u, -1.5 * u, 3.8 * u, 0, 6.283); ctx.stroke(); }
-    ctx.beginPath(); ctx.moveTo(ex - 0.8 * u, -1.8 * u); ctx.lineTo(ex + 0.8 * u, -1.8 * u); ctx.stroke();
+    const ex = dir * 3.2 * u;
+    for (const side of [-1, 1]) { ctx.beginPath(); ctx.arc(ex + side * 4.8 * u, -2 * u, 4.4 * u, 0, 6.283); ctx.stroke(); }
+    ctx.beginPath(); ctx.moveTo(ex - 0.4 * u, -2.4 * u); ctx.lineTo(ex + 0.4 * u, -2.4 * u); ctx.stroke();
   }
   ctx.restore();
-  // Marks of feeling.
-  if (shock && e < 1.4) {
-    ctx.strokeStyle = INK; ctx.lineWidth = ink * 0.8;
-    for (const a of [-40, -20, 0, 20, 40]) {
-      const r0 = 20 * u, r1 = (26 + 4 * Math.sin(e * 18)) * u;
-      ctx.beginPath(); ctx.moveTo(hx + Math.sin(a * D) * r0, hy - Math.cos(a * D) * r0); ctx.lineTo(hx + Math.sin(a * D) * r1, hy - Math.cos(a * D) * r1); ctx.stroke();
-    }
-  }
-  if (f.pose === "think") {
-    ctx.fillStyle = INK; ctx.font = `700 ${18 * u}px ${HAND}`; ctx.textAlign = "center";
-    ctx.globalAlpha *= 0.6 + 0.4 * Math.sin(t * 3);
-    ctx.fillText("؟", hx + fwd * 16 * u, hy - 18 * u);
-  }
+  // A hand on the face or the head is in front of it.
+  if (cur.pose === "facepalm" || cur.pose === "scratch") { const [hx2, hy2] = hands[1]; hand(ctx, hx2, hy2, u * 1.15); }
+  mark(ctx, cur.mark ?? (cur.pose === "pointup" ? "idea" : cur.pose === "think" ? "question" : MOOD_MARK[cur.mood] ?? null), hx, hy, u, t, fwd, ink);
   ctx.restore();
   return { x, top: y + (top - 26 * u) * pop, u };
 }

@@ -11,7 +11,11 @@ export type CinemaFormat = (typeof CINEMA_FORMATS)[number];
 export const CINEMA_SIZE: Record<CinemaFormat, { w: number; h: number }> = { "9:16": { w: 1080, h: 1920 }, "16:9": { w: 1920, h: 1080 } };
 export const CINEMA_SHOTS = ["globe", "photo", "assemble", "launch", "flag", "dark", "newspaper", "document", "timeline", "bars", "line", "quiz", "scene"] as const;
 /** Poses of the studio's own drawn characters (scene shots). */
-export const FIGURE_POSES = ["stand", "talk", "point", "think", "shock", "walk", "sad", "cheer", "arms", "shrug", "run", "sit"] as const;
+export const FIGURE_POSES = ["stand", "talk", "explain", "point", "pointup", "think", "scratch", "facepalm", "shock", "walk", "run", "sad", "cheer", "wave", "clap", "thumbs", "arms", "shrug", "hold", "sit", "kneel"] as const;
+/** Faces of the studio's characters: eyes (white, pupil, lids), brows and mouth act each one. */
+export const FIGURE_MOODS = ["neutral", "happy", "laugh", "angry", "sad", "worried", "surprised", "scared", "smug", "confused", "thinking", "determined", "wink"] as const;
+export const FIGURE_MARKS = ["sweat", "anger", "question", "exclaim", "idea", "hearts", "stars", "sparkle", "tears", "zzz"] as const;
+export const FIGURE_LOOKS = ["viewer", "left", "right", "up", "down"] as const;
 export const FIGURE_WEAR = ["none", "shemagh", "ghutra", "turban", "helmet", "cap", "suit", "glasses", "scarf"] as const;
 export const SCENE_FX = ["none", "smoke", "fire", "dust", "rain", "glow", "sparks", "snow"] as const;
 export const CINEMA_TEXT_STYLES = ["slam", "show", "kicker", "counter", "stamp", "caption"] as const;
@@ -100,6 +104,21 @@ const shotSchema = z.object({
     sayAt: word,
     walkTo: z.number().min(0).max(1).optional(),
     at: word,
+    mood: z.enum(FIGURE_MOODS).optional(),
+    look: z.enum(FIGURE_LOOKS).optional(),
+    mark: z.enum(FIGURE_MARKS).optional(),
+    /** The narrator speaks through this character: its mouth moves on the line's words. */
+    speaks: z.boolean().optional(),
+    /** Acting on words: the character changes pose, face, gaze or nods/shakes its head when that word is said. */
+    beats: z.array(z.object({
+      at: z.string().trim().min(1).max(40),
+      pose: z.enum(FIGURE_POSES).optional(),
+      mood: z.enum(FIGURE_MOODS).optional(),
+      look: z.enum(FIGURE_LOOKS).optional(),
+      face: z.enum(["left", "right", "front"]).optional(),
+      mark: z.enum(FIGURE_MARKS).optional(),
+      head: z.enum(["nod", "shake", "tilt"]).optional(),
+    })).max(5).optional(),
   })).max(5).optional(),
   labels: z.array(z.object({
     text: z.string().trim().max(40),
@@ -291,7 +310,19 @@ export function compileCinema(script: CinemaScript, timings: LineTiming[], opts?
         shot.frame = s.frame ?? { x: 0.5, y: 0.5, zoom: 1 };
         if (s.fx) shot.fx = s.fx;
         // Characters and signs: each may enter on its own word; a speech bubble opens on its word.
-        shot.figures = (s.figures ?? []).map(f => ({ ...f, at: f.at ? at(i, f.at, start) : start, sayAt: f.say ? at(i, f.sayAt, start + 0.4) : undefined }));
+        const end = i + 1 < lineStarts.length ? lineStarts[i + 1] + 1 : start + 60;
+        const lineWords = timings[i].words.map(w => [+(lineStarts[i] + w.s).toFixed(3), +(lineStarts[i] + w.s + Math.max(0.12, w.d * 0.92)).toFixed(3)] as [number, number]).filter(([a, b]) => b > start && a < end);
+        shot.figures = (s.figures ?? []).map(f => {
+          const appear = f.at ? at(i, f.at, start) : start;
+          return {
+            ...f,
+            at: appear,
+            sayAt: f.say ? at(i, f.sayAt, start + 0.4) : undefined,
+            sayFor: f.say ? Math.min(3.2, Math.max(1.1, f.say.length * 0.085)) : undefined,
+            words: f.speaks ? lineWords.filter(([a]) => a >= appear) : undefined,
+            beats: (f.beats ?? []).map(b => ({ ...b, at: at(i, b.at, appear) })).filter(b => b.at >= appear && b.at < end).sort((a, b) => a.at - b.at),
+          };
+        });
         shot.labels = (s.labels ?? []).map((l, n) => ({ ...l, at: l.at ? at(i, l.at, start + 0.5 + n * 0.35) : start + 0.5 + n * 0.35 }));
       }
       if (s.points?.length) { shot.points = s.points; shot.endAt = s.endAt ? at(i, s.endAt, lineEnds[i]) : lineEnds[i]; }
