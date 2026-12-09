@@ -21,6 +21,7 @@
     "@aws-sdk/client-s3": "^3.693.0",
     "@aws-sdk/s3-request-presigner": "^3.693.0",
     "@fontsource/cairo": "5.1.1",
+    "@fontsource/marhey": "5.3.1",
     "@fontsource/reem-kufi": "5.1.1",
     "@hookform/resolvers": "^5.2.2",
     "@huggingface/transformers": "3.8.1",

@@ -9,6 +9,8 @@
 @font-face{font-family:Cairo;font-weight:900;src:url(/lib/fonts/cairo-latin-900-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F,U+20AC}
 @font-face{font-family:Cairo;font-weight:700;src:url(/lib/fonts/cairo-arabic-700-normal.woff2) format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFF,U+200C-200F}
 @font-face{font-family:Cairo;font-weight:700;src:url(/lib/fonts/cairo-latin-700-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F,U+20AC}
+@font-face{font-family:Marhey;font-weight:700;src:url(/lib/fonts/marhey-arabic-700-normal.woff2) format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFF,U+200C-200F}
+@font-face{font-family:Marhey;font-weight:700;src:url(/lib/fonts/marhey-latin-700-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F}
 @font-face{font-family:Kufi;font-weight:700;src:url(/lib/fonts/reem-kufi-arabic-700-normal.woff2) format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFF,U+200C-200F}
 @font-face{font-family:Kufi;font-weight:700;src:url(/lib/fonts/reem-kufi-latin-700-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F}
 html,body{margin:0;overflow:hidden;background:#000}
@@ -114,12 +116,14 @@ svg.cracks{position:absolute;inset:0;visibility:hidden}
 #leak{mix-blend-mode:screen;opacity:.22}
 #vig{background:radial-gradient(120% 75% at 50% 48%,rgba(0,0,0,0) 52%,rgba(0,0,0,.78) 100%)}
 #grain{mix-blend-mode:overlay;opacity:.18;image-rendering:pixelated}
+#subs{position:absolute;left:8%;right:8%;bottom:4.2%;text-align:center;font-weight:700;color:#fff;line-height:1.3;visibility:hidden;text-shadow:0 0 3px #000,0 0 3px #000,0 2px 6px rgba(0,0,0,.9),0 0 1px #000;paint-order:stroke;-webkit-text-stroke:.09em rgba(0,0,0,.85)}
 </style>
 </head>
 <body>
 <div id="stage">
   <canvas id="gl"></canvas>
   <div id="photos" class="layer"></div>
+  <canvas id="scene"></canvas>
   <canvas id="fx"></canvas>
   <div id="cards" class="layer"></div>
   <div id="texts" class="layer"></div>
@@ -128,6 +132,7 @@ svg.cracks{position:absolute;inset:0;visibility:hidden}
   <div id="flash" class="layer"></div>
   <div id="dip" class="layer"></div>
   <div id="vig" class="layer"></div>
+  <div id="subs"></div>
   <canvas id="grain"></canvas>
 </div>
 <script src="/lib/topojson-client.min.js"></script>

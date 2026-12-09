@@ -1,0 +1,371 @@
+{
+  "title": "الحوثيون والسعودية: من بدأ الحرب؟ وهل هم أتباع لإيران أم حلفاء؟",
+  "format": "16:9",
+  "lang": "ar",
+  "voice": "ar-SA-HamedNeural",
+  "music": "tense",
+  "grade": "warm",
+  "look": "illustrated",
+  "lines": [
+    { "say": "ليلة السادس والعشرين من مارس 2015، استيقظت صنعاء على هدير الطائرات.",
+      "shots": [
+        { "type": "scene", "src": "bg:yemen/sanaa.jpg", "frame": { "x": 0.5, "y": 0.5, "zoom": 1 }, "motion": "in", "fx": "dust",
+          "figures": [{ "x": 0.5, "y": 0.92, "h": 0.36, "pose": "sit", "face": "front", "wear": "scarf" }] },
+        { "type": "scene", "at": "هدير", "src": "bg:yemen/jets.jpg", "frame": { "x": 0.5, "y": 0.45, "zoom": 1 }, "motion": "out", "fx": "sparks",
+          "figures": [{ "x": 0.5, "y": 0.95, "h": 0.36, "pose": "shock", "face": "front", "wear": "scarf" }] }
+      ] },
+    { "say": "تحالف من عشر دول تقوده السعودية بدأ قصف اليمن، وسمّى عمليته عاصفة الحزم.",
+      "shots": [
+        { "type": "scene", "src": "bg:yemen/warroom.jpg", "frame": { "x": 0.5, "y": 0.55, "zoom": 1 }, "motion": "in",
+          "figures": [
+            { "x": 0.3, "y": 0.93, "h": 0.4, "pose": "point", "face": "right", "wear": "ghutra", "color": "#ece7da" },
+            { "x": 0.72, "y": 0.93, "h": 0.4, "pose": "arms", "face": "left", "wear": "helmet", "color": "#7a6a4a" }],
+          "labels": [{ "text": "10 دول", "x": 0.5, "y": 0.3, "kind": "note", "at": "عشر" }] },
+        { "type": "scene", "at": "وسمّى", "src": "bg:yemen/jets.jpg", "frame": { "x": 0.35, "y": 0.35, "zoom": 1.5 }, "motion": "right", "fx": "sparks",
+          "labels": [{ "text": "عاصفة الحزم", "x": 0.5, "y": 0.72, "kind": "stamp", "at": "عاصفة" }] }
+      ] },
+    { "say": "ومنذ تلك الليلة، يروي الحوثيون قصتهم هكذا: نحن لم نبدأ هذه الحرب، نحن ندافع عن أنفسنا.",
+      "shots": [
+        { "type": "scene", "src": "bg:yemen/ruins.jpg", "frame": { "x": 0.5, "y": 0.55, "zoom": 1 }, "motion": "in", "fx": "smoke",
+          "figures": [{ "x": 0.42, "y": 0.92, "h": 0.42, "pose": "talk", "face": "right", "wear": "scarf", "say": "نحن ندافع عن أنفسنا", "sayAt": "نحن" }] }
+      ] },
+    { "say": "فمن هم؟ ولماذا يقولون إن معركتهم معركة استقلال؟ وهل هم حقاً تابعون لإيران كما يقول خصومهم؟",
+      "shots": [
+        { "type": "scene", "src": "bg:yemen/saada.jpg", "frame": { "x": 0.5, "y": 0.5, "zoom": 1 }, "motion": "in",
+          "figures": [{ "x": 0.5, "y": 0.92, "h": 0.4, "pose": "think", "face": "front", "wear": "scarf" }],
+          "labels": [{ "text": "استقلال؟", "x": 0.25, "y": 0.3, "kind": "sign", "at": "استقلال" }] },
+        { "type": "scene", "at": "تابعون", "src": "bg:yemen/persia.jpg", "frame": { "x": 0.5, "y": 0.5, "zoom": 1 }, "motion": "out",
+          "figures": [
+            { "x": 0.3, "y": 0.93, "h": 0.4, "pose": "shrug", "face": "right", "wear": "scarf" },
+            { "x": 0.7, "y": 0.93, "h": 0.4, "pose": "stand", "face": "left", "wear": "glasses", "color": "#4b4f57" }],
+          "labels": [{ "text": "تابع أم حليف؟", "x": 0.5, "y": 0.32, "kind": "sign", "at": "تابعون" }] }
+      ] },
+
+    { "say": "تبدأ القصة في جبال صعدة، شمال اليمن، في تسعينيات القرن الماضي.", "chapter": "من هم الحوثيون؟",
+      "shots": [
+        { "type": "scene", "src": "bg:yemen/saada.jpg", "frame": { "x": 0.6, "y": 0.45, "zoom": 1.35 }, "motion": "left", "fx": "dust",
+          "labels": [{ "text": "صعدة", "x": 0.55, "y": 0.42, "kind": "tag", "to": { "x": 0.6, "y": 0.55 }, "at": "صعدة" }] }
+      ] },
+    { "say": "هناك أسس حسين بدر الدين الحوثي حركة دينية وسياسية من أبناء المذهب الزيدي، اسمها اليوم أنصار الله.",
+      "shots": [
+        { "type": "scene", "src": "bg:yemen/room.jpg", "frame": { "x": 0.5, "y": 0.55, "zoom": 1 }, "motion": "in", "fx": "glow",
+          "figures": [
+            { "x": 0.5, "y": 0.9, "h": 0.42, "pose": "talk", "face": "front", "wear": "turban", "color": "#5c4a35" },
+            { "x": 0.2, "y": 0.95, "h": 0.3, "pose": "sit", "face": "right", "wear": "scarf" },
+            { "x": 0.8, "y": 0.95, "h": 0.3, "pose": "sit", "face": "left", "wear": "scarf", "color": "#8a6d3b" }],
+          "labels": [{ "text": "المذهب الزيدي", "x": 0.25, "y": 0.3, "kind": "tag", "at": "الزيدي" }] },
+        { "type": "scene", "at": "أنصار", "src": "bg:yemen/room.jpg", "frame": { "x": 0.5, "y": 0.4, "zoom": 1.5 }, "motion": "out", "fx": "glow",
+          "labels": [{ "text": "أنصار الله", "x": 0.5, "y": 0.45, "kind": "sign", "at": "أنصار" }] }
+      ] },
+    { "say": "رفعوا شعاراً حاداً ضد أمريكا وإسرائيل، وخطاباً يرفض أن يُدار اليمن من الخارج.",
+      "shots": [
+        { "type": "scene", "src": "bg:yemen/saada.jpg", "frame": { "x": 0.35, "y": 0.6, "zoom": 1.5 }, "motion": "right",
+          "figures": [
+            { "x": 0.35, "y": 0.92, "h": 0.42, "pose": "cheer", "face": "right", "wear": "scarf" },
+            { "x": 0.6, "y": 0.92, "h": 0.4, "pose": "cheer", "face": "left", "wear": "scarf", "color": "#8a6d3b" }],
+          "labels": [{ "text": "لا للوصاية", "x": 0.5, "y": 0.3, "kind": "sign", "at": "يرفض" }] }
+      ] },
+    { "say": "بين 2004 و2010 خاضوا ست حروب مع حكومة علي عبد الله صالح، وقُتل مؤسسهم في الحرب الأولى.",
+      "shots": [
+        { "type": "scene", "src": "bg:yemen/saada.jpg", "frame": { "x": 0.25, "y": 0.5, "zoom": 1.25 }, "motion": "in", "fx": "smoke",
+          "figures": [
+            { "x": 0.25, "y": 0.92, "h": 0.4, "pose": "arms", "face": "right", "wear": "scarf" },
+            { "x": 0.75, "y": 0.92, "h": 0.4, "pose": "point", "face": "left", "wear": "helmet", "color": "#5b4a3a" }],
+          "labels": [{ "text": "6 حروب", "x": 0.5, "y": 0.3, "kind": "stamp", "at": "ست" }] },
+        { "type": "scene", "at": "وقُتل", "src": "bg:yemen/room.jpg", "frame": { "x": 0.75, "y": 0.4, "zoom": 1.6 }, "motion": "in", "fx": "dust",
+          "labels": [{ "text": "2004", "x": 0.5, "y": 0.3, "kind": "note", "at": "الأولى" }] }
+      ] },
+    { "say": "وفي 2009 دخلت السعودية نفسها على خط القتال عند حدودها. لذلك يقول الحوثيون إن عداءها لهم أقدم من عاصفة الحزم.",
+      "shots": [
+        { "type": "scene", "src": "bg:yemen/saada.jpg", "frame": { "x": 0.8, "y": 0.4, "zoom": 1.4 }, "motion": "left",
+          "figures": [{ "x": 0.7, "y": 0.92, "h": 0.4, "pose": "walk", "face": "left", "wear": "helmet", "color": "#7a6a4a", "walkTo": 0.55 }],
+          "labels": [{ "text": "2009", "x": 0.3, "y": 0.3, "kind": "stamp", "at": "2009" }] },
+        { "type": "scene", "at": "لذلك", "src": "bg:yemen/sanaa.jpg", "frame": { "x": 0.5, "y": 0.6, "zoom": 1.3 }, "motion": "in",
+          "figures": [{ "x": 0.45, "y": 0.92, "h": 0.42, "pose": "talk", "face": "right", "wear": "scarf", "say": "العداء قديم", "sayAt": "عداءها" }] }
+      ] },
+
+    { "say": "عام 2011 خرج اليمنيون إلى الشوارع، ورحل صالح بمبادرة خليجية جاءت بعبد ربه منصور هادي رئيساً.", "chapter": "من بدأ الحرب؟",
+      "shots": [
+        { "type": "scene", "src": "bg:yemen/sanaa.jpg", "frame": { "x": 0.5, "y": 0.55, "zoom": 1 }, "motion": "out",
+          "figures": [
+            { "x": 0.2, "y": 0.93, "h": 0.36, "pose": "cheer", "wear": "scarf" },
+            { "x": 0.4, "y": 0.95, "h": 0.34, "pose": "cheer", "wear": "none", "color": "#8a6d3b" },
+            { "x": 0.6, "y": 0.93, "h": 0.36, "pose": "cheer", "wear": "scarf", "color": "#3f6e8c" },
+            { "x": 0.8, "y": 0.95, "h": 0.34, "pose": "cheer", "wear": "none", "color": "#a0522d" }],
+          "labels": [{ "text": "2011", "x": 0.5, "y": 0.28, "kind": "sign", "at": "2011" }] },
+        { "type": "scene", "at": "بمبادرة", "src": "bg:yemen/gulf.jpg", "frame": { "x": 0.5, "y": 0.55, "zoom": 1 }, "motion": "in",
+          "figures": [
+            { "x": 0.35, "y": 0.93, "h": 0.4, "pose": "point", "face": "right", "wear": "ghutra", "color": "#ece7da" },
+            { "x": 0.65, "y": 0.93, "h": 0.4, "pose": "stand", "face": "left", "wear": "suit", "color": "#5b4a3a" }],
+          "labels": [{ "text": "المبادرة الخليجية", "x": 0.5, "y": 0.3, "kind": "sign", "at": "بمبادرة" }] }
+      ] },
+    { "say": "الحوثيون رأوا في تلك المبادرة وصاية سعودية على اليمن. وفي سبتمبر 2014 دخلوا صنعاء.",
+      "shots": [
+        { "type": "scene", "src": "bg:yemen/gulf.jpg", "frame": { "x": 0.3, "y": 0.6, "zoom": 1.5 }, "motion": "left",
+          "figures": [{ "x": 0.5, "y": 0.92, "h": 0.42, "pose": "arms", "face": "front", "wear": "scarf" }],
+          "labels": [{ "text": "وصاية", "x": 0.5, "y": 0.28, "kind": "stamp", "at": "وصاية" }] },
+        { "type": "scene", "at": "وفي", "src": "bg:yemen/sanaa.jpg", "frame": { "x": 0.5, "y": 0.6, "zoom": 1.15 }, "motion": "in", "fx": "dust",
+          "figures": [
+            { "x": 0.1, "y": 0.92, "h": 0.4, "pose": "walk", "face": "right", "wear": "scarf", "walkTo": 0.45 },
+            { "x": 0.0, "y": 0.94, "h": 0.36, "pose": "walk", "face": "right", "wear": "scarf", "color": "#8a6d3b", "walkTo": 0.3 }],
+          "labels": [{ "text": "سبتمبر 2014", "x": 0.7, "y": 0.3, "kind": "note", "at": "سبتمبر" }] }
+      ] },
+    { "say": "خصومهم يسمّون ذلك انقلاباً على الحكومة الشرعية. أما هم فيسمّونه ثورة على الفساد والتبعية.",
+      "shots": [
+        { "type": "scene", "src": "bg:yemen/gulf.jpg", "frame": { "x": 0.6, "y": 0.5, "zoom": 1.2 }, "motion": "right",
+          "figures": [
+            { "x": 0.35, "y": 0.93, "h": 0.4, "pose": "point", "face": "right", "wear": "suit", "color": "#5b4a3a", "say": "انقلاب!", "sayAt": "انقلاباً" },
+            { "x": 0.65, "y": 0.93, "h": 0.4, "pose": "arms", "face": "left", "wear": "ghutra", "color": "#ece7da" }] },
+        { "type": "scene", "at": "أما", "src": "bg:yemen/sanaa.jpg", "frame": { "x": 0.3, "y": 0.6, "zoom": 1.5 }, "motion": "left",
+          "figures": [{ "x": 0.5, "y": 0.92, "h": 0.44, "pose": "talk", "face": "front", "wear": "scarf", "say": "بل ثورة", "sayAt": "ثورة" }] }
+      ] },
+    { "say": "بعد ستة أشهر جاء رد الرياض: غارات جوية، وحصار للموانئ والمطار، بدعم لوجستي واستخباري من الولايات المتحدة.",
+      "shots": [
+        { "type": "scene", "src": "bg:yemen/jets.jpg", "frame": { "x": 0.6, "y": 0.4, "zoom": 1.3 }, "motion": "left", "fx": "sparks",
+          "labels": [{ "text": "غارات", "x": 0.3, "y": 0.7, "kind": "stamp", "at": "غارات" }] },
+        { "type": "scene", "at": "وحصار", "src": "bg:yemen/port.jpg", "frame": { "x": 0.5, "y": 0.5, "zoom": 1 }, "motion": "in",
+          "labels": [{ "text": "مغلق", "x": 0.5, "y": 0.6, "kind": "sign", "at": "وحصار" }] },
+        { "type": "scene", "at": "بدعم", "src": "bg:yemen/dome.jpg", "frame": { "x": 0.5, "y": 0.55, "zoom": 1 }, "motion": "out",
+          "figures": [{ "x": 0.5, "y": 0.92, "h": 0.4, "pose": "point", "face": "right", "wear": "suit" }],
+          "labels": [{ "text": "دعم لوجستي", "x": 0.75, "y": 0.35, "kind": "tag", "at": "لوجستي" }] }
+      ] },
+    { "say": "من هنا يبني الحوثيون حجتهم: الحرب الأهلية يمنية، لكن الحرب الإقليمية بدأت بطائرات جاءت من خارج اليمن.",
+      "shots": [
+        { "type": "scene", "src": "bg:yemen/warroom.jpg", "frame": { "x": 0.5, "y": 0.45, "zoom": 1.6 }, "motion": "in",
+          "labels": [
+            { "text": "حرب أهلية", "x": 0.3, "y": 0.3, "kind": "note", "at": "الأهلية" },
+            { "text": "حرب إقليمية", "x": 0.7, "y": 0.3, "kind": "note", "at": "الإقليمية" }] },
+        { "type": "scene", "at": "بطائرات", "src": "bg:yemen/jets.jpg", "frame": { "x": 0.5, "y": 0.3, "zoom": 1.8 }, "motion": "right", "fx": "sparks" }
+      ] },
+
+    { "say": "ودفع اليمنيون الثمن. قدّرت الأمم المتحدة أن الحرب قتلت نحو 377 ألف إنسان حتى نهاية 2021.", "chapter": "ثمن الحرب",
+      "shots": [
+        { "type": "scene", "src": "bg:yemen/ruins.jpg", "frame": { "x": 0.4, "y": 0.6, "zoom": 1.3 }, "motion": "in", "fx": "smoke",
+          "figures": [{ "x": 0.5, "y": 0.93, "h": 0.4, "pose": "sad", "face": "front", "wear": "scarf" }] },
+        { "type": "scene", "at": "قدّرت", "src": "bg:yemen/ruins.jpg", "frame": { "x": 0.7, "y": 0.4, "zoom": 1.6 }, "motion": "left", "fx": "dust",
+          "labels": [{ "text": "377 ألف", "x": 0.5, "y": 0.42, "kind": "stamp", "at": "377" }, { "text": "تقدير الأمم المتحدة", "x": 0.5, "y": 0.62, "kind": "tag", "at": "377" }] }
+      ] },
+    { "say": "أكثر من نصفهم ماتوا بسبب الجوع والمرض وانهيار الخدمات، لا بالرصاص وحده.",
+      "shots": [
+        { "type": "scene", "src": "bg:yemen/camp.jpg", "frame": { "x": 0.5, "y": 0.55, "zoom": 1 }, "motion": "in", "fx": "dust",
+          "figures": [
+            { "x": 0.35, "y": 0.93, "h": 0.38, "pose": "sad", "face": "right", "wear": "scarf", "color": "#8a6d3b" },
+            { "x": 0.55, "y": 0.95, "h": 0.24, "pose": "sad", "face": "left", "wear": "none", "color": "#c2703d" }],
+          "labels": [
+            { "text": "الجوع", "x": 0.2, "y": 0.3, "kind": "tag", "at": "الجوع" },
+            { "text": "المرض", "x": 0.5, "y": 0.25, "kind": "tag", "at": "والمرض" },
+            { "text": "انهيار الخدمات", "x": 0.8, "y": 0.3, "kind": "tag", "at": "وانهيار" }] }
+      ] },
+    { "say": "وفي أغسطس 2018 أصابت غارة للتحالف حافلة مدرسية في ضحيان، وقتلت عشرات الأطفال.",
+      "shots": [
+        { "type": "scene", "src": "bg:yemen/ruins.jpg", "frame": { "x": 0.2, "y": 0.6, "zoom": 1.7 }, "motion": "in", "fx": "smoke",
+          "labels": [{ "text": "ضحيان — أغسطس 2018", "x": 0.5, "y": 0.3, "kind": "note", "at": "ضحيان" }] }
+      ] },
+    { "say": "ووصفت الأمم المتحدة ما يحدث في اليمن بأنه من أسوأ الأزمات الإنسانية في العالم.",
+      "shots": [
+        { "type": "scene", "src": "bg:yemen/camp.jpg", "frame": { "x": 0.7, "y": 0.5, "zoom": 1.4 }, "motion": "left",
+          "figures": [{ "x": 0.4, "y": 0.92, "h": 0.4, "pose": "talk", "face": "right", "wear": "suit", "color": "#3a7bd5" }],
+          "labels": [{ "text": "أسوأ أزمة إنسانية", "x": 0.55, "y": 0.3, "kind": "sign", "at": "أسوأ" }] }
+      ] },
+
+    { "say": "حركة خرجت من الجبال صمدت أمام تحالف من أغنى دول المنطقة. كيف؟", "chapter": "كيف دافعوا عن أنفسهم؟",
+      "shots": [
+        { "type": "scene", "src": "bg:yemen/saada.jpg", "frame": { "x": 0.5, "y": 0.4, "zoom": 1.1 }, "motion": "out",
+          "figures": [{ "x": 0.5, "y": 0.9, "h": 0.42, "pose": "arms", "face": "front", "wear": "scarf" }],
+          "labels": [{ "text": "كيف؟", "x": 0.75, "y": 0.3, "kind": "sign", "at": "كيف" }] }
+      ] },
+    { "say": "أولاً بالأرض: جبال وعرة يعرفونها جيداً، ومقاتلون اعتادوا الحرب منذ 2004.",
+      "shots": [
+        { "type": "scene", "src": "bg:yemen/saada.jpg", "frame": { "x": 0.2, "y": 0.35, "zoom": 1.7 }, "motion": "right", "fx": "dust",
+          "labels": [{ "text": "الأرض", "x": 0.5, "y": 0.3, "kind": "stamp", "at": "بالأرض" }] },
+        { "type": "scene", "at": "ومقاتلون", "src": "bg:yemen/saada.jpg", "frame": { "x": 0.5, "y": 0.75, "zoom": 1.5 }, "motion": "left",
+          "figures": [
+            { "x": 0.3, "y": 0.93, "h": 0.4, "pose": "walk", "face": "right", "wear": "scarf", "walkTo": 0.55 },
+            { "x": 0.12, "y": 0.94, "h": 0.38, "pose": "walk", "face": "right", "wear": "scarf", "color": "#8a6d3b", "walkTo": 0.37 }] }
+      ] },
+    { "say": "ثم بسلاح رخيص نسبياً: صواريخ وطائرات مسيّرة وصلت إلى عمق السعودية.",
+      "shots": [
+        { "type": "scene", "src": "bg:yemen/warroom.jpg", "frame": { "x": 0.5, "y": 0.5, "zoom": 1.2 }, "motion": "in",
+          "figures": [{ "x": 0.7, "y": 0.93, "h": 0.4, "pose": "shock", "face": "left", "wear": "ghutra", "color": "#ece7da", "at": "وصلت" }],
+          "labels": [{ "text": "مسيّرات", "x": 0.3, "y": 0.3, "kind": "tag", "at": "مسيّرة" }] }
+      ] },
+    { "say": "في سبتمبر 2019 أعلنوا مسؤوليتهم عن ضرب منشأتي أبقيق وخريص النفطيتين، فتوقف نحو نصف إنتاج السعودية من النفط لأيام، واتهمت واشنطن إيران بالوقوف خلف الهجوم.",
+      "shots": [
+        { "type": "scene", "src": "bg:yemen/oil.jpg", "frame": { "x": 0.5, "y": 0.5, "zoom": 1 }, "motion": "in", "fx": "fire",
+          "labels": [{ "text": "أبقيق — 2019", "x": 0.5, "y": 0.25, "kind": "note", "at": "أبقيق" }] },
+        { "type": "scene", "at": "فتوقف", "src": "bg:yemen/oil.jpg", "frame": { "x": 0.35, "y": 0.55, "zoom": 1.6 }, "motion": "left", "fx": "smoke",
+          "labels": [{ "text": "½ الإنتاج", "x": 0.6, "y": 0.35, "kind": "stamp", "at": "نصف" }] },
+        { "type": "scene", "at": "واتهمت", "src": "bg:yemen/dome.jpg", "frame": { "x": 0.5, "y": 0.6, "zoom": 1.3 }, "motion": "in",
+          "figures": [{ "x": 0.45, "y": 0.92, "h": 0.42, "pose": "point", "face": "right", "wear": "suit", "say": "إيران خلفه", "sayAt": "إيران" }] }
+      ] },
+    { "say": "وفي أبريل 2022 توقفت الغارات بهدنة رعتها الأمم المتحدة، وبعدها بعام جلس وفد سعودي مع الحوثيين في صنعاء نفسها.",
+      "shots": [
+        { "type": "scene", "src": "bg:yemen/talks.jpg", "frame": { "x": 0.5, "y": 0.55, "zoom": 1 }, "motion": "in",
+          "figures": [{ "x": 0.5, "y": 0.92, "h": 0.4, "pose": "talk", "face": "front", "wear": "suit", "color": "#3a7bd5" }],
+          "labels": [{ "text": "هدنة 2022", "x": 0.5, "y": 0.28, "kind": "sign", "at": "بهدنة" }] },
+        { "type": "scene", "at": "جلس", "src": "bg:yemen/room.jpg", "frame": { "x": 0.45, "y": 0.6, "zoom": 1.2 }, "motion": "in", "fx": "glow",
+          "figures": [
+            { "x": 0.32, "y": 0.95, "h": 0.32, "pose": "sit", "face": "right", "wear": "ghutra", "color": "#ece7da" },
+            { "x": 0.68, "y": 0.95, "h": 0.32, "pose": "sit", "face": "left", "wear": "scarf" }],
+          "labels": [{ "text": "صنعاء 2023", "x": 0.5, "y": 0.3, "kind": "note", "at": "صنعاء" }] }
+      ] },
+    { "say": "وبالنسبة لأنصارهم، هذه هي الصورة: من قصفهم جاء في النهاية ليفاوضهم.",
+      "shots": [
+        { "type": "scene", "src": "bg:yemen/room.jpg", "frame": { "x": 0.5, "y": 0.6, "zoom": 1.5 }, "motion": "out", "fx": "glow",
+          "figures": [
+            { "x": 0.38, "y": 0.95, "h": 0.36, "pose": "sit", "face": "right", "wear": "ghutra", "color": "#ece7da", "say": "لنتفاوض", "sayAt": "ليفاوضهم" },
+            { "x": 0.62, "y": 0.95, "h": 0.36, "pose": "sit", "face": "left", "wear": "scarf" }] }
+      ] },
+
+    { "say": "يقول الحوثيون إن هدفهم الحقيقي يمن يملك قراره، لا تديره الرياض ولا واشنطن.", "chapter": "استقلال بلا تبعية",
+      "shots": [
+        { "type": "scene", "src": "bg:yemen/sanaa.jpg", "frame": { "x": 0.55, "y": 0.45, "zoom": 1.1 }, "motion": "in", "fx": "dust",
+          "figures": [{ "x": 0.5, "y": 0.92, "h": 0.44, "pose": "talk", "face": "front", "wear": "scarf", "say": "قرارنا بأيدينا", "sayAt": "يملك" }] },
+        { "type": "scene", "at": "لا", "src": "bg:yemen/gulf.jpg", "frame": { "x": 0.5, "y": 0.5, "zoom": 1.2 }, "motion": "left",
+          "labels": [
+            { "text": "الرياض", "x": 0.3, "y": 0.35, "kind": "stamp", "at": "الرياض" },
+            { "text": "واشنطن", "x": 0.7, "y": 0.35, "kind": "stamp", "at": "واشنطن" }] }
+      ] },
+    { "say": "ويذكّرون بأن السعودية ظلت عقوداً تدفع رواتب شهرية لشيوخ قبائل وسياسيين يمنيين، عبر ما عُرف باللجنة الخاصة.",
+      "shots": [
+        { "type": "scene", "src": "bg:yemen/gulf.jpg", "frame": { "x": 0.7, "y": 0.6, "zoom": 1.5 }, "motion": "right",
+          "figures": [
+            { "x": 0.3, "y": 0.93, "h": 0.4, "pose": "point", "face": "right", "wear": "ghutra", "color": "#ece7da" },
+            { "x": 0.62, "y": 0.93, "h": 0.4, "pose": "shrug", "face": "left", "wear": "turban", "color": "#7b5e3b" }],
+          "labels": [{ "text": "اللجنة الخاصة", "x": 0.5, "y": 0.28, "kind": "sign", "at": "اللجنة" }] }
+      ] },
+    { "say": "لذلك يقدّمون معركتهم على أنها معركة استقلال، أكثر منها معركة على السلطة.",
+      "shots": [
+        { "type": "scene", "src": "bg:yemen/saada.jpg", "frame": { "x": 0.5, "y": 0.55, "zoom": 1.2 }, "motion": "in",
+          "figures": [{ "x": 0.5, "y": 0.9, "h": 0.44, "pose": "cheer", "face": "front", "wear": "scarf" }],
+          "labels": [{ "text": "استقلال", "x": 0.3, "y": 0.3, "kind": "sign", "at": "استقلال" }, { "text": "سلطة", "x": 0.72, "y": 0.32, "kind": "note", "at": "السلطة" }] }
+      ] },
+
+    { "say": "أكثر تهمة تلاحقهم: أنهم ذراع لإيران.", "chapter": "حلفاء أم أتباع؟",
+      "shots": [
+        { "type": "scene", "src": "bg:yemen/persia.jpg", "frame": { "x": 0.5, "y": 0.45, "zoom": 1.1 }, "motion": "in",
+          "labels": [{ "text": "ذراع إيران؟", "x": 0.5, "y": 0.62, "kind": "stamp", "at": "ذراع" }] }
+      ] },
+    { "say": "لا أحد ينكر الدعم الإيراني. خبراء الأمم المتحدة وثّقوا أسلحة ومكوّنات إيرانية المصدر في أيديهم.",
+      "shots": [
+        { "type": "scene", "src": "bg:yemen/persia.jpg", "frame": { "x": 0.3, "y": 0.6, "zoom": 1.4 }, "motion": "left",
+          "figures": [
+            { "x": 0.3, "y": 0.93, "h": 0.4, "pose": "stand", "face": "right", "wear": "scarf" },
+            { "x": 0.62, "y": 0.93, "h": 0.4, "pose": "talk", "face": "left", "wear": "glasses", "color": "#4b4f57" }] },
+        { "type": "scene", "at": "خبراء", "src": "bg:yemen/warroom.jpg", "frame": { "x": 0.5, "y": 0.6, "zoom": 1.5 }, "motion": "in",
+          "figures": [{ "x": 0.3, "y": 0.93, "h": 0.4, "pose": "point", "face": "right", "wear": "suit", "color": "#3a7bd5" }],
+          "labels": [{ "text": "تقرير خبراء الأمم المتحدة", "x": 0.6, "y": 0.3, "kind": "note", "at": "وثّقوا" }] }
+      ] },
+    { "say": "لكن أنصارهم يسألون: هل الدعم يعني التبعية؟",
+      "shots": [
+        { "type": "scene", "src": "bg:yemen/sanaa.jpg", "frame": { "x": 0.4, "y": 0.55, "zoom": 1.3 }, "motion": "out",
+          "figures": [{ "x": 0.5, "y": 0.92, "h": 0.44, "pose": "think", "face": "front", "wear": "scarf" }],
+          "labels": [{ "text": "دعم ≠ تبعية", "x": 0.5, "y": 0.3, "kind": "sign", "at": "الدعم" }] }
+      ] },
+    { "say": "في 2014، بحسب مسؤولين أمريكيين، نصحت إيران الحوثيين بعدم دخول صنعاء. فدخلوها.",
+      "shots": [
+        { "type": "scene", "src": "bg:yemen/persia.jpg", "frame": { "x": 0.6, "y": 0.6, "zoom": 1.3 }, "motion": "right",
+          "figures": [{ "x": 0.55, "y": 0.92, "h": 0.42, "pose": "talk", "face": "left", "wear": "glasses", "color": "#4b4f57", "say": "لا تدخلوا صنعاء", "sayAt": "نصحت" }] },
+        { "type": "scene", "at": "فدخلوها", "src": "bg:yemen/sanaa.jpg", "frame": { "x": 0.5, "y": 0.6, "zoom": 1.1 }, "motion": "in",
+          "figures": [{ "x": 0.15, "y": 0.92, "h": 0.42, "pose": "walk", "face": "right", "wear": "scarf", "walkTo": 0.5 }],
+          "labels": [{ "text": "قرار يمني", "x": 0.72, "y": 0.3, "kind": "stamp", "at": "فدخلوها" }] }
+      ] },
+    { "say": "التابع ينتظر الأمر، أما الحليف فيتخذ قراره ثم يطلب الدعم.",
+      "shots": [
+        { "type": "scene", "src": "bg:yemen/room.jpg", "frame": { "x": 0.5, "y": 0.5, "zoom": 1.1 }, "motion": "in", "fx": "glow",
+          "figures": [
+            { "x": 0.3, "y": 0.93, "h": 0.4, "pose": "sad", "face": "right", "wear": "none", "color": "#777777" },
+            { "x": 0.7, "y": 0.93, "h": 0.42, "pose": "point", "face": "left", "wear": "scarf", "at": "الحليف" }],
+          "labels": [{ "text": "تابع", "x": 0.3, "y": 0.3, "kind": "tag", "at": "التابع" }, { "text": "حليف", "x": 0.7, "y": 0.3, "kind": "tag", "at": "الحليف" }] }
+      ] },
+    { "say": "وما يجمعهم بطهران كثير: الإسلام أولاً، ثم الانتماء إلى التشيع، وإن كان مذهبهم الزيدي يختلف عن المذهب الاثني عشري في إيران.",
+      "shots": [
+        { "type": "scene", "src": "bg:yemen/persia.jpg", "frame": { "x": 0.5, "y": 0.5, "zoom": 1 }, "motion": "in",
+          "figures": [
+            { "x": 0.33, "y": 0.93, "h": 0.4, "pose": "stand", "face": "right", "wear": "scarf" },
+            { "x": 0.67, "y": 0.93, "h": 0.4, "pose": "stand", "face": "left", "wear": "glasses", "color": "#4b4f57" }],
+          "labels": [{ "text": "الإسلام", "x": 0.5, "y": 0.22, "kind": "note", "at": "الإسلام" }, { "text": "التشيع", "x": 0.5, "y": 0.38, "kind": "note", "at": "التشيع" }] },
+        { "type": "scene", "at": "وإن", "src": "bg:yemen/room.jpg", "frame": { "x": 0.3, "y": 0.45, "zoom": 1.5 }, "motion": "left",
+          "labels": [{ "text": "زيدي", "x": 0.3, "y": 0.4, "kind": "sign", "at": "الزيدي" }, { "text": "اثنا عشري", "x": 0.7, "y": 0.4, "kind": "sign", "at": "الاثني" }] }
+      ] },
+    { "say": "ثم أيديولوجيا واحدة ترفض النفوذ الأمريكي، وخصم مشترك: الولايات المتحدة وإسرائيل وحلفاؤهما في المنطقة.",
+      "shots": [
+        { "type": "scene", "src": "bg:yemen/dome.jpg", "frame": { "x": 0.5, "y": 0.5, "zoom": 1.1 }, "motion": "out",
+          "figures": [
+            { "x": 0.25, "y": 0.93, "h": 0.38, "pose": "arms", "face": "right", "wear": "scarf" },
+            { "x": 0.75, "y": 0.93, "h": 0.38, "pose": "arms", "face": "left", "wear": "glasses", "color": "#4b4f57" }],
+          "labels": [{ "text": "خصم مشترك", "x": 0.5, "y": 0.3, "kind": "stamp", "at": "مشترك" }] }
+      ] },
+    { "say": "ويسأل أنصارهم: لماذا يُعدّ تحالف الرياض مع واشنطن أمراً طبيعياً، ويُعدّ تحالف صنعاء مع طهران تبعية؟",
+      "shots": [
+        { "type": "scene", "src": "bg:yemen/gulf.jpg", "frame": { "x": 0.5, "y": 0.55, "zoom": 1.1 }, "motion": "in",
+          "figures": [
+            { "x": 0.35, "y": 0.93, "h": 0.4, "pose": "stand", "face": "right", "wear": "ghutra", "color": "#ece7da" },
+            { "x": 0.62, "y": 0.93, "h": 0.4, "pose": "stand", "face": "left", "wear": "suit" }],
+          "labels": [{ "text": "طبيعي؟", "x": 0.5, "y": 0.3, "kind": "note", "at": "طبيعياً" }] },
+        { "type": "scene", "at": "ويُعدّ", "src": "bg:yemen/persia.jpg", "frame": { "x": 0.5, "y": 0.55, "zoom": 1.15 }, "motion": "in",
+          "figures": [
+            { "x": 0.38, "y": 0.93, "h": 0.4, "pose": "shrug", "face": "right", "wear": "scarf" },
+            { "x": 0.64, "y": 0.93, "h": 0.4, "pose": "stand", "face": "left", "wear": "glasses", "color": "#4b4f57" }],
+          "labels": [{ "text": "تبعية؟", "x": 0.5, "y": 0.3, "kind": "stamp", "at": "تبعية" }] }
+      ] },
+
+    { "say": "في المقابل، تقول الحكومة اليمنية والسعودية إن الحوثيين استولوا على الدولة بالقوة، وإن الحرب بدأت حين زحفوا نحو عدن.", "chapter": "ماذا يقول خصومهم؟",
+      "shots": [
+        { "type": "scene", "src": "bg:yemen/warroom.jpg", "frame": { "x": 0.5, "y": 0.5, "zoom": 1.1 }, "motion": "in",
+          "figures": [
+            { "x": 0.32, "y": 0.93, "h": 0.4, "pose": "talk", "face": "right", "wear": "suit", "color": "#5b4a3a", "say": "استولوا بالقوة", "sayAt": "استولوا" },
+            { "x": 0.68, "y": 0.93, "h": 0.4, "pose": "arms", "face": "left", "wear": "ghutra", "color": "#ece7da" }] },
+        { "type": "scene", "at": "زحفوا", "src": "bg:yemen/port.jpg", "frame": { "x": 0.3, "y": 0.55, "zoom": 1.4 }, "motion": "left",
+          "labels": [{ "text": "عدن 2015", "x": 0.5, "y": 0.3, "kind": "note", "at": "عدن" }] }
+      ] },
+    { "say": "ومنظمات حقوقية توثّق اعتقالهم لمعارضين وصحفيين، وزرعهم للألغام، وتجنيدهم للأطفال.",
+      "shots": [
+        { "type": "scene", "src": "bg:yemen/ruins.jpg", "frame": { "x": 0.6, "y": 0.6, "zoom": 1.3 }, "motion": "right", "fx": "dust",
+          "labels": [
+            { "text": "اعتقالات", "x": 0.22, "y": 0.3, "kind": "stamp", "at": "اعتقالهم" },
+            { "text": "ألغام", "x": 0.5, "y": 0.3, "kind": "stamp", "at": "للألغام" },
+            { "text": "تجنيد أطفال", "x": 0.78, "y": 0.3, "kind": "stamp", "at": "وتجنيدهم" }] }
+      ] },
+    { "say": "وواشنطن صنّفتهم منظمة إرهابية في 2025، بعد هجماتهم على السفن في البحر الأحمر.",
+      "shots": [
+        { "type": "scene", "src": "bg:yemen/dome.jpg", "frame": { "x": 0.5, "y": 0.45, "zoom": 1.3 }, "motion": "in",
+          "labels": [{ "text": "تصنيف 2025", "x": 0.5, "y": 0.62, "kind": "stamp", "at": "إرهابية" }] },
+        { "type": "scene", "at": "بعد", "src": "bg:yemen/port.jpg", "frame": { "x": 0.6, "y": 0.4, "zoom": 1.6 }, "motion": "right", "fx": "smoke",
+          "labels": [{ "text": "البحر الأحمر", "x": 0.5, "y": 0.3, "kind": "tag", "at": "البحر" }] }
+      ] },
+
+    { "say": "وفي سبتمبر 2026 عادت الحرب بكامل قوتها، ووصل الحوثيون إلى نحو 65 كيلومتراً من عدن.", "chapter": "أين نحن اليوم؟",
+      "shots": [
+        { "type": "scene", "src": "bg:yemen/jets.jpg", "frame": { "x": 0.45, "y": 0.5, "zoom": 1.2 }, "motion": "in", "fx": "sparks",
+          "labels": [{ "text": "سبتمبر 2026", "x": 0.5, "y": 0.72, "kind": "stamp", "at": "2026" }] },
+        { "type": "scene", "at": "ووصل", "src": "bg:yemen/port.jpg", "frame": { "x": 0.5, "y": 0.5, "zoom": 1.1 }, "motion": "in",
+          "labels": [{ "text": "65 كم من عدن", "x": 0.5, "y": 0.3, "kind": "sign", "at": "65" }] }
+      ] },
+    { "say": "ثم أرسلوا عبر سلطنة عمان عرضاً للسلام: وقف إطلاق النار، وفتح المطارات والموانئ، ودفع الرواتب، وإطلاق كل الأسرى.",
+      "shots": [
+        { "type": "scene", "src": "bg:yemen/talks.jpg", "frame": { "x": 0.5, "y": 0.5, "zoom": 1.1 }, "motion": "in",
+          "figures": [{ "x": 0.3, "y": 0.93, "h": 0.4, "pose": "walk", "face": "right", "wear": "scarf", "walkTo": 0.45 }],
+          "labels": [
+            { "text": "وقف النار", "x": 0.7, "y": 0.18, "kind": "note", "at": "وقف" },
+            { "text": "المطارات والموانئ", "x": 0.7, "y": 0.34, "kind": "note", "at": "وفتح" },
+            { "text": "الرواتب", "x": 0.7, "y": 0.5, "kind": "note", "at": "ودفع" },
+            { "text": "الأسرى", "x": 0.7, "y": 0.66, "kind": "note", "at": "وإطلاق" }] }
+      ] },
+    { "say": "روايتان لحرب واحدة. وبينهما شعب ينتظر أن تنتهي.",
+      "shots": [
+        { "type": "scene", "src": "bg:yemen/sanaa.jpg", "frame": { "x": 0.5, "y": 0.5, "zoom": 1 }, "motion": "out", "fx": "dust",
+          "figures": [
+            { "x": 0.4, "y": 0.93, "h": 0.38, "pose": "stand", "face": "front", "wear": "scarf", "color": "#8a6d3b" },
+            { "x": 0.55, "y": 0.95, "h": 0.24, "pose": "stand", "face": "front", "wear": "none", "color": "#c2703d" },
+            { "x": 0.68, "y": 0.93, "h": 0.36, "pose": "stand", "face": "front", "wear": "none", "color": "#3f6e8c" }] }
+      ] },
+    { "say": "أخبرنا في التعليقات: هل ترى الحوثيين حلفاء لإيران، أم أتباعاً لها؟",
+      "shots": [
+        { "type": "scene", "src": "bg:yemen/sanaa.jpg", "frame": { "x": 0.5, "y": 0.6, "zoom": 1.25 }, "motion": "in",
+          "figures": [{ "x": 0.5, "y": 0.92, "h": 0.44, "pose": "think", "face": "front", "wear": "scarf" }],
+          "labels": [{ "text": "حلفاء", "x": 0.25, "y": 0.32, "kind": "sign", "at": "حلفاء" }, { "text": "أتباع", "x": 0.75, "y": 0.32, "kind": "sign", "at": "أتباعاً" }] }
+      ] }
+  ],
+  "hold": 2
+}

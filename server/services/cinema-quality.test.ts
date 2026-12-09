@@ -91,3 +91,37 @@ describe("short from a long video", () => {
     expect(shortLines([a("hook"), q("q1"), a("a1"), q("q2"), a("a2"), q("q3"), a("a3")]).map(x => x.say)).toEqual(["hook", "q1", "a1", "q2", "a2"]);
   });
 });
+
+describe("illustrated scenes", () => {
+  it("compiles scene shots with dissolves, timed figures, labels and subtitles", async () => {
+    const { cinemaScriptSchema, compileCinema, estimateTiming } = await import("../../shared/cinema");
+    const script = cinemaScriptSchema.parse({
+      title: "t", format: "16:9", look: "illustrated",
+      lines: [
+        { say: "ليلة السادس والعشرين من مارس استيقظت صنعاء على هدير الطائرات.", shots: [
+          { type: "scene", src: "bg:yemen/sanaa.jpg", figures: [{ x: 0.5, pose: "talk", say: "مرحبا", sayAt: "صنعاء" }], labels: [{ text: "صنعاء", x: 0.5, y: 0.3, at: "صنعاء" }] },
+          { type: "scene", at: "هدير", src: "bg:yemen/jets.jpg", fx: "sparks" }] },
+        { say: "تحالف من عشر دول بدأ القصف.", shots: [{ type: "scene", src: "bg:yemen/warroom.jpg" }] },
+      ],
+    });
+    const timings = script.lines.map(l => estimateTiming(l.say));
+    const plan = compileCinema(script, timings);
+    expect(plan.shots.map(s => s.type)).toEqual(["scene", "scene", "scene"]);
+    expect(plan.shots.every(s => s.transition === "dissolve")).toBe(true);
+    expect(plan.needs.map(n => n.src)).toEqual(["bg:yemen/sanaa.jpg", "bg:yemen/jets.jpg", "bg:yemen/warroom.jpg"]);
+    const fig = (plan.shots[0].figures as { sayAt: number }[])[0];
+    const lab = (plan.shots[0].labels as { at: number }[])[0];
+    expect(fig.sayAt).toBeCloseTo(lab.at, 3);
+    expect(lab.at).toBeGreaterThan(plan.shots[0].start as number);
+    expect(plan.subs?.length).toBeGreaterThanOrEqual(3);
+    for (let k = 0; k + 1 < plan.subs!.length; k++) expect(plan.subs![k].b).toBeLessThanOrEqual(plan.subs![k + 1].a);
+    expect(plan.subs!.map(s => s.text).join(" ")).toBe(script.lines.map(l => l.say).join(" "));
+  });
+  it("keeps the episode script valid", async () => {
+    const { cinemaScriptSchema } = await import("../../shared/cinema");
+    const { readFileSync } = await import("node:fs");
+    const s = cinemaScriptSchema.parse(JSON.parse(readFileSync("tools/cinema/episodes/houthis-saudi.json", "utf8")));
+    expect(s.look).toBe("illustrated");
+    expect(s.lines.length).toBeGreaterThan(30);
+  });
+});

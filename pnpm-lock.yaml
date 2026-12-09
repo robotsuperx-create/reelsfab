@@ -25,6 +25,9 @@ importers:
       '@fontsource/cairo':
         specifier: 5.1.1
         version: 5.1.1
+      '@fontsource/marhey':
+        specifier: 5.3.1
+        version: 5.3.1
       '@fontsource/reem-kufi':
         specifier: 5.1.1
         version: 5.1.1
@@ -1079,6 +1082,9 @@ packages:
 
   '@fontsource/cairo@5.1.1':
     resolution: {integrity: sha512-vo5Beh/3fJ/F9/Foo/pMocOK+WdTGtJyG6dSt2K9Yc703CERcKcc0AFzQ6A4cQ3RpviKM0P8TBaeOnNSxNhUFQ==}
+
+  '@fontsource/marhey@5.3.1':
+    resolution: {integrity: sha512-DjJGnMvbuMklXgl6aEvNyfP9XWgNvzlrCibp5H4wrMqYhDY6pRAW4xNSIqNNqp2KVGsG/vC5nhalYWddVy4VJA==}
 
   '@fontsource/reem-kufi@5.1.1':
     resolution: {integrity: sha512-0hMza09K/WHmW3hpXeR+oWnySrc++Vzx0abY6s8mYPs1CBPiu3Vp1t1No8WDTHPPqH7oinv+/O4D0Xlar8oSDg==}
@@ -5663,6 +5669,8 @@ snapshots:
   '@floating-ui/utils@0.2.10': {}
 
   '@fontsource/cairo@5.1.1': {}
+
+  '@fontsource/marhey@5.3.1': {}
 
   '@fontsource/reem-kufi@5.1.1': {}
 

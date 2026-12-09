@@ -269,12 +269,58 @@ Return {"pick": <number of the best fitting candidate, or 0 if none fits>, "bett
   return { pick: -1, better: typeof j?.better === "string" ? j.better.slice(0, 80) : undefined };
 }
 
+/** Folder of drawn backgrounds the owner keeps for illustrated episodes (scene shots name them "bg:<series>/<file>"). */
+export const cinemaBgRoot = () => join(outputDir(), "cinema-bg");
+/**
+ * A scene's background: "bg:<folder>/<file>" from the owner's backgrounds folder, or an https picture (downloaded
+ * once per job, image types only, 25 MB at most). Returns the job-relative path the page loads.
+ */
+export async function sceneBackground(src: string, dir: string, cache: Map<string, string>) {
+  if (cache.has(src)) return cache.get(src)!;
+  const name = `bg${cache.size}`;
+  let rel: string;
+  if (src.startsWith("bg:")) {
+    const sub = src.slice(3);
+    if (!/^[\w-]+(\/[\w.-]+)+$/.test(sub) || sub.includes("..")) throw new Error("اسم خلفية غير صالح");
+    const from = join(cinemaBgRoot(), ...sub.split("/"));
+    if (!existsSync(from)) throw new Error(`لا توجد الخلفية ${sub}`);
+    const ext = (sub.split(".").pop() ?? "jpg").toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg";
+    await copyFile(from, join(dir, "a", `${name}.${ext}`));
+    rel = `/a/${name}.${ext}`;
+  } else {
+    const url = new URL(src);
+    if (url.protocol !== "https:") throw new Error("رابط الخلفية يجب أن يبدأ بـ https");
+    const r = await fetch(url, { signal: AbortSignal.timeout(60_000) });
+    if (!r.ok) throw new Error(`تنزيل الخلفية ${r.status}`);
+    const type = r.headers.get("content-type") ?? "";
+    if (!/^image\/(jpeg|png|webp)/.test(type)) throw new Error("الرابط ليس صورة");
+    const buf = Buffer.from(await r.arrayBuffer());
+    if (buf.length > 25 * 1024 * 1024) throw new Error("الخلفية أكبر من 25 م.ب");
+    const ext = type.includes("png") ? "png" : type.includes("webp") ? "webp" : "jpg";
+    await writeFile(join(dir, "a", `${name}.${ext}`), buf);
+    rel = `/a/${name}.${ext}`;
+  }
+  cache.set(src, rel);
+  return rel;
+}
+
 async function resolveNeeds(plan: ReturnType<typeof compileCinema>, dir: string, userId: number | null, log: (s: string) => Promise<void>, briefs?: (shot: number) => PhotoBrief, look?: AskImages) {
   await mkdir(join(dir, "a"), { recursive: true });
   const credits: string[] = [];
+  const bgs = new Map<string, string>();
   for (const n of plan.needs) {
     const shot = plan.shots[n.shot];
     const type = shot.type as string;
+    if (type === "scene") {
+      try {
+        if (!n.src) throw new Error("لا خلفية");
+        shot.img = await sceneBackground(n.src, dir, bgs);
+      } catch (e) {
+        shot.type = "dark";
+        await log(`› خلفية المشهد ${n.shot + 1}: ${e instanceof Error ? e.message.slice(0, 100) : e} — مشهد داكن بدله`);
+      }
+      continue;
+    }
     if (n.barCountries) {
       (shot.bars as { flag?: string }[] | undefined)?.forEach((b, k) => {
         const c = n.barCountries![k] ? countryInfo(n.barCountries![k]) : null;
@@ -502,14 +548,14 @@ async function runJob(job: CinemaJob, userId: number | null, write?: (job: Cinem
       await say(job, `${v.verdict === "pass" ? "✓" : "›"} الفحص: ${v.verdict === "pass" ? "سليم" : v.verdict === "check" ? `${v.notes.length} ملاحظة تستحق نظرة` : "يحتاج إصلاحًا"}${"average" in visual ? ` — الناقد ${visual.average}/10` : ""}`);
       if ("frames" in visual && visual.frames.length) {
         // The thumbnail wants a picture (photo, globe, flag…), not a text card, when the video has one.
-        const pictures = visual.frames.filter(f => ["photo", "globe", "flag", "launch", "assemble"].includes(f.shot) && f.score >= 6);
+        const pictures = visual.frames.filter(f => ["photo", "scene", "globe", "flag", "launch", "assemble"].includes(f.shot) && f.score >= 6);
         const top = [...(pictures.length ? pictures : visual.frames)].sort((a, b) => b.score - a.score)[0];
         const k = visual.frames.indexOf(top);
         best = await readFile(join(dir, `qc${k}.jpg`)).catch(() => undefined);
         // The thumbnail is built on the shot's own photo when it has one (a video frame already carries the
         // video's words, which would fight the thumbnail's), otherwise on a bigger frame than the critic's copy.
-        const shot = (plan.shots as { start: number; end: number; img?: string }[]).find(sh => top.t >= sh.start && top.t < sh.end);
-        const photo = shot?.img && !/\.svg$/i.test(shot.img) ? join(dir, shot.img.replace(/^\//, "")) : null;
+        const shot = (plan.shots as { start: number; end: number; img?: string; type: string }[]).find(sh => top.t >= sh.start && top.t < sh.end);
+        const photo = shot?.type === "photo" && shot?.img && !/\.svg$/i.test(shot.img) ? join(dir, shot.img.replace(/^\//, "")) : null;
         try {
           if (photo && existsSync(photo)) {
             await run("ffmpeg", ["-y", "-v", "error", "-i", photo, "-vf", "scale=1280:720:force_original_aspect_ratio=increase,crop=1280:720", "-q:v", "2", join(dir, "best.jpg")]);

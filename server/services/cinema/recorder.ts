@@ -25,7 +25,7 @@ function libPath(name: string) {
   if (name.startsWith("fonts/")) {
     const f = name.slice(6);
     if (!/^[a-z0-9-]+\.woff2$/.test(f)) return null;
-    const pkg = f.startsWith("cairo-") ? "@fontsource/cairo" : f.startsWith("reem-kufi-") ? "@fontsource/reem-kufi" : null;
+    const pkg = f.startsWith("cairo-") ? "@fontsource/cairo" : f.startsWith("reem-kufi-") ? "@fontsource/reem-kufi" : f.startsWith("marhey-") ? "@fontsource/marhey" : null;
     return pkg ? join(NM, pkg, "files", f) : null;
   }
   if (name.startsWith("flags/")) {
@@ -43,7 +43,7 @@ export async function serveCinema(dir: string): Promise<{ url: string; server: S
       let p = decodeURIComponent(new URL(req.url ?? "/", "http://x").pathname);
       if (p === "/") p = "/index.html";
       let file: string | null = null;
-      if (p === "/index.html" || p === "/cinema.js") file = join(RUNTIME, p.slice(1));
+      if (p === "/index.html" || p === "/cinema.js" || p === "/scene.js") file = join(RUNTIME, p.slice(1));
       else if (p.startsWith("/lib/")) file = libPath(p.slice(5));
       else if (p === "/plan.json" || p.startsWith("/a/")) {
         const f = normalize(join(base, p));

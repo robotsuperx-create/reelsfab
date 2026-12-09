@@ -9,7 +9,11 @@ import { z } from "zod";
 export const CINEMA_FORMATS = ["9:16", "16:9"] as const;
 export type CinemaFormat = (typeof CINEMA_FORMATS)[number];
 export const CINEMA_SIZE: Record<CinemaFormat, { w: number; h: number }> = { "9:16": { w: 1080, h: 1920 }, "16:9": { w: 1920, h: 1080 } };
-export const CINEMA_SHOTS = ["globe", "photo", "assemble", "launch", "flag", "dark", "newspaper", "document", "timeline", "bars", "line", "quiz"] as const;
+export const CINEMA_SHOTS = ["globe", "photo", "assemble", "launch", "flag", "dark", "newspaper", "document", "timeline", "bars", "line", "quiz", "scene"] as const;
+/** Poses of the studio's own drawn characters (scene shots). */
+export const FIGURE_POSES = ["stand", "talk", "point", "think", "shock", "walk", "sad", "cheer", "arms", "shrug", "run", "sit"] as const;
+export const FIGURE_WEAR = ["none", "shemagh", "ghutra", "turban", "helmet", "cap", "suit", "glasses", "scarf"] as const;
+export const SCENE_FX = ["none", "smoke", "fire", "dust", "rain", "glow", "sparks", "snow"] as const;
 export const CINEMA_TEXT_STYLES = ["slam", "show", "kicker", "counter", "stamp", "caption"] as const;
 export const CINEMA_MUSIC = ["epic", "tense", "calm", "upbeat", "tech", "playful"] as const;
 /** Free neural voices (Microsoft Edge) — documentary male first. */
@@ -31,7 +35,7 @@ const word = z.string().trim().max(60).optional();
 const shotSchema = z.object({
   type: z.enum(CINEMA_SHOTS),
   at: word,
-  transition: z.enum(["flash", "fade", "cut"]).optional(),
+  transition: z.enum(["flash", "fade", "cut", "dissolve"]).optional(),
   // globe
   country: z.string().trim().max(60).optional(),
   dive: z.boolean().optional(),
@@ -80,6 +84,32 @@ const shotSchema = z.object({
   answer: z.number().int().min(0).max(3).optional(),
   countdown: z.number().min(2).max(10).optional(),
   revealAt: word,
+  // scene: an illustrated background (generated picture by URL) re-framed per shot, the studio's own drawn
+  // characters acting on it, hand-lettered signs inside the picture, and living air (smoke, dust, fire…).
+  src: z.string().trim().max(1200).optional(),
+  frame: z.object({ x: z.number().min(0).max(1).default(0.5), y: z.number().min(0).max(1).default(0.5), zoom: z.number().min(1).max(3).default(1) }).optional(),
+  figures: z.array(z.object({
+    x: z.number().min(0).max(1),
+    y: z.number().min(0).max(1).default(0.9),
+    h: z.number().min(0.08).max(0.9).default(0.42),
+    pose: z.enum(FIGURE_POSES).default("stand"),
+    face: z.enum(["left", "right", "front"]).default("front"),
+    wear: z.enum(FIGURE_WEAR).default("none"),
+    color: z.string().trim().max(9).optional(),
+    say: z.string().trim().max(60).optional(),
+    sayAt: word,
+    walkTo: z.number().min(0).max(1).optional(),
+    at: word,
+  })).max(5).optional(),
+  labels: z.array(z.object({
+    text: z.string().trim().max(40),
+    x: z.number().min(0).max(1),
+    y: z.number().min(0).max(1),
+    kind: z.enum(["sign", "tag", "note", "stamp"]).default("tag"),
+    to: z.object({ x: z.number().min(0).max(1), y: z.number().min(0).max(1) }).optional(),
+    at: word,
+  })).max(4).optional(),
+  fx: z.enum(SCENE_FX).optional(),
 });
 const textSchema = z.object({
   text: z.string().trim().max(100).default(""),
@@ -104,7 +134,9 @@ export const cinemaScriptSchema = z.object({
   music: z.enum(CINEMA_MUSIC).default("epic"),
   grade: z.enum(["warm", "cold"]).default("warm"),
   /** "documentary": dark, graded, grainy (political/history). "clean": bright natural photos, light grain (quiz, science, business). */
-  look: z.enum(["documentary", "clean"]).default("documentary"),
+  look: z.enum(["documentary", "clean", "illustrated"]).default("documentary"),
+  /** Small subtitles under the picture, phrase by phrase, timed to the voice (on by default for the illustrated look). */
+  subtitles: z.boolean().optional(),
   lines: z.array(z.object({
     say: z.string().trim().min(1).max(400),
     /** Opens a new chapter of a long video: a chapter card shows this title on the line's first word. */
@@ -151,8 +183,9 @@ export type CompiledPlan = {
   shots: Record<string, unknown>[];
   texts: Record<string, unknown>[];
   cues: { t: number; name: string; gain?: number; dur?: number }[];
+  subs?: { a: number; b: number; text: string }[];
   /** Shots whose pictures/countries the server must resolve (index into shots). */
-  needs: { shot: number; wiki?: string; query?: string; cutout?: boolean; country?: string; arcsFrom?: string[]; highlight?: { country: string; color: string }[]; barCountries?: string[] }[];
+  needs: { shot: number; src?: string; wiki?: string; query?: string; cutout?: boolean; country?: string; arcsFrom?: string[]; highlight?: { country: string; color: string }[]; barCountries?: string[] }[];
 };
 
 /**
@@ -253,6 +286,14 @@ export function compileCinema(script: CinemaScript, timings: LineTiming[], opts?
         Object.assign(shot, { question: s.question ?? "", options: opts, answer: Math.min(s.answer ?? 0, Math.max(0, opts.length - 1)), countFrom, countTo: +(countFrom + count).toFixed(3), revealAt: +reveal.toFixed(3), qno: quizNo, qtotal: quizTotal });
         shot.transition = "fade";
       }
+      if (s.type === "scene") {
+        shot.transition = s.transition ?? "dissolve";
+        shot.frame = s.frame ?? { x: 0.5, y: 0.5, zoom: 1 };
+        if (s.fx) shot.fx = s.fx;
+        // Characters and signs: each may enter on its own word; a speech bubble opens on its word.
+        shot.figures = (s.figures ?? []).map(f => ({ ...f, at: f.at ? at(i, f.at, start) : start, sayAt: f.say ? at(i, f.sayAt, start + 0.4) : undefined }));
+        shot.labels = (s.labels ?? []).map((l, n) => ({ ...l, at: l.at ? at(i, l.at, start + 0.5 + n * 0.35) : start + 0.5 + n * 0.35 }));
+      }
       if (s.points?.length) { shot.points = s.points; shot.endAt = s.endAt ? at(i, s.endAt, lineEnds[i]) : lineEnds[i]; }
       for (const k of ["prefix", "suffix", "decimals", "note"] as const) if (s[k] !== undefined) shot[k] = s[k];
       if (s.motion) shot.motion = s.motion;
@@ -260,6 +301,7 @@ export function compileCinema(script: CinemaScript, timings: LineTiming[], opts?
       if (s.type === "photo" || s.type === "globe" || s.type === "assemble" || s.type === "flag" || ((s.type === "newspaper" || s.type === "quiz") && (s.wiki || s.query))) {
         shot.need = { wiki: s.wiki, query: s.query, cutout: s.type === "photo" ? s.cutout !== false : false, country: s.country, arcsFrom: s.arcsFrom, highlight: s.highlight };
       }
+      if (s.type === "scene") shot.need = { src: s.src };
       if (s.type === "bars" && s.bars?.some(b => b.country)) shot.need = { barCountries: s.bars.map(b => b.country ?? "") };
       shots.push(shot);
       cues.push({ t: start, name: shot.transition === "flash" ? "whoosh" : "whoosh-soft", gain: 0.8 });
@@ -285,6 +327,14 @@ export function compileCinema(script: CinemaScript, timings: LineTiming[], opts?
         const from = shot.countFrom as number, to = shot.countTo as number;
         for (let k = 0; from + k < to - 0.05; k++) cues.push({ t: +(from + k).toFixed(3), name: "tick", gain: k >= to - from - 3 ? 0.95 : 0.7 });
         cues.push({ t: shot.revealAt as number, name: "ding", gain: 1.1 }, { t: (shot.revealAt as number) + 0.02, name: "shimmer", gain: 0.7 });
+      }
+      if (s.type === "scene") {
+        for (const l of (shot.labels as { at: number; kind: string }[])) cues.push({ t: l.at, name: l.kind === "stamp" ? "impact" : "pop", gain: l.kind === "stamp" ? 0.9 : 0.45 });
+        for (const f of (shot.figures as { at: number; pose: string; sayAt?: number }[])) {
+          if (f.at > start + 0.05) cues.push({ t: f.at, name: "whoosh-soft", gain: 0.4 });
+          if (f.pose === "shock") cues.push({ t: f.at + 0.15, name: "hit", gain: 0.6 });
+          if (f.sayAt != null) cues.push({ t: f.sayAt, name: "pop", gain: 0.35 });
+        }
       }
       if (s.type === "line") cues.push({ t: start + 0.3, name: "riser", gain: 0.45, dur: Math.max(1, ((shot.endAt as number) ?? start + 2) - start - 0.3) });
     });
@@ -334,11 +384,28 @@ export function compileCinema(script: CinemaScript, timings: LineTiming[], opts?
     }
     if (s.endAt != null) s.endAt = Math.min(s.endAt as number, end - 0.6);
   }
+  // Subtitles: the narration in short phrases, each on screen while it is spoken.
+  let subs: CompiledPlan["subs"];
+  if (script.subtitles ?? script.look === "illustrated") {
+    subs = [];
+    script.lines.forEach((_, i) => {
+      const ws = timings[i].words;
+      let k = 0;
+      while (k < ws.length) {
+        let e = k;
+        while (e + 1 < ws.length && e - k < 7 && !(e - k >= 3 && /[.،,؛:!?؟…]$/.test(ws[e].w))) e++;
+        const a = lineStarts[i] + ws[k].s, b = lineStarts[i] + ws[e].s + ws[e].d + 0.12;
+        subs!.push({ a: +a.toFixed(3), b: +b.toFixed(3), text: ws.slice(k, e + 1).map(x => x.w).join(" ") });
+        k = e + 1;
+      }
+    });
+    for (let k = 0; k + 1 < subs.length; k++) subs[k].b = Math.min(subs[k].b, subs[k + 1].a - 0.02);
+  }
   shots.forEach((s, k) => {
     if (s.need) needs.push({ shot: k, ...(s.need as object) });
     delete s.need;
   });
-  return { w, h, duration, lang: script.lang, grade: script.grade, look: script.look, lineStarts, shots, texts, cues: cues.filter(c => c.t >= 0 && c.t < duration).sort((a, b) => a.t - b.t), needs };
+  return { w, h, duration, lang: script.lang, grade: script.grade, look: script.look, lineStarts, shots, texts, cues: cues.filter(c => c.t >= 0 && c.t < duration).sort((a, b) => a.t - b.t), needs, ...(subs ? { subs } : {}) };
 }
 
 /**

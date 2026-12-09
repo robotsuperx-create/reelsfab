@@ -7,6 +7,7 @@
  * Finish: bloom + chromatic aberration on the 3D, film grain, dust, light leaks, vignette, camera shake.
  */
 import * as THREE from "three";
+import { initScenes, drawScene } from "./scene.js";
 import { BloomEffect, ChromaticAberrationEffect, EffectComposer, EffectPass, RenderPass } from "postprocessing";
 
 const plan = await fetch("/plan.json").then(r => r.json());
@@ -32,12 +33,17 @@ stage.style.width = W + "px";
 stage.style.height = H + "px";
 document.body.style.width = W + "px";
 document.body.style.height = H + "px";
-for (const id of ["gl", "fx", "grain"]) { const c = $(id); c.style.width = W + "px"; c.style.height = H + "px"; }
+for (const id of ["gl", "fx", "scene", "grain"]) { const c = $(id); c.style.width = W + "px"; c.style.height = H + "px"; }
 $("gl").width = W; $("gl").height = H;
 $("fx").width = W; $("fx").height = H;
+$("scene").width = W; $("scene").height = H;
+initScenes(W, H);
+const ILLU = plan.look === "illustrated";
 $("grain").width = Math.round(W / 2); $("grain").height = Math.round(H / 2);
 const leakColor = plan.grade === "cold" ? "120,170,255" : "255,170,60";
 if (plan.look === "clean") { $("vig").style.opacity = "0.5"; $("grain").style.opacity = "0.06"; $("leak").style.opacity = "0.1"; }
+if (ILLU) { $("vig").style.opacity = "0.32"; $("grain").style.opacity = "0.05"; }
+$("subs").style.fontSize = Math.round(44 * Math.min(W, H) / 1080) + "px";
 $("leak").style.background = `radial-gradient(45% 30% at 85% 15%,rgba(${leakColor},.55),rgba(0,0,0,0) 70%),radial-gradient(40% 25% at 10% 90%,rgba(212,175,55,.35),rgba(0,0,0,0) 70%)`;
 
 /* ------------------------------------------------------------------ data */
@@ -50,7 +56,7 @@ if (sahara.length === 2) countries.push({ type: "Feature", id: "504", properties
 const byId = id => countries.find(f => String(f.id) === String(id).padStart(3, "0"));
 const loadImg = src => new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error("image " + src)); i.src = src; });
 await document.fonts.ready;
-await Promise.all(["900 100px Cairo", "700 100px Cairo", "700 100px Kufi"].map(f => document.fonts.load(f, "عرش 1979")));
+await Promise.all(["900 100px Cairo", "700 100px Cairo", "700 100px Kufi", "700 100px Marhey"].map(f => document.fonts.load(f, "عرش 1979")));
 
 /* ------------------------------------------------------------------ three.js scene */
 const renderer = new THREE.WebGLRenderer({ canvas: $("gl"), antialias: false, alpha: false, preserveDrawingBuffer: true, powerPreference: "high-performance" });
@@ -453,6 +459,9 @@ for (const s of shots) {
     s.line = line;
     $("cards").appendChild(el);
     s.el = el;
+  }
+  if (s.type === "scene") {
+    try { s.image = await loadImg(s.img); } catch { s.type = "dark"; }
   }
   if (s.type === "bars" || s.type === "line") buildChart(s);
   if (s.type === "quiz") buildQuiz(s);
@@ -1003,11 +1012,25 @@ function drawDark(s, t) {
   fx.fillStyle = g; fx.fillRect(0, 0, W, H);
 }
 
+const SUBS = plan.subs || [], subsEl = $("subs");
 window.DURATION = plan.duration;
 window.renderAt = now => {
   const active = shots.find(s => now >= s.start && now < s.end) ?? shots[shots.length - 1];
   activeShot = active;
   fx.clearRect(0, 0, W, H);
+  const sc = $("scene").getContext("2d");
+  if (active.type === "scene") {
+    $("scene").style.visibility = "visible";
+    const prev = shots[active.i - 1], e = now - active.start;
+    // Dissolve: the last picture stays under the new one while it fades in.
+    if (active.transition === "dissolve" && prev && prev.type === "scene" && e < 0.5) {
+      drawScene(sc, prev, now, 1);
+      drawScene(sc, active, now, E.inOut(e / 0.5));
+    } else {
+      sc.clearRect(0, 0, W, H);
+      drawScene(sc, active, now, active.transition === "dissolve" && e < 0.5 && active.i > 0 ? E.inOut(e / 0.5) : 1);
+    }
+  } else $("scene").style.visibility = "hidden";
   for (const s of shots) if (s.type === "photo" && s !== active) hidePhoto(s);
   for (const s of shots) if ((s.type === "newspaper" || s.type === "document" || s.type === "timeline" || s.type === "bars" || s.type === "line" || s.type === "quiz") && s !== active) hideCard(s);
   const gl = active.type === "globe" || active.type === "flag" || (active.type === "photo" && !!active.depth && !(active.shatterAt != null && now >= active.shatterAt));
@@ -1032,7 +1055,7 @@ window.renderAt = now => {
     fx.fillStyle = dark; fx.fillRect(0, 0, W, H);
   }
   // Dust in the light, embers on the finale.
-  for (const d of dust) {
+  if (!ILLU) for (const d of dust) {
     const x = (d.x + now * 14 * d.z) % W, y = (d.y - now * 22 * d.z + H) % H;
     fx.fillStyle = `rgba(255,230,170,${(0.12 + 0.1 * Math.sin(now * 1.3 + d.ph)) * d.z})`;
     fx.beginPath(); fx.arc(x, y, (1.2 + d.z * 2.2) * U, 0, 6.283); fx.fill();
@@ -1062,7 +1085,9 @@ window.renderAt = now => {
   $("flash").style.opacity = flash.toFixed(3);
   $("gflash").style.opacity = gflash.toFixed(3);
   $("dip").style.opacity = Math.max(dip, 1 - Math.min(fadeIn, fadeOut)).toFixed(3);
-  $("leak").style.opacity = (0.16 + 0.1 * Math.sin(now * 0.5)).toFixed(3);
+  $("leak").style.opacity = ILLU ? "0" : (0.16 + 0.1 * Math.sin(now * 0.5)).toFixed(3);
+  const sub = SUBS.find(x => now >= x.a && now < x.b);
+  if (sub) { if (subsEl.textContent !== sub.text) subsEl.textContent = sub.text; subsEl.style.visibility = "visible"; } else subsEl.style.visibility = "hidden";
   const [sx, sy, sr] = shakeAt(now);
   stage.style.transform = `translate(${sx.toFixed(1)}px,${sy.toFixed(1)}px) rotate(${sr.toFixed(3)}deg)`;
   drawGrain(Math.round(now * 30));
