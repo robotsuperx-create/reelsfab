@@ -11,7 +11,7 @@ import { writeCinemaScript, writeLongCinema } from "../services/cinema/director"
 
 const startInput = z.object({
   idea: z.string().trim().min(8, "اكتب الفكرة بجملة على الأقل").max(12000),
-  seconds: z.number().int().min(15).max(720).default(30),
+  seconds: z.number().int().min(15).max(3600).default(30),
   format: z.enum(CINEMA_FORMATS).default("9:16"),
   voice: z.string().max(60).optional(),
   music: z.enum(CINEMA_MUSIC).optional(),

@@ -6,11 +6,12 @@
  * Jobs live in output/cinema/<id>/ (job.json, plan.json, a/, final.mp4) so they survive restarts and can be listed.
  */
 import { execFile, spawn } from "node:child_process";
+import { createHash } from "node:crypto";
 import { existsSync } from "node:fs";
 import { copyFile, mkdir, readdir, readFile, rename, unlink, writeFile } from "node:fs/promises";
-import { join, resolve } from "node:path";
+import { basename, join, resolve } from "node:path";
 import { promisify } from "node:util";
-import { CINEMA_SIZE, cinemaScriptSchema, compileCinema, estimateTiming, timingsFromHeard, type CinemaScript, type LineTiming } from "../../../shared/cinema";
+import { BACKDROP_STYLE, CINEMA_SIZE, cinemaScriptSchema, compileCinema, estimateTiming, sceneBackdropsUsed, timingsFromHeard, type CinemaScript, type LineTiming } from "../../../shared/cinema";
 import type { CodeAgentEngine } from "../../../shared/code-video";
 import { outputDir } from "../../output";
 import { storageDownload, storageKeyFromUrl } from "../../storage";
@@ -45,6 +46,7 @@ export type CinemaJob = {
   qc?: QcReport;
   package?: PublishPackage;
   lineStarts?: number[];
+  backdropsNeeded?: number;
   video?: string;
   poster?: string;
   createdAt: string;
@@ -276,11 +278,33 @@ export const cinemaBgRoot = () => join(outputDir(), "cinema-bg");
  * A scene's background: "bg:<folder>/<file>" from the owner's backgrounds folder, or an https picture (downloaded
  * once per job, image types only, 25 MB at most). Returns the job-relative path the page loads.
  */
-export async function sceneBackground(src: string, dir: string, cache: Map<string, string>) {
+/** An episode's backdrop folder name: from its title, so a retry of the same script finds the same pictures. */
+export function backdropKey(title: string) {
+  return `ep-${createHash("sha1").update(title.trim()).digest("hex").slice(0, 10)}`;
+}
+/** Where an episode's painted backdrops live: output/cinema-bg/<key>/<backdrop id>.jpg|png|webp. */
+export const episodeBackdropDir = (key: string) => join(cinemaBgRoot(), key);
+export function episodeBackdrop(key: string, id: string) {
+  for (const ext of ["jpg", "jpeg", "png", "webp"]) {
+    const f = join(episodeBackdropDir(key), `${id}.${ext}`);
+    if (existsSync(f)) return f;
+  }
+  return null;
+}
+
+export async function sceneBackground(src: string, dir: string, cache: Map<string, string>, key = basename(dir)) {
   if (cache.has(src)) return cache.get(src)!;
   const name = `bg${cache.size}`;
   let rel: string;
-  if (src.startsWith("bg:")) {
+  if (src.startsWith("gen:")) {
+    const id = src.slice(4);
+    if (!/^[a-z0-9-]{1,40}$/.test(id)) throw new Error("اسم خلفية غير صالح");
+    const from = episodeBackdrop(key, id);
+    if (!from) throw new Error(`الخلفية ${id} لم تُرسم بعد`);
+    const ext = from.split(".").pop()!;
+    await copyFile(from, join(dir, "a", `${name}.${ext}`));
+    rel = `/a/${name}.${ext}`;
+  } else if (src.startsWith("bg:")) {
     const sub = src.slice(3);
     if (!/^[\w-]+(\/[\w.-]+)+$/.test(sub) || sub.includes("..")) throw new Error("اسم خلفية غير صالح");
     const from = join(cinemaBgRoot(), ...sub.split("/"));
@@ -305,7 +329,7 @@ export async function sceneBackground(src: string, dir: string, cache: Map<strin
   return rel;
 }
 
-async function resolveNeeds(plan: ReturnType<typeof compileCinema>, dir: string, userId: number | null, log: (s: string) => Promise<void>, briefs?: (shot: number) => PhotoBrief, look?: AskImages) {
+async function resolveNeeds(plan: ReturnType<typeof compileCinema>, dir: string, userId: number | null, log: (s: string) => Promise<void>, briefs?: (shot: number) => PhotoBrief, look?: AskImages, bgKey?: string) {
   await mkdir(join(dir, "a"), { recursive: true });
   const credits: string[] = [];
   const bgs = new Map<string, string>();
@@ -315,7 +339,7 @@ async function resolveNeeds(plan: ReturnType<typeof compileCinema>, dir: string,
     if (type === "scene") {
       try {
         if (!n.src) throw new Error("لا خلفية");
-        shot.img = await sceneBackground(n.src, dir, bgs);
+        shot.img = await sceneBackground(n.src, dir, bgs, bgKey);
       } catch (e) {
         shot.type = "dark";
         await log(`› خلفية المشهد ${n.shot + 1}: ${e instanceof Error ? e.message.slice(0, 100) : e} — مشهد داكن بدله`);
@@ -491,8 +515,20 @@ async function runJob(job: CinemaJob, userId: number | null, write?: (job: Cinem
       await say(job, `› بوابة الحقائق لم تكتمل: ${e instanceof Error ? e.message.slice(0, 140) : e}`);
     }
   }
-  const script = cinemaScriptSchema.parse({ ...job.script, format: job.options.format, voice: job.options.voice || job.script.voice, music: job.options.music || job.script.music, ...(job.options.series ? { look: "clean" } : {}) });
+  const script = cinemaScriptSchema.parse({ ...job.script, format: job.options.format, voice: job.options.voice || job.script.voice, music: job.options.music || job.script.music, ...(job.options.series === "logic" ? { look: "illustrated" } : job.options.series ? { look: "clean" } : {}) });
   job.script = script;
+  // An illustrated episode waits for its painted backdrops before spending time on the voice and the frames.
+  const used = sceneBackdropsUsed(script);
+  const bgKey = backdropKey(script.title);
+  const missing = used.filter(id => !episodeBackdrop(bgKey, id));
+  if (missing.length) {
+    await mkdir(episodeBackdropDir(bgKey), { recursive: true });
+    const byId = new Map((script.backdrops ?? []).map(b => [b.id, b.prompt]));
+    const list = missing.map(id => ({ id, prompt: `${BACKDROP_STYLE} ${byId.get(id) ?? id.replace(/-/g, " ")}` }));
+    await writeFile(join(episodeBackdropDir(bgKey), "needed.json"), JSON.stringify(list, null, 1));
+    job.backdropsNeeded = list.length;
+    throw new Error(`تحتاج الحلقة ${list.length} خلفية مرسومة من ${used.length} — قائمتها في output/cinema-bg/${bgKey}/needed.json؛ ضع الصور بنفس الأسماء ثم «أعد»`);
+  }
   job.status = "voicing";
   await say(job, "› الصوت الوثائقي جملة جملة مع توقيت كل كلمة…");
   const voice = await voiceLines(script, dir);
@@ -508,7 +544,7 @@ async function runJob(job: CinemaJob, userId: number | null, write?: (job: Cinem
     return { say: script.lines[li]?.say ?? "", quiz: sh.type === "quiz" ? { question: sh.question ?? "", options: sh.options ?? [], answer: sh.answer ?? 0 } : undefined };
   };
   const look: AskImages | undefined = engine ? (system, prompt, what, images) => ask(engine, system, prompt, { id: 0, userId, what, refType: "cinema" }, images) : undefined;
-  const credits = await resolveNeeds(plan, dir, userId, l => say(job, l), briefs, look);
+  const credits = await resolveNeeds(plan, dir, userId, l => say(job, l), briefs, look, backdropKey(script.title));
   const { needs: _n, cues, lineStarts, ...page } = plan;
   await writeFile(join(dir, "plan.json"), JSON.stringify(page));
   job.status = "recording";

@@ -139,3 +139,22 @@ describe("arabic voice check", () => {
     expect(miss.wrong.map(w => w.heard)).toEqual(["عدن"]);
   });
 });
+
+describe("logic series", () => {
+  it("knows which backdrops a script still needs and flags non-scene shots", async () => {
+    const { cinemaScriptSchema, sceneBackdropsUsed } = await import("../../shared/cinema");
+    const { scriptProblems } = await import("./cinema/director");
+    const s = cinemaScriptSchema.parse({
+      title: "t", format: "16:9", look: "illustrated", backdrops: [{ id: "court-room", prompt: "an old courtroom at dusk" }],
+      lines: [
+        { say: "هل كل ما نسمعه صحيح أم أن هناك ما لا يقال لنا عادة في هذه القصة؟", shots: [{ type: "scene", src: "gen:court-room", figures: [{ x: 0.5, beats: [{ at: "صحيح", mood: "confused" }] }] }] },
+        { say: "لنفكك الفكرة.", shots: [{ type: "photo", query: "x" }, { type: "scene", src: "gen:lab-table" }] },
+      ],
+    });
+    expect(sceneBackdropsUsed(s)).toEqual(["court-room", "lab-table"]);
+    const p = scriptProblems(s, 10, "logic");
+    expect(p.some(x => x.includes('only "scene" shots'))).toBe(true);
+    expect(p.some(x => x.includes('"lab-table" is not in "backdrops"'))).toBe(true);
+    expect(p.some(x => x.includes("give it 2–3 scene shots"))).toBe(true);
+  });
+});

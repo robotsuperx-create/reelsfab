@@ -2,14 +2,41 @@
  * Series formats for horizontal YouTube / Facebook videos (2–6 min, English first): each one is a fixed structure the
  * director follows, so every episode of a channel feels like the same show and the director only brings the content.
  */
-export const CINEMA_SERIES = ["quiz", "whatif", "company"] as const;
+export const CINEMA_SERIES = ["quiz", "whatif", "company", "logic"] as const;
 export type CinemaSeries = (typeof CINEMA_SERIES)[number];
 
 export const CINEMA_SERIES_INFO: Record<CinemaSeries, { label: string; hint: string; music: string; seconds: number; voice: string }> = {
   quiz: { label: "مسابقة", hint: "10–12 سؤالاً بعدّاد وكشف الجواب", music: "upbeat", seconds: 180, voice: "kokoro:am_michael" },
   whatif: { label: "ماذا لو؟", hint: "سيناريو علمي خطوة بخطوة بالأرقام", music: "tense", seconds: 180, voice: "kokoro:am_michael" },
   company: { label: "قصة شركة / تاريخ", hint: "صعود وسقوط بالخرائط والخط الزمني", music: "calm", seconds: 180, voice: "kokoro:am_michael" },
+  logic: { label: "المفكك المنطقي", hint: "يفكك الفكرة منطقيًا بالرسم المصوّر — 30 دقيقة فأكثر", music: "calm", seconds: 1800, voice: "ar-SA-HamedNeural" },
 };
+
+/** How "المفكك المنطقي" thinks: every idea is taken apart, tested and judged — the method is the show. */
+export const DECONSTRUCTION_METHOD = `METHOD — LOGICAL DECONSTRUCTION (this is the show's identity; every episode follows it)
+The owner gives an idea, a claim or a story. The episode takes it apart like a careful mind would, out loud, so the viewer learns to think, not just what to think.
+Chapters, in this order (titles may be phrased freshly each episode):
+1. Cold open (60–120 s): the claim in its strongest, most dramatic form + why it matters to the viewer today + the promise ("by the end you will be able to judge it yourself").
+2. "ماذا نقول بالضبط؟" — define the words; split the big claim into 2–4 separate sub-claims that can each be true or false on their own.
+3. "على ماذا يقوم؟" — the hidden premises and assumptions each sub-claim needs; which are facts, which are values, which are guesses.
+4. "أقوى ما يقوله المؤيدون" — the strongest case FOR (steelman), with its real evidence, dates and numbers.
+5. "أقوى ما يقوله المعارضون" — the strongest case AGAINST, same care and the same length.
+6. "اختبار المنطق" — run the tests on both sides: the same standard applied to both (consistency), who benefits (incentives), what if it were false (counterfactual), named fallacies where they really occur (straw man, false dilemma, cherry-picking, appeal to authority…), what the timeline and the numbers actually allow.
+7. "الحكم" — sub-claim by sub-claim: what holds, what fails, what stays open, with an honest confidence level; and what evidence would change the verdict.
+8. Payoff: the one sentence the viewer will repeat, then a question for the comments and one line toward the next episode.
+Rules: facts are facts (dates, numbers, who said what — attributed); opinions are always attributed to who holds them; never present a contested claim as settled; the verdict follows the tests, not the owner's or any side's preference. Tone: calm, curious, a little witty — a friend thinking out loud, never a preacher.`;
+
+/** Illustrated look: inked backgrounds the writer plans + the studio's acting characters on them. */
+export const ILLUSTRATED_RULES = `LOOK — ILLUSTRATED SCENES (only "scene" shots)
+- Every shot is {"type":"scene","src":"gen:<backdrop id>", "frame":{"x":0..1,"y":0..1,"zoom":1..2}, "motion":"in|out|left|right", "fx":"none|smoke|fire|sparks|dust|glow|rain|snow", "figures":[…], "labels":[…]}.
+- Backdrops are drawn places WITHOUT people or text, listed once in "backdrops": [{"id":"<short-id>","prompt":"<English: the place, the time of day, the objects in it, the mood>"}]. Re-use a backdrop for 2–4 shots with different "frame" (another corner, another zoom); about one new backdrop every 15–20 seconds of narration.
+- Shots are 3–4 seconds: lines of 10+ words get 2–3 shots on later words ("at").
+- figures (1–3 per shot, ≤5): {"x":0..1,"y":0.9,"h":0.36..0.5,"pose":"stand|talk|explain|point|pointup|think|scratch|facepalm|shock|walk|run|sad|cheer|wave|clap|thumbs|arms|shrug|hold|sit|kneel","mood":"neutral|happy|laugh|angry|sad|worried|surprised|scared|smug|confused|thinking|determined|wink","face":"left|right|front","look":"viewer|left|right|up|down","wear":"none|shemagh|ghutra|turban|scarf|helmet|cap|suit|glasses","color":"#hex tunic","speaks":true (the narrator speaks through this one: mouth moves on the words),"say":"<≤ 5-word bubble>","sayAt":"<word>","walkTo":0..1,"at":"<word it enters>","beats":[{"at":"<word>","pose":…,"mood":…,"look":…,"head":"nod|shake|tilt","mark":"sweat|anger|question|exclaim|idea|hearts|stars|sparkle|tears|zzz"}]}.
+  Make them ACT: most shots have 1–3 beats so faces and gestures change on the key words (a doubt → confused + scratch; a reveal → surprised + pointup; a fallacy → facepalm; a verdict → determined + nod).
+  A recurring host character (the show's thinker: "wear":"glasses","color":"#2f6f8f") appears in most chapters and "speaks".
+  Groups and countries are generic characters (a tunic colour and headwear), never real faces or names drawn.
+- labels (≤4): {"text":"<≤ 4 words, Arabic>","x":0..1,"y":0..1,"kind":"sign|tag|note|stamp","to":{"x":..,"y":..} (tag pointer),"at":"<word>"} — keep them above y 0.15 and away from the subtitles (y < 0.8).
+- No "texts" overlays (subtitles are automatic); "chapter" on the first line of each chapter.`;
 
 /** Rules every long video follows: the viewer decides in 3 seconds and leaves at the first flat stretch. */
 export const RETENTION_RULES = `RETENTION (non-negotiable)
@@ -26,6 +53,11 @@ LOOK (this channel is bright and clean, not a dark political documentary)
 - Photos: concrete, bright, sharp subjects ("query": "full moon over ocean", "astronaut on the moon", "nokia 3310 phone"), never vague moods.`;
 
 export const SERIES_RULES: Record<CinemaSeries, string> = {
+  logic: `SERIES: المفكك المنطقي — long Arabic episodes (30+ minutes) that take one idea apart logically, in the illustrated style.
+
+${DECONSTRUCTION_METHOD}
+
+${ILLUSTRATED_RULES}`,
   quiz: `SERIES: QUIZ SHOW (general knowledge, for a Western audience 25–65)
 Structure:
 1. Hook line with a striking real photo that matches the quiz theme (a challenge: "Ten questions. Most people miss number seven."  — only if you are not inventing a statistic; a plain challenge is fine), with a photo or globe shot.

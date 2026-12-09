@@ -10,6 +10,14 @@ export const CINEMA_FORMATS = ["9:16", "16:9"] as const;
 export type CinemaFormat = (typeof CINEMA_FORMATS)[number];
 export const CINEMA_SIZE: Record<CinemaFormat, { w: number; h: number }> = { "9:16": { w: 1080, h: 1920 }, "16:9": { w: 1920, h: 1080 } };
 export const CINEMA_SHOTS = ["globe", "photo", "assemble", "launch", "flag", "dark", "newspaper", "document", "timeline", "bars", "line", "quiz", "scene"] as const;
+/** The house style every backdrop is painted in (prefix to each backdrop prompt). */
+export const BACKDROP_STYLE = "Hand-drawn comic book illustration, bold black ink outlines, cross-hatched shadows, flat muted colors, warm sand and ochre palette with one glowing accent. Wide cinematic 16:9 shot with an empty foreground for characters. No people, no text, no letters, no logos, no flags. Scene:";
+/** Backdrop ids a script uses that are not painted yet (in the folder given). */
+export function sceneBackdropsUsed(script: { lines: { shots: { type: string; src?: string }[] }[] }) {
+  const ids = new Set<string>();
+  for (const l of script.lines) for (const s of l.shots) if (s.type === "scene" && s.src?.startsWith("gen:")) ids.add(s.src.slice(4));
+  return [...ids];
+}
 /** Poses of the studio's own drawn characters (scene shots). */
 export const FIGURE_POSES = ["stand", "talk", "explain", "point", "pointup", "think", "scratch", "facepalm", "shock", "walk", "run", "sad", "cheer", "wave", "clap", "thumbs", "arms", "shrug", "hold", "sit", "kneel"] as const;
 /** Faces of the studio's characters: eyes (white, pupil, lids), brows and mouth act each one. */
@@ -154,6 +162,8 @@ export const cinemaScriptSchema = z.object({
   grade: z.enum(["warm", "cold"]).default("warm"),
   /** "documentary": dark, graded, grainy (political/history). "clean": bright natural photos, light grain (quiz, science, business). */
   look: z.enum(["documentary", "clean", "illustrated"]).default("documentary"),
+  /** Illustrated episodes: the drawn places the scenes use ("src":"gen:<id>"), painted once each from these prompts. */
+  backdrops: z.array(z.object({ id: z.string().trim().regex(/^[a-z0-9-]{1,40}$/), prompt: z.string().trim().min(8).max(600) })).max(240).optional(),
   /** Small subtitles under the picture, phrase by phrase, timed to the voice (on by default for the illustrated look). */
   subtitles: z.boolean().optional(),
   lines: z.array(z.object({
@@ -163,7 +173,7 @@ export const cinemaScriptSchema = z.object({
     pause: z.number().min(0).max(2).optional(),
     shots: z.array(shotSchema).max(3).default([]),
     texts: z.array(textSchema).max(6).default([]),
-  })).min(1).max(240),
+  })).min(1).max(600),
   hold: z.number().min(0).max(4).default(1.3),
 });
 export type CinemaScript = z.infer<typeof cinemaScriptSchema>;
