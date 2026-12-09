@@ -6,7 +6,7 @@ import type { CodeAgentEngine } from "../../shared/code-video";
 import { memberProcedure } from "../procedures";
 import { router } from "../_core/trpc";
 import { agentEngines, ask } from "../services/code-agent";
-import { getCinemaJob, listCinemaJobs, startCinemaJob } from "../services/cinema";
+import { getCinemaJob, listCinemaJobs, resumeCinemaReview, startCinemaJob } from "../services/cinema";
 import { writeCinemaScript, writeLongCinema } from "../services/cinema/director";
 
 const startInput = z.object({
@@ -86,6 +86,14 @@ export const cinemaRouter = router({
     return startCinemaJob({ idea: input.script.title, script: input.script, userId: ctx.user?.id ?? null, options: { format: input.script.format, seconds: 0, voice: input.voice ?? input.script.voice, music: input.music ?? input.script.music, facts: false } });
   }),
   /** Same script again (no new writing): after a fix, or to try another voice or format. */
+  /** Finishes a video whose last stage (check + publish package) was cut off. */
+  finish: memberProcedure.input(z.object({ id: z.string().max(40) })).mutation(async ({ input, ctx }) => {
+    const j = await getCinemaJob(input.id);
+    if (!j) throw new TRPCError({ code: "NOT_FOUND", message: "لا فيديو بهذا الرقم" });
+    if (j.status === "done") return { id: j.id };
+    void resumeCinemaReview(input.id, ctx.user?.id ?? null).catch(e => console.warn("[cinema] finish", e instanceof Error ? e.message : e));
+    return { id: j.id };
+  }),
   retry: memberProcedure.input(z.object({ id: z.string().max(40), voice: z.string().max(60).optional(), format: z.enum(CINEMA_FORMATS).optional() })).mutation(async ({ input, ctx }) => {
     const j = await getCinemaJob(input.id);
     if (!j?.script) throw new TRPCError({ code: "BAD_REQUEST", message: "لا سكربت محفوظ لهذا الريل" });

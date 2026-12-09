@@ -44,6 +44,7 @@ export type CinemaJob = {
   facts?: FactReport;
   qc?: QcReport;
   package?: PublishPackage;
+  lineStarts?: number[];
   video?: string;
   poster?: string;
   createdAt: string;
@@ -532,6 +533,17 @@ async function runJob(job: CinemaJob, userId: number | null, write?: (job: Cinem
   if (credits.length) await writeFile(join(dir, "credits.txt"), [...new Set(credits)].join("\n"));
   const defaultVoice = script.lang === "en" ? "en-US-AndrewNeural" : "ar-SA-HamedNeural";
   await writeRights(dir, { voice: voice.engine === "kokoro" ? script.voice! : script.voice && !script.voice.startsWith("kokoro:") ? script.voice : defaultVoice, credits: [...new Set(credits)], libs: ["three.js (MIT)", "postprocessing (Zlib)", "topojson-client (ISC)", ...Object.keys(CINEMA_LIBS).filter(k => !/three|postprocessing|topojson|countries/.test(k))] });
+  job.lineStarts = lineStarts;
+  await finishJob(job, { dir, script, shots: plan.shots, duration: plan.duration, lineStarts, voiceFiles: voice.files, credits, userId, engine });
+}
+
+/** The last stage: quality check (voice heard again, file measured, critic watches), publish package, then done. */
+async function finishJob(job: CinemaJob, o: { dir: string; script: CinemaScript; shots: Record<string, unknown>[]; duration: number; lineStarts: number[]; voiceFiles: string[]; credits: string[]; userId: number | null; engine: CodeAgentEngine | null }) {
+  const { dir, script, lineStarts, credits, userId, engine } = o;
+  const plan = { shots: o.shots, duration: o.duration };
+  const voice = { files: o.voiceFiles };
+  const final = join(dir, "final.mp4");
+  const askText = (system: string, prompt: string, what: string) => ask(engine!, system, prompt, { id: 0, userId, what, refType: "cinema" });
   if (job.options.review !== false) {
     job.status = "reviewing";
     await say(job, "› الفحص الأخير: يسمع الصوت من جديد، يقيس الملف، والناقد يشاهد لقطة من كل مشهد…");
@@ -585,6 +597,35 @@ async function runJob(job: CinemaJob, userId: number | null, write?: (job: Cinem
   job.status = "done";
   job.progress = 100;
   await say(job, "✓ جاهز");
+}
+
+/**
+ * Finishes a job whose video was made but whose last stage (check + package) was cut off, e.g. the computer slept:
+ * line starts come from the job, or from the voice files when an older job did not keep them.
+ */
+export async function resumeCinemaReview(id: string, userId: number | null = null) {
+  const job = await getCinemaJob(id);
+  if (!job?.script) throw new Error("لا سكربت لهذا الفيديو");
+  const dir = jobDir(id);
+  if (!existsSync(join(dir, "final.mp4"))) throw new Error("لا فيديو نهائي بعد");
+  const page = JSON.parse(await readFile(join(dir, "plan.json"), "utf8")) as { shots: Record<string, unknown>[]; duration: number };
+  const files = job.script.lines.map((_, i) => join(dir, `line${i}.mp3`));
+  let lineStarts = job.lineStarts;
+  if (!lineStarts?.length) {
+    lineStarts = [];
+    let t = 0.35;
+    for (let i = 0; i < files.length; i++) {
+      if (i > 0) t += job.script.lines[i - 1].pause ?? 0.3;
+      lineStarts.push(+t.toFixed(3));
+      const { stdout } = await run("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", files[i]]);
+      t += Math.max(0.3, Number(stdout.trim()) - 0.15);
+    }
+  }
+  const credits = existsSync(join(dir, "credits.txt")) ? (await readFile(join(dir, "credits.txt"), "utf8")).split("\n").filter(Boolean) : [];
+  job.status = "reviewing";
+  await save(job);
+  await finishJob(job, { dir, script: job.script, shots: page.shots, duration: page.duration, lineStarts, voiceFiles: files, credits, userId, engine: await engineFor(job) });
+  return job;
 }
 
 /** Copies a finished reel somewhere the owner keeps videos (Windows: Videos\ReellllLocaL). */

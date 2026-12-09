@@ -55,6 +55,10 @@ export function CinemaDialog({ open, onOpenChange }: { open: boolean; onOpenChan
     onSuccess: r => { setJobId(r.id); toast.success("الـ Short العمودي في الطابور"); list.refetch(); },
     onError: e => toast.error(e.message),
   });
+  const finish = trpc.cinema.finish.useMutation({
+    onSuccess: () => { toast.success("يكمل الفحص الأخير وحزمة النشر"); job.refetch(); },
+    onError: e => toast.error(e.message),
+  });
   const batch = trpc.cinema.batch.useMutation({
     onSuccess: r => { setJobId(r.ids[0] ?? null); toast.success(`${r.ids.length} حلقات في الطابور — تُصنع واحدة بعد الأخرى`); list.refetch(); },
     onError: e => toast.error(e.message),
@@ -67,6 +71,8 @@ export function CinemaDialog({ open, onOpenChange }: { open: boolean; onOpenChan
   }, [list.data, jobId]);
   const j = job.data;
   const busy = !!j && !["done", "failed"].includes(j.status);
+  // A job left half-way (the computer slept or the server restarted) is not running anywhere: offer to finish it.
+  const stalled = !!j && busy && !list.data?.find(x => x.id === j.id)?.running && Date.now() - new Date(j.updatedAt).getTime() > 120_000;
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="flex max-h-[92vh] w-[96vw] max-w-4xl flex-col gap-0 overflow-hidden p-0 sm:max-w-4xl">
@@ -128,6 +134,7 @@ export function CinemaDialog({ open, onOpenChange }: { open: boolean; onOpenChan
             {j && (
               <div className={cn("rounded-xl border p-3 text-xs", j.status === "failed" ? "border-stop/40 bg-stop/10" : "border-tally/30 bg-tally/5")}>
                 <div className="flex items-center justify-between font-semibold"><span>{STATUS[j.status] ?? j.status}</span>{j.status === "recording" && <span className="num">{j.progress}%</span>}</div>
+                {stalled && j.status === "reviewing" && <Button size="sm" variant="outline" className="mt-2" disabled={finish.isPending} onClick={() => finish.mutate({ id: j.id })}>توقف قبل النهاية — أكمل الفحص والنشر</Button>}
                 {busy && <Progress className="mt-2 h-1.5" value={j.status === "recording" ? j.progress : ({ queued: 0, writing: 8, checking: 14, voicing: 20, pictures: 32, mixing: 90, reviewing: 96 } as Record<string, number>)[j.status] ?? 50} />}
                 <div className="mt-2 max-h-40 space-y-0.5 overflow-y-auto font-mono text-[11px] text-muted-foreground">{j.log.slice(-10).map((l, i) => <div key={i}>{l}</div>)}</div>
                 {j.video && (
