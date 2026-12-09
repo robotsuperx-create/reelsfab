@@ -125,3 +125,17 @@ describe("illustrated scenes", () => {
     expect(s.lines.length).toBeGreaterThan(30);
   });
 });
+
+describe("arabic voice check", () => {
+  it("hears close Arabic spellings as the same word and keeps real misses", async () => {
+    const { alignWords, nearArabic } = await import("./cinema/qc");
+    expect(nearArabic("استيقظت", "استيقضت")).toBe(true);
+    expect(nearArabic("تقوده", "انتقوده")).toBe(true);
+    expect(nearArabic("الحوثيون", "الحفيون")).toBe(true);
+    expect(nearArabic("صنعاء", "عدن")).toBe(false);
+    const r = alignWords("استيقظت صنعاء على هدير الطائرات".split(" "), "استيقضت صنعاء على هدير الطاءرات".split(" "));
+    expect(r.wer).toBe(0);
+    const miss = alignWords("استيقظت صنعاء على هدير الطائرات".split(" "), "استيقضت عدن على هدير الطائرات".split(" "));
+    expect(miss.wrong.map(w => w.heard)).toEqual(["عدن"]);
+  });
+});

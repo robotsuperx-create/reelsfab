@@ -23,19 +23,40 @@ export type QcReport = { verdict: "pass" | "check" | "fail"; notes: string[]; vo
 /** Word-level alignment (Levenshtein on word keys): which script words were heard as something else, or not at all. */
 export function alignWords(expected: string[], heard: string[]) {
   const a = expected.map(wordKey), b = heard.map(wordKey);
+  const eq = (x: string, y: string) => x === y || nearArabic(x, y);
   const n = a.length, m = b.length;
   const d: number[][] = Array.from({ length: n + 1 }, (_, i) => Array.from({ length: m + 1 }, (_, j) => (i === 0 ? j : j === 0 ? i : 0)));
-  for (let i = 1; i <= n; i++) for (let j = 1; j <= m; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+  for (let i = 1; i <= n; i++) for (let j = 1; j <= m; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (eq(a[i - 1], b[j - 1]) ? 0 : 1));
   const wrong: { i: number; heard: string }[] = [];
   let i = n, j = m;
   while (i > 0 && j > 0) {
-    if (a[i - 1] === b[j - 1]) { i--; j--; continue; }
+    if (eq(a[i - 1], b[j - 1]) && d[i][j] === d[i - 1][j - 1]) { i--; j--; continue; }
     if (d[i][j] === d[i - 1][j - 1] + 1) { wrong.push({ i: i - 1, heard: heard[j - 1] }); i--; j--; }
     else if (d[i][j] === d[i - 1][j] + 1) { wrong.push({ i: i - 1, heard: "—" }); i--; }
     else j--;
   }
   while (i > 0) { wrong.push({ i: i - 1, heard: "—" }); i--; }
   return { wer: n ? d[n][m] / n : 0, wrong: wrong.reverse() };
+}
+
+/**
+ * Arabic as a listener (and Whisper) hears it: ظ/ض and ذ/ز sound alike, hamza seats fold, and the model often
+ * drops or adds one letter of a long word (a shadda, a prefix و/ب/ل). Close spellings of the same word pass.
+ */
+const AR = /[\u0600-\u06ff]/;
+const arEar = (k: string) => k.replace(/ظ/g, "ض").replace(/ذ/g, "ز").replace(/ؤ/g, "و").replace(/ئ/g, "ي").replace(/ء/g, "");
+function lev(x: string, y: string) {
+  const d = Array.from({ length: x.length + 1 }, (_, i) => [i, ...Array(y.length).fill(0)]);
+  for (let j = 1; j <= y.length; j++) d[0][j] = j;
+  for (let i = 1; i <= x.length; i++) for (let j = 1; j <= y.length; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (x[i - 1] === y[j - 1] ? 0 : 1));
+  return d[x.length][y.length];
+}
+export function nearArabic(x: string, y: string) {
+  if (!AR.test(x) || !AR.test(y)) return false;
+  const a = arEar(x), b = arEar(y);
+  if (a === b) return true;
+  const n = Math.min(a.length, b.length);
+  return n >= 3 && lev(a, b) <= (n >= 5 ? 2 : 1);
 }
 
 /** Numbers in words and digits are the same thing to a listener: "274" said as "two hundred seventy-four" is fine. */
@@ -55,7 +76,7 @@ export function speechTokens(text: string) {
 }
 function spokenEq(exp: string, heard: string) {
   const e = wordKey(exp), h = wordKey(heard);
-  if (e === h || us(e) === us(h)) return true;
+  if (e === h || us(e) === us(h) || nearArabic(e, h)) return true;
   // "a hundred" written as words and heard as "100" (or the reverse) is the same thing said.
   if ((/\d/.test(h) && NUMWORD.test(e)) || (/\d/.test(e) && NUMWORD.test(h))) return true;
   if (/^\d+$/.test(e) && SMALL[Number(e)] === h) return true;

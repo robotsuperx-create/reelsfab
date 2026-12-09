@@ -128,7 +128,15 @@ async function askClaudeCode(system: string, prompt: string, images: Buffer[] = 
 }
 
 export async function ask(engine: CodeAgentEngine, system: string, prompt: string, ref: { id: number; userId?: number | null; what: string; refType?: "code_video" | "episode" | "cinema" }, images: Buffer[] = []) {
-  if (engine === "claude-code") return askClaudeCode(system, prompt, images);
+  if (engine === "claude-code") {
+    try {
+      return await askClaudeCode(system, prompt, images);
+    } catch (e) {
+      // Claude Code signed out on this computer: the key in the vault can still answer, rather than nothing.
+      if (!(e instanceof Error && /غير مسجّل الدخول/.test(e.message)) || !(await providerConfigured("anthropic").catch(() => false))) throw e;
+      console.warn("[code-agent] Claude Code signed out — answering with the API key");
+    }
+  }
   const settings = await getSettings().catch(() => null);
   const model = (settings as { episodeModel?: string } | null)?.episodeModel || CLAUDE_DEFAULT_MODEL;
   const episode = ref.refType === "episode";
