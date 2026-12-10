@@ -1,0 +1,14 @@
+{
+  "name": "reellllocal-desktop",
+  "productName": "ReellllLocaL",
+  "version": "1.0.0",
+  "private": true,
+  "description": "ReellllLocaL studio as a desktop app on this computer",
+  "main": "main.cjs",
+  "scripts": {
+    "start": "electron ."
+  },
+  "devDependencies": {
+    "electron": "33.2.1"
+  }
+}
