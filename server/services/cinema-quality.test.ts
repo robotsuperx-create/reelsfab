@@ -145,16 +145,20 @@ describe("logic series", () => {
     const { cinemaScriptSchema, sceneBackdropsUsed } = await import("../../shared/cinema");
     const { scriptProblems } = await import("./cinema/director");
     const s = cinemaScriptSchema.parse({
-      title: "t", format: "16:9", look: "illustrated", backdrops: [{ id: "court-room", prompt: "an old courtroom at dusk" }],
+      title: "t", format: "16:9", look: "illustrated", backdrops: [{ id: "court-room", draw: { kind: "courtroom" } }],
       lines: [
-        { say: "هل كل ما نسمعه صحيح أم أن هناك ما لا يقال لنا عادة في هذه القصة؟", shots: [{ type: "scene", src: "gen:court-room", figures: [{ x: 0.5, beats: [{ at: "صحيح", mood: "confused" }] }] }] },
-        { say: "لنفكك الفكرة.", shots: [{ type: "photo", query: "x" }, { type: "scene", src: "gen:lab-table" }] },
+        { say: "هل كل ما نسمعه صحيح أم أن هناك ما لا يقال لنا عادة في هذه القصة؟", shots: [{ type: "scene", src: "draw:court-room", figures: [{ x: 0.5, beats: [{ at: "صحيح", mood: "confused" }] }] }] },
+        { say: "لنفكك الفكرة.", shots: [{ type: "photo", query: "x" }, { type: "scene", src: "draw:lab-table" }] },
       ],
     });
-    expect(sceneBackdropsUsed(s)).toEqual(["court-room", "lab-table"]);
+    expect(sceneBackdropsUsed(s)).toEqual([]);
     const p = scriptProblems(s, 10, "logic");
     expect(p.some(x => x.includes('only "scene" shots'))).toBe(true);
     expect(p.some(x => x.includes('"lab-table" is not in "backdrops"'))).toBe(true);
+    const { compileCinema, estimateTiming } = await import("../../shared/cinema");
+    const plan = compileCinema(s, s.lines.map(l => estimateTiming(l.say)));
+    expect(plan.shots[0].draw).toMatchObject({ kind: "courtroom", time: "day" });
+    expect(plan.needs.length).toBe(1);
     expect(p.some(x => x.includes("give it 2–3 scene shots"))).toBe(true);
   });
 });

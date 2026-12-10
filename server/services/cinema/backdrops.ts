@@ -1,0 +1,40 @@
+/**
+ * Prepares the code-painted backdrops of a compiled plan for the page: map highlights become the world atlas's
+ * country ids, and maps get short Arabic country names to letter by hand.
+ */
+import countries from "i18n-iso-countries";
+import { countryInfo } from "../code-maps";
+
+/** Short spoken names where the official one is long ("المملكة العربية السعودية" → "السعودية"). */
+const SHORT_AR: Record<string, string> = {
+  SA: "السعودية", AE: "الإمارات", US: "أمريكا", GB: "بريطانيا", IR: "إيران", IL: "إسرائيل", PS: "فلسطين", SY: "سوريا", YE: "اليمن",
+  RU: "روسيا", CN: "الصين", EG: "مصر", MA: "المغرب", DZ: "الجزائر", TN: "تونس", LY: "ليبيا", SD: "السودان", SS: "جنوب السودان",
+  JO: "الأردن", LB: "لبنان", IQ: "العراق", KW: "الكويت", QA: "قطر", BH: "البحرين", OM: "عُمان", TR: "تركيا", ER: "إريتريا",
+  DJ: "جيبوتي", SO: "الصومال", ET: "إثيوبيا", AF: "أفغانستان", PK: "باكستان", CY: "قبرص", GR: "اليونان", AZ: "أذربيجان",
+  AM: "أرمينيا", GE: "جورجيا", TM: "تركمانستان", UZ: "أوزبكستان", IN: "الهند", FR: "فرنسا", DE: "ألمانيا", IT: "إيطاليا",
+  ES: "إسبانيا", UA: "أوكرانيا", MR: "موريتانيا", ML: "مالي", NE: "النيجر", TD: "تشاد", KE: "كينيا",
+};
+
+type Shot = Record<string, unknown> & { draw?: { kind: string; highlight?: { country: string; color?: string }[] } };
+
+export function prepareDrawnBackdrops<P extends { shots: Record<string, unknown>[]; countryNames?: Record<string, string> }>(plan: P): P {
+  let maps = false;
+  for (const s of plan.shots as Shot[]) {
+    const d = s.draw;
+    if (!d || d.kind !== "map") continue;
+    maps = true;
+    (d as Record<string, unknown>).highlight = (d.highlight ?? []).flatMap(h => {
+      const c = countryInfo(h.country);
+      return c ? [{ id: c.id, color: h.color }] : [];
+    });
+  }
+  if (maps && !plan.countryNames) {
+    const names: Record<string, string> = {};
+    for (const [a2, num] of Object.entries(countries.getAlpha2Codes()).map(([a2]) => [a2, countries.alpha2ToNumeric(a2)] as const)) {
+      if (!num) continue;
+      names[num] = SHORT_AR[a2] ?? countries.getName(a2, "ar") ?? "";
+    }
+    plan.countryNames = names;
+  }
+  return plan;
+}

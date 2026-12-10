@@ -7,7 +7,7 @@
  * Finish: bloom + chromatic aberration on the 3D, film grain, dust, light leaks, vignette, camera shake.
  */
 import * as THREE from "three";
-import { initScenes, drawScene } from "./scene.js";
+import { initScenes, drawScene, setSceneGeo } from "./scene.js";
 import { BloomEffect, ChromaticAberrationEffect, EffectComposer, EffectPass, RenderPass } from "postprocessing";
 
 const plan = await fetch("/plan.json").then(r => r.json());
@@ -54,6 +54,7 @@ const sahara = geoms.filter(g => g.id === "504" || g.id === "732");
 const countries = window.topojson.feature(topo, { type: "GeometryCollection", geometries: geoms.filter(g => g.id !== "504" && g.id !== "732") }).features;
 if (sahara.length === 2) countries.push({ type: "Feature", id: "504", properties: { name: "Morocco" }, geometry: window.topojson.merge(topo, sahara) });
 const byId = id => countries.find(f => String(f.id) === String(id).padStart(3, "0"));
+setSceneGeo(countries, plan.countryNames);
 const loadImg = src => new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error("image " + src)); i.src = src; });
 await document.fonts.ready;
 await Promise.all(["900 100px Cairo", "700 100px Cairo", "700 100px Kufi", "700 100px Marhey"].map(f => document.fonts.load(f, "عرش 1979")));
@@ -460,7 +461,7 @@ for (const s of shots) {
     $("cards").appendChild(el);
     s.el = el;
   }
-  if (s.type === "scene") {
+  if (s.type === "scene" && !s.draw) {
     try { s.image = await loadImg(s.img); } catch { s.type = "dark"; }
   }
   if (s.type === "bars" || s.type === "line") buildChart(s);

@@ -20,6 +20,7 @@ import { countryInfo } from "../code-maps";
 import { importWikiImage } from "../code-media";
 import { importStockPhoto, searchStockPhotos } from "../stock";
 import { recordCinema, CINEMA_LIBS } from "./recorder";
+import { prepareDrawnBackdrops } from "./backdrops";
 import type { CinemaSeries } from "../../../shared/cinema-series";
 import { agentEngines, ask } from "../code-agent";
 import { transcribeLocal } from "../video-understanding";
@@ -533,7 +534,7 @@ async function runJob(job: CinemaJob, userId: number | null, write?: (job: Cinem
   await say(job, "› الصوت الوثائقي جملة جملة مع توقيت كل كلمة…");
   const voice = await voiceLines(script, dir);
   await say(job, voice.engine === "kokoro" ? `✓ الصوت جاهز محليًا (Kokoro ${script.voice?.slice(7)})` : voice.engine.startsWith("edge") ? `✓ الصوت جاهز (${script.voice || "ar-SA-HamedNeural"})${voice.engine.slice(4)}` : `› بلا صوت — ${voice.engine}`);
-  const plan = compileCinema(script, voice.timings);
+  const plan = prepareDrawnBackdrops(compileCinema(script, voice.timings));
   job.status = "pictures";
   await say(job, `› ${plan.shots.length} لقطة في ${plan.duration.toFixed(1)} ث — يجلب الصور والبلدان ويفصل الأشخاص عن خلفياتهم…`);
   // Which line each shot plays under, so the picture editor knows what the narrator is saying.

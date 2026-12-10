@@ -26,14 +26,19 @@ Chapters, in this order (titles may be phrased freshly each episode):
 8. Payoff: the one sentence the viewer will repeat, then a question for the comments and one line toward the next episode.
 Rules: facts are facts (dates, numbers, who said what — attributed); opinions are always attributed to who holds them; never present a contested claim as settled; the verdict follows the tests, not the owner's or any side's preference. Tone: calm, curious, a little witty — a friend thinking out loud, never a preacher.`;
 
-/** Illustrated look: inked backgrounds the writer plans + the studio's acting characters on them. */
+/** Illustrated look: places the studio paints in code + its acting characters on them (no generated pictures). */
 export const ILLUSTRATED_RULES = `LOOK — ILLUSTRATED SCENES (only "scene" shots)
-- Every shot is {"type":"scene","src":"gen:<backdrop id>", "frame":{"x":0..1,"y":0..1,"zoom":1..2}, "motion":"in|out|left|right", "fx":"none|smoke|fire|sparks|dust|glow|rain|snow", "figures":[…], "labels":[…]}.
-- Backdrops are drawn places WITHOUT people or text, listed once in "backdrops": [{"id":"<short-id>","prompt":"<English: the place, the time of day, the objects in it, the mood>"}]. Re-use a backdrop for 2–4 shots with different "frame" (another corner, another zoom); about one new backdrop every 15–20 seconds of narration.
+- Every shot is {"type":"scene","src":"draw:<backdrop id>", "frame":{"x":0..1,"y":0..1,"zoom":1..2}, "motion":"in|out|left|right", "fx":"none|smoke|fire|sparks|dust|glow|rain|snow", "figures":[…], "labels":[…]}.
+- BACKDROPS are painted by the studio in code — list each place once in "backdrops": [{"id":"<kebab-case>","draw":{…}}]:
+  {"kind":"map","region":"middle-east|mena|gulf|levant|yemen|red-sea|iran|arabia|hormuz|north-africa|europe|world","highlight":[{"country":"<English name>","color":"#hex"}]} — an inked paper map with hand-lettered names; the politics of the story happen on maps: highlight the countries that matter in that moment (allies one colour, rivals another).
+  {"kind":"city|street|market","style":"old-arab|gulf|western|persian|levant|ruins","time":"day|dawn|dusk|night"}
+  {"kind":"desert","props":["road","border","oil"],"time":…} · {"kind":"mountains","style":"terraces|snowy"} · {"kind":"sea","ships":0..8,"warship":true|false} · {"kind":"port"} · {"kind":"oilfield"} · {"kind":"camp"}
+  {"kind":"office","style":"<city outside the window>","flag":["#hex","#hex","#hex"]} · {"kind":"warroom"} · {"kind":"hall"} (parliament / council) · {"kind":"courtroom"} (the verdict) · {"kind":"study"} (the host's room) · {"kind":"lab"} (the logic tests) · {"kind":"chess"} (strategy) · {"kind":"scales"} (weighing evidence) · {"kind":"crossroads"} (choices, scenarios)
+  Re-use a backdrop for 2–4 shots with a different "frame" (a corner, a zoom); a map can be re-used with other highlights as another backdrop id. About one new place every 15–20 seconds of narration.
 - Shots are 3–4 seconds: lines of 10+ words get 2–3 shots on later words ("at").
 - figures (1–3 per shot, ≤5): {"x":0..1,"y":0.9,"h":0.36..0.5,"pose":"stand|talk|explain|point|pointup|think|scratch|facepalm|shock|walk|run|sad|cheer|wave|clap|thumbs|arms|shrug|hold|sit|kneel","mood":"neutral|happy|laugh|angry|sad|worried|surprised|scared|smug|confused|thinking|determined|wink","face":"left|right|front","look":"viewer|left|right|up|down","wear":"none|shemagh|ghutra|turban|scarf|helmet|cap|suit|glasses","color":"#hex tunic","speaks":true (the narrator speaks through this one: mouth moves on the words),"say":"<≤ 5-word bubble>","sayAt":"<word>","walkTo":0..1,"at":"<word it enters>","beats":[{"at":"<word>","pose":…,"mood":…,"look":…,"head":"nod|shake|tilt","mark":"sweat|anger|question|exclaim|idea|hearts|stars|sparkle|tears|zzz"}]}.
   Make them ACT: most shots have 1–3 beats so faces and gestures change on the key words (a doubt → confused + scratch; a reveal → surprised + pointup; a fallacy → facepalm; a verdict → determined + nod).
-  A recurring host character (the show's thinker: "wear":"glasses","color":"#2f6f8f") appears in most chapters and "speaks".
+  The show's host (the thinker: "wear":"glasses","color":"#2f6f8f") appears in most chapters and "speaks"; on a map he stands at a side (x 0.12 or 0.88) so the countries stay visible.
   Groups and countries are generic characters (a tunic colour and headwear), never real faces or names drawn.
 - labels (≤4): {"text":"<≤ 4 words, Arabic>","x":0..1,"y":0..1,"kind":"sign|tag|note|stamp","to":{"x":..,"y":..} (tag pointer),"at":"<word>"} — keep them above y 0.15 and away from the subtitles (y < 0.8).
 - No "texts" overlays (subtitles are automatic); "chapter" on the first line of each chapter.`;

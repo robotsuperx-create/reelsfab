@@ -4,6 +4,7 @@
  * picture, and living air (smoke, dust, fire, rain…). Everything is a pure function of time, like the rest of the
  * runtime, so any frame can be drawn on its own.
  */
+import { paintBackdrop } from "./backdrops.js";
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 const lerp = (a, b, k) => a + (b - a) * k;
 const out3 = k => 1 - Math.pow(1 - clamp(k), 3);
@@ -19,6 +20,18 @@ const D = Math.PI / 180;
 
 let W = 1920, H = 1080, U = 1;
 export function initScenes(w, h) { W = w; H = h; U = Math.min(w, h) / 1080; }
+/* Drawn backdrops are painted on first use (at 1.5× the frame, room for re-framed crops) and the last few kept. */
+let GEO = {};
+export function setSceneGeo(countries, names) { GEO = { countries, names: names || {} }; }
+const painted = new Map();
+function backdropOf(s) {
+  const key = s.bgId || JSON.stringify(s.draw);
+  if (painted.has(key)) { const c = painted.get(key); painted.delete(key); painted.set(key, c); return c; }
+  const c = paintBackdrop(s.draw, W * 1.5, H * 1.5, GEO);
+  painted.set(key, c);
+  while (painted.size > 5) painted.delete(painted.keys().next().value);
+  return c;
+}
 
 /* ------------------------------------------------------------------ camera on the background */
 function viewOf(s, t) {
@@ -515,6 +528,7 @@ function drawLabel(ctx, l, n, s, t) {
 
 /* ------------------------------------------------------------------ one scene, whole */
 export function drawScene(ctx, s, t, alpha = 1) {
+  if (s.draw) s.image = backdropOf(s);
   if (!s.image) return;
   ctx.save();
   ctx.globalAlpha = alpha;

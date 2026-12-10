@@ -10,6 +10,28 @@ export const CINEMA_FORMATS = ["9:16", "16:9"] as const;
 export type CinemaFormat = (typeof CINEMA_FORMATS)[number];
 export const CINEMA_SIZE: Record<CinemaFormat, { w: number; h: number }> = { "9:16": { w: 1080, h: 1920 }, "16:9": { w: 1920, h: 1080 } };
 export const CINEMA_SHOTS = ["globe", "photo", "assemble", "launch", "flag", "dark", "newspaper", "document", "timeline", "bars", "line", "quiz", "scene"] as const;
+/** Places the studio paints in code (tools/cinema/runtime/backdrops.js). */
+export const BACKDROP_KINDS = ["city", "street", "desert", "mountains", "sea", "port", "oilfield", "camp", "market", "office", "warroom", "hall", "courtroom", "study", "lab", "chess", "scales", "crossroads", "map"] as const;
+export const MAP_REGIONS = ["middle-east", "mena", "gulf", "levant", "yemen", "red-sea", "iran", "arabia", "north-africa", "europe", "world", "hormuz"] as const;
+export const drawSpecSchema = z.object({
+  kind: z.enum(BACKDROP_KINDS),
+  time: z.enum(["day", "dawn", "dusk", "night"]).default("day"),
+  /** city/street/market: old-arab | gulf | western | persian | levant | ruins; mountains: terraces | snowy. */
+  style: z.string().trim().max(20).optional(),
+  /** desert: road, border, oil. */
+  props: z.array(z.string().trim().max(12)).max(4).optional(),
+  ships: z.number().int().min(0).max(8).optional(),
+  warship: z.boolean().optional(),
+  /** office: the colours of the flag on its stand (generic stripes). */
+  flag: z.array(z.string().regex(/^#[0-9a-f]{6}$/i)).max(4).optional(),
+  /** map: a region, or a [west, south, east, north] box in degrees. */
+  region: z.enum(MAP_REGIONS).optional(),
+  bbox: z.array(z.number()).length(4).optional(),
+  highlight: z.array(z.object({ country: z.string().trim().max(60), color: z.string().regex(/^#[0-9a-f]{6}$/i).optional() })).max(12).optional(),
+  labels: z.boolean().optional(),
+  seed: z.number().int().optional(),
+});
+export type DrawSpec = z.infer<typeof drawSpecSchema>;
 /** The house style every backdrop is painted in (prefix to each backdrop prompt). */
 export const BACKDROP_STYLE = "Hand-drawn comic book illustration, bold black ink outlines, cross-hatched shadows, flat muted colors, warm sand and ochre palette with one glowing accent. Wide cinematic 16:9 shot with an empty foreground for characters. No people, no text, no letters, no logos, no flags. Scene:";
 /** Backdrop ids a script uses that are not painted yet (in the folder given). */
@@ -163,7 +185,13 @@ export const cinemaScriptSchema = z.object({
   /** "documentary": dark, graded, grainy (political/history). "clean": bright natural photos, light grain (quiz, science, business). */
   look: z.enum(["documentary", "clean", "illustrated"]).default("documentary"),
   /** Illustrated episodes: the drawn places the scenes use ("src":"gen:<id>"), painted once each from these prompts. */
-  backdrops: z.array(z.object({ id: z.string().trim().regex(/^[a-z0-9-]{1,40}$/), prompt: z.string().trim().min(8).max(600) })).max(240).optional(),
+  backdrops: z.array(z.object({
+    id: z.string().trim().regex(/^[a-z0-9-]{1,40}$/),
+    /** A place painted in code by the studio ("src":"draw:<id>") — no generated picture. */
+    draw: drawSpecSchema.optional(),
+    /** Or a picture to paint elsewhere from this prompt ("src":"gen:<id>"). */
+    prompt: z.string().trim().min(8).max(600).optional(),
+  })).max(300).optional(),
   /** Small subtitles under the picture, phrase by phrase, timed to the voice (on by default for the illustrated look). */
   subtitles: z.boolean().optional(),
   lines: z.array(z.object({
@@ -213,6 +241,8 @@ export type CompiledPlan = {
   texts: Record<string, unknown>[];
   cues: { t: number; name: string; gain?: number; dur?: number }[];
   subs?: { a: number; b: number; text: string }[];
+  /** Short Arabic country names for maps painted in code. */
+  countryNames?: Record<string, string>;
   /** Shots whose pictures/countries the server must resolve (index into shots). */
   needs: { shot: number; src?: string; wiki?: string; query?: string; cutout?: boolean; country?: string; arcsFrom?: string[]; highlight?: { country: string; color: string }[]; barCountries?: string[] }[];
 };
@@ -342,7 +372,12 @@ export function compileCinema(script: CinemaScript, timings: LineTiming[], opts?
       if (s.type === "photo" || s.type === "globe" || s.type === "assemble" || s.type === "flag" || ((s.type === "newspaper" || s.type === "quiz") && (s.wiki || s.query))) {
         shot.need = { wiki: s.wiki, query: s.query, cutout: s.type === "photo" ? s.cutout !== false : false, country: s.country, arcsFrom: s.arcsFrom, highlight: s.highlight };
       }
-      if (s.type === "scene") shot.need = { src: s.src };
+      if (s.type === "scene" && s.src?.startsWith("draw:")) {
+        const id = s.src.slice(5);
+        const b = script.backdrops?.find(x => x.id === id);
+        shot.bgId = id;
+        shot.draw = b?.draw ?? { kind: "study", time: "day" };
+      } else if (s.type === "scene") shot.need = { src: s.src };
       if (s.type === "bars" && s.bars?.some(b => b.country)) shot.need = { barCountries: s.bars.map(b => b.country ?? "") };
       shots.push(shot);
       cues.push({ t: start, name: shot.transition === "flash" ? "whoosh" : "whoosh-soft", gain: 0.8 });

@@ -3,7 +3,7 @@
  * shot carries which kind of sentence, how words hit the screen, pacing — so the best treatment is chosen every
  * time without the owner having to ask for it.
  */
-import { CINEMA_MUSIC, cinemaScriptSchema, findWord, type CinemaScript } from "../../../shared/cinema";
+import { CINEMA_MUSIC, cinemaScriptSchema, drawSpecSchema, findWord, type CinemaScript } from "../../../shared/cinema";
 import { extractJsonObject } from "../../../shared/code-craft/storyboard";
 import { RETENTION_RULES, SERIES_RULES, type CinemaSeries } from "../../../shared/cinema-series";
 
@@ -96,8 +96,8 @@ export function scriptProblems(s: CinemaScript, seconds: number, series?: Cinema
       for (const lb of sh.labels ?? []) check(lb.at, "label at");
       if (series === "logic") {
         if (sh.type !== "scene") out.push(`line ${i + 1}: this show uses only "scene" shots (got "${sh.type}")`);
-        else if (!sh.src?.startsWith("gen:")) out.push(`line ${i + 1}: a scene's "src" is "gen:<backdrop id>"`);
-        else if (s.backdrops && !s.backdrops.some(b => b.id === sh.src!.slice(4))) out.push(`line ${i + 1}: backdrop "${sh.src.slice(4)}" is not in "backdrops" — add it there with its prompt`);
+        else if (!sh.src?.startsWith("draw:")) out.push(`line ${i + 1}: a scene's "src" is "draw:<backdrop id>" (places are painted in code)`);
+        else if (s.backdrops && !s.backdrops.some(b => b.id === sh.src!.slice(5) && b.draw)) out.push(`line ${i + 1}: backdrop "${sh.src.slice(5)}" is not in "backdrops" with its "draw" — add it there`);
       }
     }
     if (series === "logic" && !l.shots.length && i === 0) out.push("line 1 needs a scene");
@@ -167,7 +167,8 @@ export async function writeCinemaScript(o: { idea: string; seconds: number; form
 
 /* ------------------------------------------------------------------ long videos (YouTube, 3–12 min) */
 
-type Outline = { title: string; music?: string; grade?: string; chapters: { title: string; seconds: number; beats: string[] }[]; backdrops?: { id: string; prompt: string }[] };
+type Backdrop = NonNullable<CinemaScript["backdrops"]>[number];
+type Outline = { title: string; music?: string; grade?: string; chapters: { title: string; seconds: number; beats: string[] }[]; backdrops?: Backdrop[] };
 
 /**
  * A long video is written like a documentary: an outline first (hook, chapters with their beats and figures), then
@@ -187,13 +188,17 @@ ${RETENTION_RULES}
 Structure: a cold-open hook (20–40 s: the paradox or the shocking number), then 4–7 chapters that each answer one question, then a payoff (the takeaway the viewer repeats to a friend). Keep the viewer with open loops: each chapter ends on a question the next one answers.
 Use only facts and figures from the brief or that you are certain of; put the exact figures in the beats.
 ${o.series === "logic" ? `This show runs 8 parts (the method's chapters); a 30+ minute episode gives each its full time — long chapters may be split into two parts with the same title + " (2)".
-Plan the drawn places too: "backdrops": about ${Math.max(12, Math.round(o.seconds / 18))} entries {"id":"<kebab-case, ≤ 30 chars>","prompt":"<English: the place, the time of day, the objects in it, the mood — no people, no text>"} covering every chapter (offices, streets, maps on tables, landscapes, rooms, symbolic places: a courtroom for the verdict, a lab table for the tests…).
+Plan the places too — the studio paints them in code: "backdrops": about ${Math.max(12, Math.round(o.seconds / 20))} entries {"id":"<kebab-case, ≤ 30 chars>","draw":{…}} covering every chapter, as described under BACKDROPS below (maps of the regions in the story with the countries that matter highlighted, the cities and places it happens in, offices and halls of power, the host's study, a lab for the logic tests, a courtroom for the verdict, chess or scales for strategy and weighing).
 ` : ""}Return JSON: {"title":"<YouTube title, ≤ 60 chars, curiosity + clarity>","music":"calm|epic|tense|upbeat|tech","grade":"warm|cold","chapters":[{"title":"<chapter title, ≤ 5 words>","seconds":<number>,"beats":["<what this part says, with its figures>", …]}, …]${o.series === "logic" ? `,"backdrops":[…]` : ""}} — the first chapter is the cold open, seconds add up to about ${o.seconds}.`, "مخطط الفيديو الطويل");
   const outline = extractJsonObject(raw) as Outline;
   if (!outline?.chapters?.length) throw new Error("المخرج لم يكتب مخطط الفصول");
   await o.log?.(`✓ المخطط: «${outline.title}» — ${outline.chapters.length} أجزاء`);
   const lines: CinemaScript["lines"] = [];
-  const backdrops: { id: string; prompt: string }[] = (outline.backdrops ?? []).filter(b => /^[a-z0-9-]{1,40}$/.test(String(b?.id)) && String(b?.prompt ?? "").length >= 8).map(b => ({ id: b.id, prompt: String(b.prompt).slice(0, 600) }));
+  const backdrops: Backdrop[] = [];
+  for (const b of outline.backdrops ?? []) {
+    const d = drawSpecSchema.safeParse(b?.draw);
+    if (/^[a-z0-9-]{1,40}$/.test(String(b?.id)) && d.success && !backdrops.some(x => x.id === b.id)) backdrops.push({ id: b.id, draw: d.data });
+  }
   for (const [k, ch] of outline.chapters.entries()) {
     const secs = Math.max(15, Math.round(ch.seconds || o.seconds / outline.chapters.length));
     const prev = lines.slice(-2).map(l => l.say).join(" ");
@@ -204,8 +209,8 @@ Part: ${k === 0 ? "the cold open (no chapter card)" : `chapter "${ch.title}" —
 What it must say: ${ch.beats.join(" | ")}
 ${prev ? `The previous part ended with: "${prev}" — continue from there, no repetition.` : "This is the very beginning: hook in the first sentence."}
 ${k === outline.chapters.length - 1 ? "This is the last part: land the payoff, then one line inviting the viewer to the next video." : "End on a line that makes the viewer want the next part."}${outline.backdrops?.length ? `
-Backdrops you may use ("src":"gen:<id>"), already planned for the whole episode — prefer these, add a new one in "backdrops" only if no place fits:
-${outline.backdrops.map(b => `${b.id}: ${String(b.prompt).slice(0, 110)}`).join("\n")}` : ""}`;
+Backdrops planned for the whole episode ("src":"draw:<id>") — use these; add a new one in "backdrops" only if no place fits:
+${backdrops.map(b => `${b.id}: ${JSON.stringify(b.draw)}`).join("\n")}` : ""}`;
     let part: CinemaScript;
     try {
       part = await writeCinemaScript({ ...o, idea, seconds: secs });
@@ -216,11 +221,11 @@ ${outline.backdrops.map(b => `${b.id}: ${String(b.prompt).slice(0, 110)}`).join(
     }
     if (k > 0 && part.lines[0] && !part.lines[0].chapter) part.lines[0].chapter = ch.title.slice(0, 60);
     lines.push(...part.lines);
-    for (const b of part.backdrops ?? []) if (!backdrops.some(x => x.id === b.id)) backdrops.push(b);
+    for (const b of part.backdrops ?? []) if (b.draw && !backdrops.some(x => x.id === b.id)) backdrops.push(b);
     await o.log?.(`✓ الجزء ${k + 1}/${outline.chapters.length}: ${ch.title} (${part.lines.length} جملة)`);
   }
   const music = (CINEMA_MUSIC as readonly string[]).includes(String(outline.music)) ? outline.music : "calm";
   const grade = outline.grade === "cold" ? "cold" : "warm";
   const illustrated = o.series === "logic";
-  return cinemaScriptSchema.parse({ title: String(outline.title || "Untitled").slice(0, 160), format: o.format, lang: o.lang, music, grade, ...(illustrated ? { look: "illustrated", backdrops: backdrops.slice(0, 240) } : {}), lines: lines.slice(0, 600), hold: 2 });
+  return cinemaScriptSchema.parse({ title: String(outline.title || "Untitled").slice(0, 160), format: o.format, lang: o.lang, music, grade, ...(illustrated ? { look: "illustrated", backdrops: backdrops.slice(0, 300) } : {}), lines: lines.slice(0, 600), hold: 2 });
 }

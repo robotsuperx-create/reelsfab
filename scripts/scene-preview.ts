@@ -7,10 +7,11 @@ import { join } from "node:path";
 import { launchBrowser } from "../server/worker/code-video";
 import { cinemaScriptSchema, compileCinema, estimateTiming } from "../shared/cinema";
 import { serveCinema } from "../server/services/cinema/recorder";
+import { prepareDrawnBackdrops } from "../server/services/cinema/backdrops";
 
 const [file, dir, times] = process.argv.slice(2);
 const script = cinemaScriptSchema.parse(JSON.parse(await readFile(file, "utf8")));
-const plan = compileCinema(script, script.lines.map(l => estimateTiming(l.say)));
+const plan = prepareDrawnBackdrops(compileCinema(script, script.lines.map(l => estimateTiming(l.say))));
 let k = 0;
 const seen = new Map<string, string>();
 for (const n of plan.needs) {
