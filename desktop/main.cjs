@@ -3,7 +3,8 @@
  * It finds the studio server on port 3100 (or starts it: a production build of the repo, rebuilt when the code
  * changed), shows the studio, and keeps it in the tray while renders run in the background.
  */
-const { app, BrowserWindow, Menu, Tray, shell, dialog, nativeImage, Notification } = require("electron");
+const { app, BrowserWindow, Menu, Tray, shell, dialog, nativeImage, Notification, session } = require("electron");
+const crypto = require("node:crypto");
 const { spawn, execFile } = require("node:child_process");
 const fs = require("node:fs");
 const http = require("node:http");
@@ -17,6 +18,8 @@ const ORIGIN = `http://localhost:${PORT}`;
 const LOG = path.join(os.tmpdir(), "reellllocal-app.log");
 const ICON = path.join(__dirname, "icon.ico");
 const BUILD_STAMP = path.join(REPO, "dist", ".build-commit");
+const KEY_FILE = path.join(REPO, ".desktop-key"); // shared secret with the studio server, never committed
+const SESSION_COOKIE = "reelsfab_session";
 
 app.setName(NAME);
 app.setAppUserModelId(NAME);
@@ -132,6 +135,43 @@ async function stopServer() {
   for (let i = 0; i < 20 && (await serverUp()); i++) await sleep(500);
 }
 
+/* ------------------------------------------------------------ signed in without a password */
+
+function desktopKey() {
+  try {
+    const k = fs.readFileSync(KEY_FILE, "utf8").trim();
+    if (k.length >= 32) return k;
+  } catch { /* first start */ }
+  const k = crypto.randomBytes(32).toString("hex");
+  fs.writeFileSync(KEY_FILE, k, { mode: 0o600 });
+  return k;
+}
+
+/** Asks the studio (on this machine only) for a session and puts it in the app's cookies: the studio opens signed in. */
+async function signIn() {
+  const key = desktopKey();
+  const body = await new Promise(resolve => {
+    const req = http.request(`http://127.0.0.1:${PORT}/api/desktop/session`, { method: "POST", headers: { "x-desktop-key": key, "content-length": 0 }, timeout: 15000 }, res => {
+      let d = "";
+      res.on("data", c => { d += c; });
+      res.on("end", () => resolve(res.statusCode === 200 ? d : null));
+    });
+    req.on("error", () => resolve(null));
+    req.on("timeout", () => { req.destroy(); resolve(null); });
+    req.end();
+  });
+  if (!body) { log("desktop sign-in not available (the running server is older than the app?)"); return false; }
+  try {
+    const { token, maxAgeMs } = JSON.parse(body);
+    await session.defaultSession.cookies.set({ url: ORIGIN, name: SESSION_COOKIE, value: token, path: "/", httpOnly: true, sameSite: "lax", expirationDate: Math.floor((Date.now() + maxAgeMs) / 1000) });
+    log("signed in");
+    return true;
+  } catch (e) {
+    log(`sign-in failed: ${e}`);
+    return false;
+  }
+}
+
 /* ------------------------------------------------------------ actions */
 
 async function withBusy(fn) {
@@ -150,7 +190,7 @@ async function restartServer() {
   await withBusy(async () => {
     status("يعيد تشغيل الخادم…");
     await stopServer();
-    if (await startServer()) win?.reload();
+    if (await startServer()) { await signIn(); win?.reload(); }
   });
 }
 
@@ -179,7 +219,7 @@ async function update() {
     if (!(await ensureBuild())) { status("فشل بناء النسخة الجديدة — التفاصيل في السجل"); if (!(await serverUp())) await startServer(); return; }
     status("يبدّل إلى النسخة الجديدة…");
     await stopServer();
-    if (await startServer()) { win?.reload(); notify(NAME, "تم التحديث إلى آخر نسخة."); }
+    if (await startServer()) { await signIn(); win?.reload(); notify(NAME, "تم التحديث إلى آخر نسخة."); }
   } finally {
     busy = false;
     refreshTray();
@@ -298,6 +338,8 @@ app.whenReady().then(async () => {
     quitting = true;
     return app.quit();
   }
+  status("يسجّل الدخول…");
+  await signIn();
   createWindow();
   refreshTray();
 });

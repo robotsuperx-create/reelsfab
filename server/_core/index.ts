@@ -16,6 +16,7 @@ import { startAutopilot } from "../worker/autopilot";
 process.on("unhandledRejection", reason => console.error("[unhandledRejection]", reason));
 process.on("uncaughtException", err => console.error("[uncaughtException]", err));
 import { registerSetupRoutes, setupComplete } from "./setup";
+import { registerDesktopAuth } from "./desktopAuth";
 import { sql } from "drizzle-orm";
 import { describeDbError, ensureSeed, getDb, looksLikePausedProject } from "../db";
 import { ensureSchemaUpgrades } from "../db-upgrades";
@@ -41,6 +42,7 @@ async function startServer() {
   // Character portraits for the sign-in screen (public persona images, nothing private).
   app.use("/brand/characters", (req, res, next) => (/^\/[a-z]+\.jpg$/.test(req.path) ? next() : res.status(404).end()), express.static(path.join(process.cwd(), "assets", "characters"), { maxAge: "7d", index: false, extensions: ["jpg"] }));
   registerSetupRoutes(app);
+  registerDesktopAuth(app);
   registerMediaRoutes(app);
   registerMetaRoutes(app);
   // tRPC API
