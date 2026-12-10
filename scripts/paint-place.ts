@@ -1,13 +1,26 @@
 /**
  * Paints one place in code from the command line (same as the studio's «كود ← صورة» room).
- * Usage: tsx scripts/paint-place.ts "<description>" [day|dawn|dusk|night] [out.jpg]
+ *   tsx scripts/paint-place.ts "<description>" [day|dawn|dusk|night] [out.jpg]      the writer draws it
+ *   tsx scripts/paint-place.ts --code <file.js> "<description>" [time]              code written elsewhere → library
  */
 import "dotenv/config";
-import { writeFile } from "node:fs/promises";
+import { readFile, writeFile } from "node:fs/promises";
 import { agentEngines, ask } from "../server/services/code-agent";
-import { paintCode, type PaintTime } from "../server/services/cinema/painter";
+import { paintCode, paintSpec, paintingId, savePainting, type PaintTime } from "../server/services/cinema/painter";
 
-const [prompt, time = "day", out] = process.argv.slice(2);
+const args = process.argv.slice(2);
+if (args[0] === "--code") {
+  const [, file, prompt, time = "day"] = args;
+  const code = await readFile(file, "utf8");
+  const shot = await paintSpec({ kind: "custom", time: time as PaintTime, code, prompt });
+  if (shot.error || !shot.jpg) throw new Error(`the code did not paint: ${shot.error}`);
+  const now = new Date().toISOString();
+  const id = paintingId(prompt, time as PaintTime);
+  await savePainting({ id, prompt, time: time as PaintTime, code, created: now, updated: now, error: null }, shot.jpg);
+  console.log(`✓ ${id} → output/cinema-bg/library/${id}.jpg`);
+  process.exit(0);
+}
+const [prompt, time = "day", out] = args;
 if (!prompt) throw new Error('usage: tsx scripts/paint-place.ts "<description>" [time] [out.jpg]');
 const e = await agentEngines();
 const engine = e.claudeCode ? "claude-code" : e.api ? "api" : null;
