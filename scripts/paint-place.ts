@@ -2,6 +2,7 @@
  * Paints one place in code from the command line (same as the studio's «كود ← صورة» room).
  * Usage: tsx scripts/paint-place.ts "<description>" [day|dawn|dusk|night] [out.jpg]
  */
+import "dotenv/config";
 import { writeFile } from "node:fs/promises";
 import { agentEngines, ask } from "../server/services/code-agent";
 import { paintCode, type PaintTime } from "../server/services/cinema/painter";
