@@ -17,6 +17,7 @@ const STATUS: Record<string, string> = {
   queued: "في الطابور",
   writing: "المخرج يكتب",
   checking: "بوابة الحقائق",
+  painting: "رسم الأماكن بالكود",
   reviewing: "الفحص الأخير وحزمة النشر",
   voicing: "الصوت",
   pictures: "الصور والبلدان",
@@ -135,7 +136,7 @@ export function CinemaDialog({ open, onOpenChange }: { open: boolean; onOpenChan
               <div className={cn("rounded-xl border p-3 text-xs", j.status === "failed" ? "border-stop/40 bg-stop/10" : "border-tally/30 bg-tally/5")}>
                 <div className="flex items-center justify-between font-semibold"><span>{STATUS[j.status] ?? j.status}</span>{j.status === "recording" && <span className="num">{j.progress}%</span>}</div>
                 {stalled && j.status === "reviewing" && <Button size="sm" variant="outline" className="mt-2" disabled={finish.isPending} onClick={() => finish.mutate({ id: j.id })}>توقف قبل النهاية — أكمل الفحص والنشر</Button>}
-                {busy && <Progress className="mt-2 h-1.5" value={j.status === "recording" ? j.progress : ({ queued: 0, writing: 8, checking: 14, voicing: 20, pictures: 32, mixing: 90, reviewing: 96 } as Record<string, number>)[j.status] ?? 50} />}
+                {busy && <Progress className="mt-2 h-1.5" value={j.status === "recording" ? j.progress : ({ queued: 0, writing: 8, checking: 14, painting: 17, voicing: 20, pictures: 32, mixing: 90, reviewing: 96 } as Record<string, number>)[j.status] ?? 50} />}
                 <div className="mt-2 max-h-40 space-y-0.5 overflow-y-auto font-mono text-[11px] text-muted-foreground">{j.log.slice(-10).map((l, i) => <div key={i}>{l}</div>)}</div>
                 {j.video && (
                   <div className="mt-3">

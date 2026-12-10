@@ -11,7 +11,7 @@ export type CinemaFormat = (typeof CINEMA_FORMATS)[number];
 export const CINEMA_SIZE: Record<CinemaFormat, { w: number; h: number }> = { "9:16": { w: 1080, h: 1920 }, "16:9": { w: 1920, h: 1080 } };
 export const CINEMA_SHOTS = ["globe", "photo", "assemble", "launch", "flag", "dark", "newspaper", "document", "timeline", "bars", "line", "quiz", "scene"] as const;
 /** Places the studio paints in code (tools/cinema/runtime/backdrops.js). */
-export const BACKDROP_KINDS = ["city", "street", "desert", "mountains", "sea", "port", "oilfield", "camp", "market", "office", "warroom", "hall", "courtroom", "study", "lab", "chess", "scales", "crossroads", "map"] as const;
+export const BACKDROP_KINDS = ["city", "street", "desert", "mountains", "sea", "port", "oilfield", "camp", "market", "office", "warroom", "hall", "courtroom", "study", "lab", "chess", "scales", "crossroads", "map", "custom"] as const;
 export const MAP_REGIONS = ["middle-east", "mena", "gulf", "levant", "yemen", "red-sea", "iran", "arabia", "north-africa", "europe", "world", "hormuz"] as const;
 export const drawSpecSchema = z.object({
   kind: z.enum(BACKDROP_KINDS),
@@ -30,6 +30,10 @@ export const drawSpecSchema = z.object({
   highlight: z.array(z.object({ country: z.string().trim().max(60), color: z.string().regex(/^#[0-9a-f]{6}$/i).optional() })).max(12).optional(),
   labels: z.boolean().optional(),
   seed: z.number().int().optional(),
+  /** custom: what the place looks like (English), for the studio's painter, which writes the drawing code. */
+  prompt: z.string().trim().max(600).optional(),
+  /** custom: the drawing code (a JS function body that receives the pen `k`). Written by the painter, editable. */
+  code: z.string().max(30000).optional(),
 });
 export type DrawSpec = z.infer<typeof drawSpecSchema>;
 /** The house style every backdrop is painted in (prefix to each backdrop prompt). */

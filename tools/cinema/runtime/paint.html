@@ -1,0 +1,29 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>paint</title>
+<style>html,body{margin:0;background:#222}canvas{display:block;max-width:100%}</style>
+</head>
+<body>
+<script src="/lib/topojson-client.min.js"></script>
+<script type="module">
+// The studio's paint room: paints one backdrop spec (built-in kinds, maps or custom drawing code) and hands back a JPEG.
+import { paintBackdrop, lastPaintError } from "/backdrops.js";
+let geo = null;
+async function geoFor(spec) {
+  if (spec.kind !== "map") return {};
+  if (geo) return geo;
+  const topo = await fetch("/lib/countries-50m.json").then(r => r.json());
+  const all = topo.objects.countries.geometries;
+  const sahara = all.filter(g => g.id === "504" || g.id === "732");
+  const countries = window.topojson.feature(topo, { type: "GeometryCollection", geometries: all.filter(g => g.id !== "504" && g.id !== "732") }).features;
+  if (sahara.length === 2) countries.push({ type: "Feature", id: "504", properties: { name: "Morocco" }, geometry: window.topojson.merge(topo, sahara) });
+  geo = { countries, names: window.COUNTRY_NAMES || {} };
+  return geo;
+}
+window.paint = async (spec, w = 1920, h = 1080, quality = 0.9) => {
+  const c = paintBackdrop(spec, w, h, await geoFor(spec));
+  document.body.replaceChildren(c);
+  return { image: c.toDataURL("image/jpeg", quality), error: lastPaintError() };
+};
+window.READY = true;
+</script>
+</body></html>

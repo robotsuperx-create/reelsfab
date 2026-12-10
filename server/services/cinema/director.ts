@@ -85,6 +85,7 @@ export function scriptProblems(s: CinemaScript, seconds: number, series?: Cinema
   const target = Math.max(10, seconds - quizSilence(s)) * (s.lang === "ar" ? 1.9 : 2.4);
   if (total < target * 0.7) out.push(`the narration has ${total} words but ${seconds} s needs about ${Math.round(target)} — add lines`);
   if (total > target * 1.35) out.push(`the narration has ${total} words but ${seconds} s needs about ${Math.round(target)} — cut`);
+  for (const b of s.backdrops ?? []) if (b.draw?.kind === "custom" && !b.draw.prompt?.trim() && !b.draw.code?.trim()) out.push(`backdrop "${b.id}" is custom: give it a "prompt" describing the place`);
   s.lines.forEach((l, i) => {
     const words = l.say.split(/\s+/).filter(Boolean);
     const check = (cue: string | undefined, what: string) => {

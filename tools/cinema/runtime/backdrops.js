@@ -644,8 +644,51 @@ function map(spec, T, geo) {
   ctx.fillStyle = e; ctx.fillRect(0, 0, W, H);
 }
 
+/* ------------------------------------------------------------------ custom places: drawing code written for one picture */
+/**
+ * The pen handed to custom drawing code (written by the studio's painter from a description). The code draws on a
+ * 1920×1080 page, back to front, with the same ink, hatching, palettes and pieces as every built-in place.
+ */
+function kit(T) {
+  return {
+    W: 1920, H: 1080, R: () => R(), ctx, T, INK, time: T === TIMES.night ? "night" : T === TIMES.dusk ? "dusk" : T === TIMES.dawn ? "dawn" : "day",
+    tone: c => tone(c, T), mix, lerp, clamp,
+    sky: (horizon = 0.62) => sky(T, horizon), ground: (y, color = "#c9a87a", lines = true) => ground(y, color, T, lines),
+    shape: (pts, fill, sw = 4) => shape(pts, fill, sw), rect: (x, y, w, h, fill, sw = 4) => rect(x, y, w, h, fill, sw), box,
+    line: (x1, y1, x2, y2, sw = 3, color = INK, alpha = 1) => line(x1, y1, x2, y2, sw, color, alpha),
+    ellipse: (x, y, rx, ry, fill, sw = 4) => ellipse(x, y, rx, ry, fill, sw),
+    hatch: (pts, angle = 35, gap = 9, alpha = 0.32) => hatch(pts, angle, gap, alpha), glow: (x, y, r, color = "#ffcf80", alpha = 0.5) => glowAt(x, y, r, color, alpha),
+    cloud: (x, y, s = 1) => cloud(x, y, s, T), smoke: (x, y) => smokeColumn(x, y, T), rubble: () => rubble(T),
+    building: (style, x, base, w, h) => building(style, x, base, w, h, T), dome: (cx, base, r, color = "#2aa6a0", minarets = true) => dome(cx, base, r, color, T, minarets),
+    palm: (x, base, s = 1) => palm(x, base, s, T), lamp: (x, base, h = 160) => lamp(x, base, h, T), tent: (x, y, s = 1, fill) => tent(x, y, s, T, fill),
+    ship: (x, y, s = 1) => ship(x, y, s, T), warship: (x, y, s = 1) => warship(x, y, s, T), crane: (x, base, s = 1) => crane(x, base, s, T), pumpjack: (x, base, s = 1) => pumpjack(x, base, s, T),
+    room: (wall = "#d8c7a8", floor = "#8a6a4c", opts = {}) => room(0, wall, floor, T, opts), windowView: (x, y, w, h, style) => windowView(x, y, w, h, T, style),
+    flag: (x, base, colors) => flagStand(x, base, colors, T), bookshelf: (x, y, w, h) => bookshelf(x, y, w, h, T), desk: (x, y, w) => desk(x, y, w, T),
+    deskLamp: (x, y) => lampDesk(x, y, T), chalkboard: (x, y, w, h) => chalkboard(x, y, w, h, T), scales: (x, y, s = 1) => scaleEmblem(x, y, s, T),
+  };
+}
+function custom(spec, T) {
+  const saved = { W, H, U };
+  ctx.save();
+  ctx.scale(W / 1920, H / 1080);
+  W = 1920; H = 1080; U = 1;
+  try {
+    // eslint-disable-next-line no-new-func
+    new Function("k", String(spec.code || ""))(kit(T));
+  } catch (e) {
+    ctx.restore(); ({ W, H, U } = saved); ctx.save();
+    lastError = e instanceof Error ? e.message : String(e);
+    study(spec, T);
+  }
+  ctx.restore();
+  ({ W, H, U } = saved);
+}
+let lastError = null;
+/** The error of the last custom drawing that failed (null when it drew). */
+export const lastPaintError = () => lastError;
+
 /* ------------------------------------------------------------------ entry */
-export const BACKDROP_KINDS = ["city", "street", "desert", "mountains", "sea", "port", "oilfield", "camp", "market", "office", "warroom", "hall", "courtroom", "study", "lab", "chess", "scales", "crossroads", "map"];
+export const BACKDROP_KINDS = ["city", "street", "desert", "mountains", "sea", "port", "oilfield", "camp", "market", "office", "warroom", "hall", "courtroom", "study", "lab", "chess", "scales", "crossroads", "map", "custom"];
 /**
  * Paints one backdrop into a new canvas of w×h. `geo` carries the world's countries and their names for maps.
  */
@@ -656,7 +699,8 @@ export function paintBackdrop(spec, w, h, geo = {}) {
   W = canvas.width; H = canvas.height; U = Math.min(W, H) / 1080;
   R = rng(spec.seed ?? hashOf(JSON.stringify(spec)));
   const T = timeOf(spec);
-  const kinds = { city, street, desert, mountains, sea: s => sea(s, T, false), port: s => sea(s, T, true), oilfield, camp, market, office, warroom, hall, courtroom, study, lab, chess, scales, crossroads };
+  const kinds = { city, street, desert, mountains, sea: s => sea(s, T, false), port: s => sea(s, T, true), oilfield, camp, market, office, warroom, hall, courtroom, study, lab, chess, scales, crossroads, custom };
+  lastError = null;
   if (spec.kind === "map") map(spec, T, geo);
   else (kinds[spec.kind] || city)(spec, T);
   finish(spec.kind === "map" ? TIMES.day : T);

@@ -8,6 +8,60 @@ import { router } from "../_core/trpc";
 import { agentEngines, ask } from "../services/code-agent";
 import { getCinemaJob, listCinemaJobs, resumeCinemaReview, startCinemaJob } from "../services/cinema";
 import { writeCinemaScript, writeLongCinema } from "../services/cinema/director";
+import { getPainting, listPaintings, paintCode, paintingId, paintingUrl, removePainting, repaint, revisePainting, type PaintTime } from "../services/cinema/painter";
+
+/* The paint room: places drawn in code, in the background (a painting takes the writer a minute or two). */
+type PaintTask = { key: string; prompt: string; time: PaintTime; status: "painting" | "done" | "failed"; log: string[]; error?: string; id?: string; startedAt: number };
+const paintTasks = new Map<string, PaintTask>();
+const TIMES = ["day", "dawn", "dusk", "night"] as const;
+function runPaint(key: string, prompt: string, time: PaintTime, work: (log: (l: string) => void) => Promise<string>) {
+  const t: PaintTask = { key, prompt, time, status: "painting", log: [], startedAt: Date.now() };
+  paintTasks.set(key, t);
+  for (const [k, v] of paintTasks) if (v.status !== "painting" && Date.now() - v.startedAt > 3_600_000) paintTasks.delete(k);
+  void work(l => { t.log.push(l); })
+    .then(id => { t.status = "done"; t.id = id; })
+    .catch(e => { t.status = "failed"; t.error = e instanceof Error ? e.message : String(e); });
+  return { key };
+}
+const paintRouter = router({
+  /** Describe a place → the writer draws it in code (written, painted, fixed, looked at once) into the library. */
+  start: memberProcedure.input(z.object({ prompt: z.string().trim().min(6, "صف المكان بجملة").max(600), time: z.enum(TIMES).default("day"), engine: z.enum(["claude-code", "api"]).optional() })).mutation(async ({ input, ctx }) => {
+    const engine = await pickEngine(input.engine);
+    const key = `p-${Date.now().toString(36)}`;
+    return runPaint(key, input.prompt, input.time, async log => (await paintCode(input.prompt, { time: input.time, log, ask: (system, prompt, what, images) => ask(engine, system, prompt, { id: 0, userId: ctx.user?.id ?? null, what, refType: "cinema" }, images) })).id);
+  }),
+  /** A change in plain words to a painting already in the library. */
+  revise: memberProcedure.input(z.object({ id: z.string().max(40), note: z.string().trim().min(3).max(600), engine: z.enum(["claude-code", "api"]).optional() })).mutation(async ({ input, ctx }) => {
+    const p = await getPainting(input.id);
+    if (!p) throw new TRPCError({ code: "NOT_FOUND", message: "الرسمة غير موجودة" });
+    const engine = await pickEngine(input.engine);
+    return runPaint(`r-${Date.now().toString(36)}`, p.prompt, p.time, async () => { await revisePainting(p.id, input.note, (system, prompt, what, images) => ask(engine, system, prompt, { id: 0, userId: ctx.user?.id ?? null, what, refType: "cinema" }, images)); return p.id; });
+  }),
+  /** Code edited by hand (or another time of day): painted again at once. */
+  save: memberProcedure.input(z.object({ id: z.string().max(40), code: z.string().max(30000).optional(), time: z.enum(TIMES).optional() })).mutation(async ({ input }) => {
+    const r = await repaint(input.id, { code: input.code, time: input.time });
+    if (!r.ok) throw new TRPCError({ code: "BAD_REQUEST", message: `الكود لم يُرسم: ${r.error}` });
+    return { ok: true };
+  }),
+  remove: memberProcedure.input(z.object({ id: z.string().max(40) })).mutation(async ({ input }) => { await removePainting(input.id); return { ok: true }; }),
+  get: memberProcedure.input(z.object({ id: z.string().max(40) })).query(async ({ input }) => {
+    const p = await getPainting(input.id);
+    if (!p) throw new TRPCError({ code: "NOT_FOUND", message: "الرسمة غير موجودة" });
+    return { ...p, url: paintingUrl(p) };
+  }),
+  /** The library and the paintings in progress. */
+  list: memberProcedure.query(async () => ({
+    paintings: (await listPaintings()).map(p => ({ id: p.id, prompt: p.prompt, time: p.time, updated: p.updated, url: paintingUrl(p) })),
+    tasks: [...paintTasks.values()].sort((a, b) => b.startedAt - a.startedAt).slice(0, 12),
+  })),
+  /** A library painting as a backdrop entry for a script ({"id","draw"}). */
+  backdrop: memberProcedure.input(z.object({ id: z.string().max(40) })).query(async ({ input }) => {
+    const p = await getPainting(input.id);
+    if (!p) throw new TRPCError({ code: "NOT_FOUND", message: "الرسمة غير موجودة" });
+    return { id: `place-${p.id.slice(0, 8)}`, draw: { kind: "custom" as const, time: p.time, prompt: p.prompt, code: p.code } };
+  }),
+  idOf: memberProcedure.input(z.object({ prompt: z.string().max(600), time: z.enum(TIMES).default("day") })).query(({ input }) => paintingId(input.prompt, input.time)),
+});
 
 const startInput = z.object({
   idea: z.string().trim().min(8, "اكتب الفكرة بجملة على الأقل").max(12000),
@@ -114,4 +168,5 @@ export const cinemaRouter = router({
     return j;
   }),
   list: memberProcedure.query(() => listCinemaJobs(30)),
+  paint: paintRouter,
 });

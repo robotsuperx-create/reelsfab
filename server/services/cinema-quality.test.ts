@@ -162,3 +162,32 @@ describe("logic series", () => {
     expect(p.some(x => x.includes("give it 2–3 scene shots"))).toBe(true);
   });
 });
+
+describe("paint room (places drawn in code)", () => {
+  it("accepts custom places, asks for a description, and reads code out of any answer", async () => {
+    const { cinemaScriptSchema } = await import("../../shared/cinema");
+    const { scriptProblems } = await import("./cinema/director");
+    const { extractCode, paintingId } = await import("./cinema/painter");
+    const s = cinemaScriptSchema.parse({
+      title: "t", format: "16:9", look: "illustrated",
+      backdrops: [{ id: "stadium", draw: { kind: "custom", prompt: "A stadium at night", time: "night" } }, { id: "nothing", draw: { kind: "custom" } }],
+      lines: [{ say: "ملعب فارغ في الليل.", shots: [{ type: "scene", src: "draw:stadium" }] }],
+    });
+    const p = scriptProblems(s, 5, "logic");
+    expect(p.some(x => x.includes(`backdrop "nothing" is custom`))).toBe(true);
+    expect(p.some(x => x.includes(`backdrop "stadium" is custom`))).toBe(false);
+    expect(extractCode("```js\nk.sky();\n```")).toBe("k.sky();");
+    expect(extractCode("function (k) {\n  k.sky(0.5);\n}")).toBe("k.sky(0.5);");
+    expect(extractCode("(k) => { k.ground(700); }")).toBe("k.ground(700);");
+    expect(paintingId(" A Stadium ", "night")).toBe(paintingId("a stadium", "night"));
+    expect(paintingId("a stadium", "day")).not.toBe(paintingId("a stadium", "night"));
+  });
+
+  it("paints a custom backdrop before voicing and reuses the library", async () => {
+    const { paintCustomBackdrops } = await import("./cinema/painter");
+    const script = { backdrops: [{ id: "a", draw: { kind: "custom" as const, time: "day" as const, prompt: "x" + Date.now(), code: "k.sky();" } }, { id: "b", draw: { kind: "city" as const, time: "day" as const } }] };
+    // Nothing to paint: the script comes back as it was, without asking anyone.
+    expect(await paintCustomBackdrops(script, null, () => {})).toBe(script);
+    await expect(paintCustomBackdrops({ backdrops: [{ id: "c", draw: { kind: "custom", time: "day", prompt: "a bridge" } }] }, null, () => {})).rejects.toThrow(/لا كاتب/);
+  });
+});

@@ -21,6 +21,7 @@ import { importWikiImage } from "../code-media";
 import { importStockPhoto, searchStockPhotos } from "../stock";
 import { recordCinema, CINEMA_LIBS } from "./recorder";
 import { prepareDrawnBackdrops } from "./backdrops";
+import { paintCustomBackdrops } from "./painter";
 import type { CinemaSeries } from "../../../shared/cinema-series";
 import { agentEngines, ask } from "../code-agent";
 import { transcribeLocal } from "../video-understanding";
@@ -37,7 +38,7 @@ const TOOLS = resolve(process.cwd(), "tools", "cinema");
 export type CinemaJob = {
   id: string;
   idea: string;
-  status: "queued" | "writing" | "checking" | "voicing" | "pictures" | "recording" | "mixing" | "reviewing" | "done" | "failed";
+  status: "queued" | "writing" | "checking" | "painting" | "voicing" | "pictures" | "recording" | "mixing" | "reviewing" | "done" | "failed";
   progress: number;
   log: string[];
   error?: string;
@@ -515,6 +516,11 @@ async function runJob(job: CinemaJob, userId: number | null, write?: (job: Cinem
     } catch (e) {
       await say(job, `› بوابة الحقائق لم تكتمل: ${e instanceof Error ? e.message.slice(0, 140) : e}`);
     }
+  }
+  // Places the pen has no ready kind for are painted in code now (written, painted, checked), before any voicing.
+  if ((job.script.backdrops ?? []).some(b => b.draw?.kind === "custom" && !b.draw.code?.trim())) {
+    job.status = "painting";
+    job.script = await paintCustomBackdrops(job.script, engine ? (system, prompt, what, images) => ask(engine, system, prompt, { id: 0, userId, what, refType: "cinema" }, images) : null, l => say(job, l));
   }
   const script = cinemaScriptSchema.parse({ ...job.script, format: job.options.format, voice: job.options.voice || job.script.voice, music: job.options.music || job.script.music, ...(job.options.series === "logic" ? { look: "illustrated" } : job.options.series ? { look: "clean" } : {}) });
   job.script = script;

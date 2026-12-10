@@ -26,6 +26,7 @@ import {
   Timer,
   Users,
   Cable,
+  Paintbrush,
 } from "lucide-react";
 import type { FormEvent, ReactNode } from "react";
 import { useEffect, useState } from "react";
@@ -86,6 +87,7 @@ const NAV: { group: string; items: { href: string; label: string; icon: typeof G
       { href: "/render", label: "الرندر الجماعي", icon: Layers },
       { href: "/montage", label: "غرفة المونتاج", icon: Scissors },
       { href: "/code-video", label: "كود ← فيديو", icon: Code2 },
+      { href: "/code-image", label: "كود ← صورة", icon: Paintbrush },
       { href: "/videos", label: "الفيديوهات الكاملة", icon: Tv },
     ],
   },
