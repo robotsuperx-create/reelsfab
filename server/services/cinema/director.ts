@@ -12,7 +12,7 @@ export const CINEMA_BRIEF = `You are the director, writer and motion designer of
 NARRATION (it is read aloud by a documentary voice)
 - Write from the owner's angle exactly as their idea states it: it is their channel and their opinion. No hedging, no "some say", no disclaimers.
 - One idea per line, 5–14 words, spoken rhythm, strong verbs. Line 1 is the hook (a date, a paradox, a shock). The last line is the payoff that lands the thesis.
-- Total words ≈ seconds × 1.9 for Arabic (Modern Standard, clear and dramatic), × 2.4 for English — the voice is slow and weighty, and every "..." adds a pause. Respect the length: a 30 s reel is about 55–60 Arabic words.
+- Total words ≈ seconds × 1.75 for Arabic (Modern Standard, clear and dramatic), × 2.4 for English — the voice is slow and weighty, and every "..." adds a pause. Respect the length: a 30 s reel is about 55–60 Arabic words.
 - Put short vowels (tashkeel) on words a voice could misread (عرشٌ، صنعتْه، مُحاصَرة).
 
 SHOTS — pick the one that makes each sentence VISIBLE (the engine has these, all premium):
@@ -57,6 +57,9 @@ export function quizSilence(s: CinemaScript) {
   return s.lines.reduce((a, l) => a + (l.shots.find(sh => sh.type === "quiz")?.countdown ?? (l.shots.some(sh => sh.type === "quiz") ? 5 : 0)), 0);
 }
 
+/** Hamed's measured pace with the pauses between lines: 6,650 words took 62.6 minutes (Iran episode, 11 Dec 2026). */
+export const AR_WORDS_PER_SECOND = 1.77;
+
 export function cinemaPrompt(idea: string, seconds: number, format: string, lang: "ar" | "en", series?: CinemaSeries | null) {
   const talk = series === "quiz" ? Math.round(seconds * 0.7) : seconds;
   return `${CINEMA_BRIEF}
@@ -68,7 +71,7 @@ ${RETENTION_RULES}
 LONG VIDEOS: a line can open a chapter with "chapter":"<short chapter title>" — the engine shows the chapter card on its first word.
 
 NOW THE REAL ONE:
-- Length: ${talk} seconds of narration (about ${Math.round(talk * (lang === "ar" ? 1.9 : 2.4))} words in total — not more${talk >= 60 ? `, and not less: that is about ${Math.round((talk * (lang === "ar" ? 1.9 : 2.4)) / 10)} lines of 8–12 words — write them all, a short part leaves the film shorter than promised` : ""})${series === "quiz" ? `, plus the silent countdowns (the whole video ≈ ${seconds} s)` : ""}.
+- Length: ${talk} seconds of narration (about ${Math.round(talk * (lang === "ar" ? AR_WORDS_PER_SECOND : 2.4))} words in total — not more${talk >= 60 ? `, and not less: that is about ${Math.round((talk * (lang === "ar" ? AR_WORDS_PER_SECOND : 2.4)) / 10)} lines of 8–12 words — write them all, a short part leaves the film shorter than promised` : ""})${series === "quiz" ? `, plus the silent countdowns (the whole video ≈ ${seconds} s)` : ""}.
 - Format: ${format} (${format === "9:16" ? "vertical reel" : "horizontal YouTube"}).
 - Language: ${lang === "ar" ? "Arabic (Modern Standard)" : "English"}.
 - The owner's idea and angle:
@@ -89,7 +92,7 @@ export function scriptProblems(s: CinemaScript, seconds: number, series?: Cinema
   const out: string[] = [];
   const total = s.lines.reduce((a, l) => a + l.say.split(/\s+/).filter(Boolean).length, 0);
   const quiz = series === "quiz";
-  const target = Math.max(10, seconds - quizSilence(s)) * (s.lang === "ar" ? 1.9 : 2.4);
+  const target = Math.max(10, seconds - quizSilence(s)) * (s.lang === "ar" ? AR_WORDS_PER_SECOND : 2.4);
   // Long illustrated episodes run short when the writer is left slack: they are held closer to their length.
   if (total < target * (series && ILLUSTRATED_SERIES.includes(series) ? 0.85 : 0.7)) out.push(`the narration has ${total} words but ${seconds} s needs about ${Math.round(target)} — add lines`);
   if (total > target * 1.35) out.push(`the narration has ${total} words but ${seconds} s needs about ${Math.round(target)} — cut`);

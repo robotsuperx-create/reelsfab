@@ -40,7 +40,7 @@ const script = await writeLongCinema({
 });
 await writeFile(scriptFile, JSON.stringify(script, null, 1), "utf8");
 const words = script.lines.reduce((a, l) => a + l.say.split(/\s+/).length, 0);
-console.log(`✓ ${script.lines.length} lines, ${words} words (~${Math.round(words / 2.3 / 60)} min), ${script.backdrops?.length ?? 0} backdrops → ${scriptFile}`);
+console.log(`✓ ${script.lines.length} lines, ${words} words (~${Math.round(words / 1.77 / 60)} min), ${script.backdrops?.length ?? 0} backdrops → ${scriptFile}`);
 }
 
 const episodes = splitOutline(outline);

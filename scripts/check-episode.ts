@@ -12,7 +12,7 @@ const [file, series = "story"] = process.argv.slice(2);
 const s = cinemaScriptSchema.parse(JSON.parse((await readFile(file, "utf8")).replace(/^﻿/, "")));
 const plain = (t: string) => t.replace(/[ً-ْٰـ]/g, "");
 const words = s.lines.reduce((n, l) => n + l.say.split(/\s+/).filter(Boolean).length, 0);
-console.log(`${s.lines.length} lines, ${words} words ≈ ${Math.round(words / 1.9 / 60)} min, ${s.backdrops?.length ?? 0} backdrops`);
+console.log(`${s.lines.length} lines, ${words} words ≈ ${Math.round(words / 1.77 / 60)} min, ${s.backdrops?.length ?? 0} backdrops`);
 
 const notes: string[] = [];
 let chapter = "(open)";
@@ -43,6 +43,6 @@ s.lines.forEach((l, i) => {
   // Revered people named in the line: any round (cartoon) figure in its shots must not be them — listed for a look.
   if (REVERED.test(say)) for (const sh of l.shots) for (const f of sh.figures ?? []) if (f.kind !== "noble" && f.wear !== "glasses") notes.push(`${i + 1} [${chapter}] names a revered person and has a round figure (${f.wear ?? "-"}, ${f.color ?? "-"}) — check it is not them`);
 });
-const probs = scriptProblems(s, Math.round(words / 1.9), series as CinemaSeries).filter(p => !/the narration has|give it 2–3|is long \(|shot types/.test(p)); // pacing notes are the writer's, not blockers
+const probs = scriptProblems(s, Math.round(words / 1.77), series as CinemaSeries).filter(p => !/the narration has|give it 2–3|is long \(|shot types/.test(p)); // pacing notes are the writer's, not blockers
 console.log(`\nwriter checks (${probs.length}):\n${probs.slice(0, 60).map(p => `- ${p}`).join("\n")}`);
 console.log(`\nwording (${notes.length}):\n${notes.map(n => `- ${n}`).join("\n")}`);

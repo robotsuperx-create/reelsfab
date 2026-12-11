@@ -46,6 +46,6 @@ for (const [k, p] of picks.entries()) {
   });
   await writeFile(join(outDir, `${name}.json`), JSON.stringify({ ...script, title: p.title }, null, 1), "utf8");
   const words = script.lines.reduce((a, l) => a + l.say.split(/\s+/).length, 0);
-  console.log(`✓ ${name}: ${script.lines.length} lines, ${words} words (~${Math.round(words / 1.9)} s)`);
+  console.log(`✓ ${name}: ${script.lines.length} lines, ${words} words (~${Math.round(words / 1.77)} s)`);
 }
 process.exit(0);
