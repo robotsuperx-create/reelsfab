@@ -409,7 +409,8 @@ export function compileCinema(script: CinemaScript, timings: LineTiming[], opts?
         const id = s.src.slice(5);
         const b = script.backdrops?.find(x => x.id === id);
         shot.bgId = id;
-        shot.draw = b?.draw ?? { kind: "study", time: "day" };
+        // A copy: the server prepares each shot's map in place, and the script's own backdrops must stay as written.
+        shot.draw = b?.draw ? structuredClone(b.draw) : { kind: "study", time: "day" };
         if (s.photos?.length) shot.need = { photos: s.photos.map(p => ({ wiki: p.wiki, query: p.query })) };
       } else if (s.type === "scene") shot.need = { src: s.src, ...(s.photos?.length ? { photos: s.photos.map(p => ({ wiki: p.wiki, query: p.query })) } : {}) };
       if (s.type === "bars" && s.bars?.some(b => b.country)) shot.need = { barCountries: s.bars.map(b => b.country ?? "") };

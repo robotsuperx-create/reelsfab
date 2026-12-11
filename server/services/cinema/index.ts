@@ -728,12 +728,14 @@ export async function clipBounds(file: string) {
  * is found again from the subtitles in plan.json (anchored line by line, so no drift), the cues from the plan's own
  * times, then mix, final file, credits and the usual check + package.
  */
-export async function resumeCinemaMix(id: string, userId: number | null = null) {
+export async function resumeCinemaMix(id: string, userId: number | null = null, scriptOverride?: CinemaScript) {
   const job = await getCinemaJob(id);
   if (!job?.script) throw new Error("لا سكربت لهذا الفيديو");
   const dir = jobDir(id);
   if (!existsSync(join(dir, "silent.mp4"))) throw new Error("لا تسجيل صامت لهذا الفيديو");
-  const script = cinemaScriptSchema.parse(job.script);
+  // A job saved before the draw-sharing fix holds prepared map highlights in its script: the episode file is passed instead.
+  const script = cinemaScriptSchema.parse({ ...(scriptOverride ?? job.script), format: job.script.format });
+  job.script = script;
   const page = JSON.parse(await readFile(join(dir, "plan.json"), "utf8")) as { shots: Record<string, unknown>[]; texts: Record<string, unknown>[]; subs?: { a: number }[]; duration: number };
   const files = script.lines.map((_, i) => join(dir, `line${i}.mp3`));
   const subs = (page.subs ?? []).map(x => x.a).sort((a, b) => a - b);
