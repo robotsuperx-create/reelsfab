@@ -1847,7 +1847,7 @@
        "text": "أسرة بهلوي",
        "x": 0.5,
        "y": 0.18,
-       "kind": "plaque",
+       "kind": "sign",
        "at": "بهلوي"
       }
      ],
@@ -1925,7 +1925,7 @@
    "texts": []
   },
   {
-   "say": "في الجزءِ التالي: كيف حاولَ الشاهُ الجديدُ أن يُغيِّرَ إيرانَ بالقوة.",
+   "say": "وبعدَ قليل: كيف حاولَ الشاهُ الجديدُ أن يُغيِّرَ إيرانَ بالقوة.",
    "shots": [
     {
      "type": "scene",
@@ -2968,7 +2968,7 @@
    "texts": []
   },
   {
-   "say": "في مصفاةِ عبّادان، كانتِ الناقلاتُ تمتلئُ ليلَ نهارٍ، ولا تُبحرُ إلى طهران.",
+   "say": "في مصفاةِ عبّادان، كانتِ الناقلاتُ تمتلئُ ليلَ نهارٍ، ثم تُبحرُ بعيدًا عن إيران.",
    "chapter": "مصدّق والنفط",
    "shots": [
     {
@@ -3178,7 +3178,7 @@
        "text": "محمد مصدّق",
        "x": 0.5,
        "y": 0.18,
-       "kind": "plaque",
+       "kind": "sign",
        "at": "مصدّق"
       }
      ],
@@ -4595,7 +4595,7 @@
        "text": "عرشٌ بصناعةٍ أجنبية",
        "x": 0.5,
        "y": 0.2,
-       "kind": "plaque",
+       "kind": "sign",
        "at": "العرشُ"
       }
      ],
@@ -5832,8 +5832,7 @@
        "text": "حلف الأطراف",
        "x": 0.5,
        "y": 0.15,
-       "kind": "plaque",
-       "sub": "إيران · تركيا · إثيوبيا"
+       "kind": "sign"
       }
      ],
      "fx": "glow",
@@ -6074,8 +6073,7 @@
        "text": "برسيبوليس ١٩٧١",
        "x": 0.5,
        "y": 0.15,
-       "kind": "plaque",
-       "sub": "تشرين الأول"
+       "kind": "sign"
       }
      ],
      "fx": "glow",
@@ -6413,8 +6411,7 @@
        "text": "النجف",
        "x": 0.5,
        "y": 0.15,
-       "kind": "plaque",
-       "sub": "المنفى"
+       "kind": "sign"
       }
      ],
      "fx": "glow",
@@ -6435,7 +6432,7 @@
    "texts": []
   },
   {
-   "say": "لقد أدانَ ذلك الاحتفالَ، وسمّاهُ عارَ أمّةٍ تجوعُ وملكٍ يرقص.",
+   "say": "لقد أدانَ ذلك الاحتفالَ بشدّة، ورأى فيه تبذيرًا لأموالِ أمّةٍ جائعة.",
    "shots": [
     {
      "type": "scene",
@@ -6463,7 +6460,7 @@
    "texts": []
   },
   {
-   "say": "قالَ إنّ عرشاً يُبنى على جوعِ الناسِ لا يدومُ طويلاً.",
+   "say": "ورأى أنّ عرشاً يُبنى على جوعِ الناسِ لا يدومُ طويلاً.",
    "shots": [
     {
      "type": "scene",
@@ -6572,7 +6569,7 @@
    "texts": []
   },
   {
-   "say": "في الثالثِ من يونيو، يومَ عاشوراء، وقفَ رجلٌ يعمامتِه وحدَه في وجهِ الشاه.",
+   "say": "في الثالثِ من يونيو، يومَ عاشوراء، وقفَ رجلٌ بعمامتِه وحدَه في وجهِ الشاه.",
    "chapter": "الثورة البيضاء وظهور الإمام",
    "shots": [
     {
@@ -6589,13 +6586,11 @@
        "x": 0.5,
        "y": 0.9,
        "h": 0.5,
-       "pose": "stand",
-       "face": "front",
+       "face": "back",
        "wear": "turban",
        "color": "#3a3a3a",
        "at": "وقفَ",
-       "mood": "determined",
-       "kind": "round"
+       "kind": "noble"
       }
      ],
      "labels": [
@@ -6902,14 +6897,12 @@
       {
        "x": 0.7,
        "y": 0.9,
-       "h": 0.42,
-       "pose": "sit",
-       "face": "left",
+       "h": 0.5,
+       "face": "back",
        "wear": "turban",
        "color": "#4a4a4a",
        "at": "قم",
-       "mood": "thinking",
-       "kind": "round"
+       "kind": "noble"
       }
      ],
      "labels": [
@@ -6942,13 +6935,11 @@
       {
        "x": 0.5,
        "y": 0.9,
-       "h": 0.45,
-       "pose": "sit",
-       "face": "front",
+       "h": 0.5,
+       "face": "back",
        "wear": "turban",
        "color": "#3a3a3a",
-       "mood": "thinking",
-       "kind": "round"
+       "kind": "noble"
       }
      ],
      "labels": [
@@ -7009,13 +7000,11 @@
        "x": 0.5,
        "y": 0.9,
        "h": 0.5,
-       "pose": "talk",
-       "face": "front",
+       "face": "back",
        "wear": "turban",
        "color": "#3a3a3a",
        "at": "يرفعُ",
-       "mood": "determined",
-       "kind": "round"
+       "kind": "noble"
       }
      ],
      "labels": [],
@@ -7051,13 +7040,11 @@
       {
        "x": 0.5,
        "y": 0.9,
-       "h": 0.42,
-       "pose": "stand",
-       "face": "front",
+       "h": 0.5,
+       "face": "back",
        "wear": "turban",
        "color": "#3a3a3a",
-       "mood": "determined",
-       "kind": "round"
+       "kind": "noble"
       },
       {
        "x": 0.7,
@@ -7102,12 +7089,10 @@
        "x": 0.5,
        "y": 0.9,
        "h": 0.55,
-       "pose": "pointup",
-       "face": "front",
+       "face": "back",
        "wear": "turban",
        "color": "#3a3a3a",
-       "mood": "determined",
-       "kind": "round"
+       "kind": "noble"
       }
      ],
      "labels": [],
@@ -7474,7 +7459,7 @@
    "texts": []
   },
   {
-   "say": "وفي الجزءِ القادم، نذهبُ معَه إلى المنفى.",
+   "say": "وفي الفصلِ التالي، نذهبُ معَه إلى المنفى.",
    "shots": [
     {
      "type": "scene",
@@ -7727,12 +7712,10 @@
        "x": 0.5,
        "y": 0.9,
        "h": 0.5,
-       "pose": "stand",
-       "face": "front",
+       "face": "back",
        "wear": "turban",
        "color": "#3a3a3a",
-       "mood": "angry",
-       "kind": "round"
+       "kind": "noble"
       }
      ],
      "fx": "none",
@@ -7764,12 +7747,10 @@
        "x": 0.5,
        "y": 0.9,
        "h": 0.5,
-       "pose": "pointup",
-       "face": "front",
+       "face": "back",
        "wear": "turban",
        "color": "#3a3a3a",
-       "mood": "angry",
-       "kind": "round"
+       "kind": "noble"
       }
      ],
      "fx": "dust"
@@ -8093,7 +8074,7 @@
        "x": 0.5,
        "y": 0.55,
        "kind": "plaque",
-       "sub": "عليه السلام",
+       "sub": "عليه الصلاة والسلام",
        "at": "عليٍّ"
       }
      ],
@@ -8118,13 +8099,11 @@
       {
        "x": 0.5,
        "y": 0.9,
-       "h": 0.45,
-       "pose": "sit",
-       "face": "front",
+       "h": 0.5,
+       "face": "back",
        "wear": "turban",
        "color": "#3a3a3a",
-       "mood": "thinking",
-       "kind": "round"
+       "kind": "noble"
       }
      ],
      "fx": "none"
@@ -8329,13 +8308,11 @@
       {
        "x": 0.5,
        "y": 0.9,
-       "h": 0.45,
-       "pose": "think",
-       "face": "front",
+       "h": 0.5,
+       "face": "back",
        "wear": "turban",
        "color": "#3a3a3a",
-       "mood": "thinking",
-       "kind": "round"
+       "kind": "noble"
       }
      ],
      "fx": "none"
@@ -8442,14 +8419,11 @@
       {
        "x": 0.15,
        "y": 0.9,
-       "h": 0.4,
-       "pose": "point",
-       "face": "right",
+       "h": 0.5,
+       "face": "back",
        "wear": "turban",
        "color": "#444444",
-       "mood": "angry",
-       "look": "right",
-       "kind": "round"
+       "kind": "noble"
       }
      ],
      "labels": [
@@ -8585,7 +8559,7 @@
        "text": "ديوان شعر",
        "x": 0.5,
        "y": 0.3,
-       "kind": "plaque",
+       "kind": "sign",
        "at": "ديوانَ"
       }
      ],
@@ -8636,7 +8610,7 @@
        "text": "الحكومة الإسلامية",
        "x": 0.5,
        "y": 0.25,
-       "kind": "plaque",
+       "kind": "sign",
        "at": "«الحكومةُ"
       },
       {
@@ -8853,7 +8827,7 @@
        "text": "يوم القدس العالمي",
        "x": 0.5,
        "y": 0.2,
-       "kind": "plaque",
+       "kind": "sign",
        "at": "القدسِ"
       }
      ],
@@ -8943,14 +8917,11 @@
       {
        "x": 0.6,
        "y": 0.9,
-       "h": 0.45,
-       "pose": "stand",
-       "face": "front",
+       "h": 0.5,
+       "face": "back",
        "wear": "turban",
        "color": "#444444",
-       "mood": "determined",
-       "look": "viewer",
-       "kind": "round"
+       "kind": "noble"
       }
      ],
      "labels": [
@@ -10221,8 +10192,7 @@
        "text": "من هنا قادَ الثورة",
        "x": 0.5,
        "y": 0.2,
-       "kind": "plaque",
-       "sub": "نوفل لوشاتو، ١٩٧٨",
+       "kind": "sign",
        "at": "قادَ"
       }
      ],
@@ -10308,7 +10278,7 @@
    "texts": []
   },
   {
-   "say": "صباحُ جمعةٍ في طهران... بدأ بالصلاةِ، وانتهى بالرصاص.",
+   "say": "صباحُ جمعةٍ في طهران... بدأ بالهتافات، وانتهى بالرصاص.",
    "chapter": "بلغ السيل الزبى",
    "shots": [
     {
@@ -11101,7 +11071,7 @@
        "x": 0.3,
        "y": 0.3,
        "kind": "plaque",
-       "sub": "عليه السلام",
+       "sub": "عليه الصلاة والسلام",
        "at": "رجلٍ"
       }
      ],
@@ -11266,7 +11236,7 @@
    "texts": []
   },
   {
-   "say": "وحين أُعلنتِ البيعةُ ليزيدَ، اعترضَ عبدُالرحمنِ بنُ أبي بكر.",
+   "say": "وحين أُعلنتِ البيعةُ ليزيدَ لعنه الله، اعترضَ عبدُالرحمنِ بنُ أبي بكر.",
    "shots": [
     {
      "type": "scene",
@@ -11868,7 +11838,7 @@
        "x": 0.3,
        "y": 0.3,
        "kind": "plaque",
-       "sub": "رسولُ الحسين",
+       "sub": "عليه السلام",
        "at": "مسلمَ"
       }
      ],
@@ -11980,7 +11950,7 @@
        "text": "ابن زياد لعنه الله",
        "x": 0.5,
        "y": 0.2,
-       "kind": "plaque",
+       "kind": "sign",
        "at": "عُبيدَ"
       }
      ],
@@ -13024,22 +12994,12 @@
       {
        "x": 0.55,
        "y": 0.9,
-       "h": 0.4,
-       "pose": "kneel",
-       "face": "left",
+       "h": 0.5,
+       "face": "back",
        "wear": "helmet",
        "color": "#6b3a2a",
        "at": "تائبًا",
-       "mood": "sad",
-       "look": "down",
-       "kind": "round",
-       "beats": [
-        {
-         "at": "الصفح",
-         "mood": "sad",
-         "mark": "tears"
-        }
-       ]
+       "kind": "noble"
       }
      ],
      "labels": [],
@@ -13064,11 +13024,12 @@
      "figures": [],
      "labels": [
       {
-       "text": "الحُرّ بن يزيد · شهيد",
+       "text": "الحُرّ بن يزيد الرياحي",
        "x": 0.5,
        "y": 0.3,
        "kind": "plaque",
-       "at": "استُشهِد"
+       "at": "استُشهِد",
+       "sub": "رضوان الله عليه"
       }
      ],
      "fx": "smoke",
@@ -13368,7 +13329,7 @@
    "texts": []
   },
   {
-   "say": "وتروي الشهادات أنّ الحسينَ عليه السلام قال: الآنَ انكسرَ ظهري.",
+   "say": "وتروي كتبُ المقتلِ أنّ الحسينَ عليه السلام قال: الآنَ انكسرَ ظهري.",
    "shots": [
     {
      "type": "scene",
@@ -13428,7 +13389,7 @@
    "texts": []
   },
   {
-   "say": "خرجَ عليٌّ الأكبرُ، شبيهُ رسولِ اللهِ خَلقًا وخُلُقًا، يستأذنُ أباه.",
+   "say": "خرجَ عليٌّ الأكبرُ عليه السلام، شبيهُ رسولِ اللهِ خَلقًا وخُلُقًا، يستأذنُ أباه.",
    "chapter": "كربلاء: مثلي لا يبايع مثله (3)",
    "shots": [
     {
@@ -13571,7 +13532,7 @@
        "x": 0.75,
        "y": 0.35,
        "kind": "plaque",
-       "sub": "عليهما السلام",
+       "sub": "عليه الصلاة والسلام",
        "at": "القاسمُ"
       }
      ],
@@ -13704,7 +13665,7 @@
    "texts": []
   },
   {
-   "say": "وتروي الشهادات أنه قال لهم: ما ذنبُ هذا الطفل؟",
+   "say": "وتروي كتبُ المقتلِ أنه قال لهم: ما ذنبُ هذا الطفل؟",
    "shots": [
     {
      "type": "scene",
@@ -14099,25 +14060,14 @@
       "y": 0.6,
       "zoom": 1.2
      },
-     "figures": [
-      {
-       "x": 0.35,
-       "y": 0.9,
-       "h": 0.55,
-       "pose": "stand",
-       "face": "back",
-       "wear": "turban",
-       "color": "#2b2b2b",
-       "kind": "noble"
-      }
-     ],
+     "figures": [],
      "labels": [
       {
        "text": "السيدة زينب",
        "x": 0.7,
        "y": 0.3,
        "kind": "plaque",
-       "sub": "عليها السلام",
+       "sub": "عليها الصلاة والسلام",
        "at": "زينبُ"
       }
      ],
@@ -14230,16 +14180,6 @@
      },
      "figures": [
       {
-       "x": 0.3,
-       "y": 0.9,
-       "h": 0.6,
-       "pose": "stand",
-       "face": "front",
-       "wear": "turban",
-       "color": "#2b2b2b",
-       "kind": "noble"
-      },
-      {
        "x": 0.75,
        "y": 0.9,
        "h": 0.42,
@@ -14251,7 +14191,15 @@
        "kind": "round"
       }
      ],
-     "labels": [],
+     "labels": [
+      {
+       "text": "السيدة زينب",
+       "sub": "عليها الصلاة والسلام",
+       "kind": "plaque",
+       "x": 0.5,
+       "y": 0.38
+      }
+     ],
      "fx": "glow",
      "photos": []
     }
@@ -14270,18 +14218,7 @@
       "y": 0.4,
       "zoom": 1.6
      },
-     "figures": [
-      {
-       "x": 0.4,
-       "y": 0.9,
-       "h": 0.62,
-       "pose": "stand",
-       "face": "front",
-       "wear": "turban",
-       "color": "#2b2b2b",
-       "kind": "noble"
-      }
-     ],
+     "figures": [],
      "labels": [
       {
        "text": "لا تمحو ذكرَنا",
@@ -14289,6 +14226,13 @@
        "y": 0.2,
        "kind": "sign",
        "at": "تمحو"
+      },
+      {
+       "text": "السيدة زينب",
+       "sub": "عليها الصلاة والسلام",
+       "kind": "plaque",
+       "x": 0.5,
+       "y": 0.38
       }
      ],
      "fx": "sparks",
@@ -14890,7 +14834,7 @@
        "x": 0.5,
        "y": 0.2,
        "kind": "plaque",
-       "sub": "عليه السلام",
+       "sub": "عليه الصلاة والسلام",
        "at": "الحسينُ"
       }
      ],
@@ -15485,7 +15429,7 @@
    "texts": []
   },
   {
-   "say": "وعلى متنِها الإمامُ الخميني قدّس سرّه، عائدًا بعد خمسةَ عشرَ عامًا من المنفى.",
+   "say": "وعلى متنِها الإمامُ الخميني قدّس سرّه، عائدًا بعدَ أكثرَ من أربعةَ عشرَ عامًا من المنفى.",
    "shots": [
     {
      "type": "scene",
@@ -15964,8 +15908,7 @@
        "text": "المادة 5",
        "x": 0.5,
        "y": 0.25,
-       "kind": "plaque",
-       "sub": "ولاية الفقيه",
+       "kind": "sign",
        "at": "الخامسةُ"
       }
      ],
@@ -18692,7 +18635,7 @@
    "texts": []
   },
   {
-   "say": "وإيرانُ، كأيِّ إنسانٍ حرٍّ في العالم، ترى أنْ لا خلاصَ من الظلمِ إلا بالقوة.",
+   "say": "وإيرانُ، كأيِّ إنسانٍ حرٍّ في العالم، ترى أنْ لا خلاصَ من الظلمِ إلا بالقوةِ ومقاتلةِ الظالم.",
    "shots": [
     {
      "type": "scene",
@@ -18738,7 +18681,7 @@
    "texts": []
   },
   {
-   "say": "ومقاتلةِ الظالم. هذه هي المدرسةُ الحسينية: هيهاتَ منّا الذلّة.",
+   "say": "هذه هي المدرسةُ الحسينية: هيهاتَ منّا الذلّة.",
    "shots": [
     {
      "type": "scene",
@@ -19168,7 +19111,7 @@
    "texts": []
   },
   {
-   "say": "فماذا ضربتْ تلك الطائراتُ في الساعاتِ الأولى؟ هذا ما سنراهُ في الجزءِ التالي.",
+   "say": "فماذا ضربتْ تلك الطائراتُ في الساعاتِ الأولى؟ هذا ما سنراهُ بعدَ قليل.",
    "shots": [
     {
      "type": "scene",
@@ -19268,7 +19211,7 @@
    "texts": []
   },
   {
-   "say": "وفي هذا الجزءِ سترى كيف صمدتْ إيرانُ، وكيف استعادتْ مدينتَها.",
+   "say": "وبعدَ قليلٍ سترى كيف صمدتْ إيرانُ، وكيف استعادتْ مدينتَها.",
    "shots": [
     {
      "type": "scene",
@@ -19533,7 +19476,7 @@
        "text": "خونين شهر",
        "x": 0.5,
        "y": 0.25,
-       "kind": "plaque",
+       "kind": "sign",
        "at": "«خونين"
       }
      ],
@@ -20073,7 +20016,7 @@
    "texts": []
   },
   {
-   "say": "لا... بل لجأَ إلى أسلحةٍ مُحرَّمة، وهذا ما سنراهُ في الجزءِ التالي.",
+   "say": "لا... بل لجأَ إلى أسلحةٍ مُحرَّمة، وهذا ما سنراهُ في الفصلِ التالي.",
    "shots": [
     {
      "type": "scene",
@@ -21292,7 +21235,7 @@
    "texts": []
   },
   {
-   "say": "وفي الجزءِ التالي، نرى كيف ردّتْ إيرانُ على هذا كلِّه.",
+   "say": "وفي الفصلِ التالي، نرى كيف ردّتْ إيرانُ على هذا كلِّه.",
    "shots": [
     {
      "type": "scene",
@@ -21421,7 +21364,7 @@
    "texts": []
   },
   {
-   "say": "بنهايةِ هذا الجزء، ستعرفُ كيف وُلدتْ معادلةٌ غيّرتْ مصيرَ المنطقة.",
+   "say": "وبعدَ دقائق، ستعرفُ كيف وُلدتْ معادلةٌ غيّرتْ مصيرَ المنطقة.",
    "shots": [
     {
      "type": "scene",
@@ -21879,7 +21822,7 @@
        "text": "نازعات · 1987",
        "x": 0.5,
        "y": 0.2,
-       "kind": "plaque",
+       "kind": "sign",
        "at": "نازعات"
       }
      ],
@@ -21998,7 +21941,7 @@
        "text": "أبو الصواريخ",
        "x": 0.5,
        "y": 0.4,
-       "kind": "plaque",
+       "kind": "sign",
        "at": "أبو"
       }
      ],
@@ -22097,7 +22040,7 @@
        "text": "كأس السم",
        "x": 0.5,
        "y": 0.4,
-       "kind": "plaque",
+       "kind": "sign",
        "at": "السم"
       }
      ],
@@ -22943,7 +22886,7 @@
    "texts": []
   },
   {
-   "say": "هكذا انتهى الطاغيةُ: حاربَ ثمانيًا، ثم تنازلَ في أيام.",
+   "say": "هكذا خسرَ الطاغيةُ رهانَه: حاربَ ثمانيًا، ثم تنازلَ في أيام.",
    "shots": [
     {
      "type": "flag",
@@ -23186,6 +23129,4325 @@
       }
      ],
      "fx": "none",
+     "photos": []
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "فماذا فعلَ صدّام؟ في شتاءِ عامِ واحدٍ وتسعين أطلقَ تسعةً وثلاثينَ صاروخَ سكود على إسرائيل.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "in",
+     "src": "draw:missile-base",
+     "frame": {
+      "x": 0.5,
+      "y": 0.5,
+      "zoom": 1
+     },
+     "figures": [],
+     "labels": [],
+     "fx": "smoke",
+     "photos": []
+    },
+    {
+     "type": "scene",
+     "at": "أطلقَ",
+     "motion": "right",
+     "src": "draw:map-israel-iran",
+     "frame": {
+      "x": 0.45,
+      "y": 0.55,
+      "zoom": 1.3
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "39 صاروخ سكود",
+       "x": 0.5,
+       "y": 0.2,
+       "kind": "stamp",
+       "at": "تسعةً"
+      }
+     ],
+     "fx": "sparks",
+     "photos": []
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "هو الذي لم يكنْ يومًا عقبةً في وجهِ إسرائيل طوالَ حياتِه.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "in",
+     "src": "draw:map-israel-iran",
+     "frame": {
+      "x": 0.4,
+      "y": 0.6,
+      "zoom": 1.6
+     },
+     "figures": [
+      {
+       "x": 0.88,
+       "y": 0.9,
+       "h": 0.4,
+       "pose": "pointup",
+       "face": "left",
+       "wear": "glasses",
+       "color": "#2f6f8f",
+       "mood": "smug",
+       "look": "left",
+       "kind": "round",
+       "speaks": true
+      }
+     ],
+     "labels": [
+      {
+       "text": "لم يكن عقبةً يومًا",
+       "x": 0.5,
+       "y": 0.15,
+       "kind": "sign",
+       "at": "عقبةً"
+      }
+     ],
+     "fx": "none",
+     "photos": []
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "لكنّه رأى سقوطَه قريبًا، فأرادَ أن يُحرّكَ عاطفةَ الشارعِ العربي.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "out",
+     "src": "draw:map-israel-iran",
+     "frame": {
+      "x": 0.5,
+      "y": 0.5,
+      "zoom": 1
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "عاطفة الشارع",
+       "x": 0.5,
+       "y": 0.2,
+       "kind": "tag",
+       "at": "عاطفةَ"
+      }
+     ],
+     "fx": "none",
+     "photos": [
+      {
+       "wiki": "Saddam Hussein",
+       "caption": "صدّام حسين",
+       "x": 0.8,
+       "y": 0.45,
+       "w": 0.3,
+       "style": "polaroid",
+       "tint": "bw",
+       "at": "سقوطَه"
+      }
+     ]
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "كانَ يأملُ أن تضغطَ الشعوبُ على حكامِها، فلا يشاركوا في إسقاطِه.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "left",
+     "src": "draw:map-kuwait",
+     "frame": {
+      "x": 0.5,
+      "y": 0.5,
+      "zoom": 1.2
+     },
+     "figures": [
+      {
+       "x": 0.2,
+       "y": 0.9,
+       "h": 0.4,
+       "pose": "shock",
+       "face": "right",
+       "wear": "shemagh",
+       "color": "#8c6b3a",
+       "mood": "worried",
+       "look": "right",
+       "kind": "round"
+      },
+      {
+       "x": 0.8,
+       "y": 0.9,
+       "h": 0.4,
+       "pose": "explain",
+       "face": "left",
+       "wear": "glasses",
+       "color": "#2f6f8f",
+       "mood": "neutral",
+       "look": "left",
+       "kind": "round",
+       "speaks": true
+      }
+     ],
+     "labels": [],
+     "fx": "none",
+     "photos": []
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "ولم ينجحْ رهانُه. فلنرَ ماذا فعلتْ إيرانُ في تلك اللحظة.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "in",
+     "src": "draw:map-iran-iraq",
+     "frame": {
+      "x": 0.55,
+      "y": 0.55,
+      "zoom": 1.3
+     },
+     "figures": [
+      {
+       "x": 0.12,
+       "y": 0.9,
+       "h": 0.4,
+       "pose": "point",
+       "face": "right",
+       "wear": "glasses",
+       "color": "#2f6f8f",
+       "mood": "thinking",
+       "look": "right",
+       "kind": "round",
+       "speaks": true
+      }
+     ],
+     "labels": [],
+     "fx": "none",
+     "photos": []
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "هو مَن مزّقَ المعاهدةَ، وبدأَ الحرب، وقصفَ مدنَها بالغاز.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "right",
+     "src": "draw:map-iran-iraq",
+     "frame": {
+      "x": 0.6,
+      "y": 0.5,
+      "zoom": 1.5
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "مزّق المعاهدة",
+       "x": 0.3,
+       "y": 0.2,
+       "kind": "stamp",
+       "at": "مزّقَ"
+      },
+      {
+       "text": "بدأ الحرب",
+       "x": 0.3,
+       "y": 0.35,
+       "kind": "stamp",
+       "at": "وبدأَ"
+      },
+      {
+       "text": "قصف بالغاز",
+       "x": 0.3,
+       "y": 0.5,
+       "kind": "stamp",
+       "at": "بالغاز"
+      }
+     ],
+     "fx": "smoke",
+     "photos": []
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "ومع ذلك، حين جاءتِ الفرصةُ، بقيتْ إيرانُ على الحياد.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "in",
+     "src": "draw:map-iran-iraq",
+     "frame": {
+      "x": 0.5,
+      "y": 0.5,
+      "zoom": 1
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "إيران: الحياد",
+       "x": 0.5,
+       "y": 0.18,
+       "kind": "sign",
+       "at": "الحياد"
+      }
+     ],
+     "fx": "glow",
+     "photos": []
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "لم تطعنْه في ظهرِه... وهو لو كانَ مكانَها لَفعلَ.",
+   "pause": 0.4,
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "in",
+     "src": "draw:study",
+     "frame": {
+      "x": 0.5,
+      "y": 0.5,
+      "zoom": 1
+     },
+     "figures": [
+      {
+       "x": 0.5,
+       "y": 0.9,
+       "h": 0.45,
+       "pose": "explain",
+       "face": "front",
+       "wear": "glasses",
+       "color": "#2f6f8f",
+       "mood": "determined",
+       "look": "viewer",
+       "kind": "round",
+       "speaks": true,
+       "beats": [
+        {
+         "at": "لَفعلَ",
+         "pose": "pointup",
+         "mood": "smug",
+         "head": "nod"
+        }
+       ]
+      }
+     ],
+     "labels": [],
+     "fx": "none",
+     "photos": []
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "بل إنّ أكثرَ من مئةِ طائرةٍ عراقيةٍ هربتْ إلى إيران.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "left",
+     "src": "draw:map-iran-iraq",
+     "frame": {
+      "x": 0.55,
+      "y": 0.5,
+      "zoom": 1.4
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "+100 طائرة عراقية",
+       "x": 0.5,
+       "y": 0.2,
+       "kind": "tag",
+       "at": "مئةِ"
+      }
+     ],
+     "fx": "none",
+     "photos": []
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "ثم جاءَ عامُ واحدٍ وتسعين، وانتفضَ شيعةُ الجنوب.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "in",
+     "src": "draw:najaf",
+     "frame": {
+      "x": 0.5,
+      "y": 0.5,
+      "zoom": 1
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "انتفاضة شعبانية",
+       "x": 0.5,
+       "y": 0.18,
+       "kind": "sign",
+       "at": "وانتفضَ"
+      }
+     ],
+     "fx": "dust",
+     "photos": []
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "انتفاضةُ شعبانيّة. مدنٌ كاملةٌ نهضتْ في وجهِ الطاغية.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "right",
+     "src": "draw:najaf",
+     "frame": {
+      "x": 0.4,
+      "y": 0.55,
+      "zoom": 1.5
+     },
+     "figures": [
+      {
+       "x": 0.7,
+       "y": 0.9,
+       "h": 0.4,
+       "pose": "cheer",
+       "face": "front",
+       "wear": "turban",
+       "color": "#3a3a3a",
+       "mood": "determined",
+       "look": "up",
+       "kind": "round"
+      }
+     ],
+     "labels": [],
+     "fx": "fire",
+     "photos": []
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "لكنّ صدّامَ سحقَها بقسوةٍ لا تُوصَف.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "in",
+     "src": "draw:najaf",
+     "frame": {
+      "x": 0.5,
+      "y": 0.6,
+      "zoom": 1.7
+     },
+     "figures": [
+      {
+       "x": 0.5,
+       "y": 0.9,
+       "h": 0.4,
+       "pose": "sad",
+       "face": "front",
+       "wear": "scarf",
+       "color": "#5a5a5a",
+       "mood": "sad",
+       "look": "down",
+       "kind": "round"
+      }
+     ],
+     "labels": [],
+     "fx": "smoke",
+     "photos": []
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "وبقيَ على كرسيِّه اثنتي عشرةَ سنةً أخرى.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "in",
+     "src": "draw:office",
+     "frame": {
+      "x": 0.5,
+      "y": 0.5,
+      "zoom": 1
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "12 سنة أخرى",
+       "x": 0.5,
+       "y": 0.25,
+       "kind": "sign",
+       "at": "اثنتي"
+      }
+     ],
+     "fx": "none",
+     "photos": []
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "ثم جاءَ عامُ ألفين وثلاثة. أمريكا، التي سلّحتْه يومًا، أسقطتْه.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "out",
+     "src": "draw:map-iran-iraq",
+     "frame": {
+      "x": 0.5,
+      "y": 0.5,
+      "zoom": 1.2
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "2003",
+       "x": 0.5,
+       "y": 0.2,
+       "kind": "stamp",
+       "at": "ألفين"
+      }
+     ],
+     "fx": "sparks",
+     "photos": []
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "المُسلِّحُ هو نفسُه المُسقِط. هذه سخريةُ التاريخ.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "in",
+     "src": "draw:study",
+     "frame": {
+      "x": 0.5,
+      "y": 0.5,
+      "zoom": 1
+     },
+     "figures": [
+      {
+       "x": 0.5,
+       "y": 0.9,
+       "h": 0.45,
+       "pose": "shrug",
+       "face": "front",
+       "wear": "glasses",
+       "color": "#2f6f8f",
+       "mood": "smug",
+       "look": "viewer",
+       "kind": "round",
+       "speaks": true,
+       "beats": [
+        {
+         "at": "سخريةُ",
+         "pose": "pointup",
+         "head": "nod"
+        }
+       ]
+      }
+     ],
+     "labels": [],
+     "fx": "none",
+     "photos": []
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "وأينَ الرجلُ الذي أرعبَ المنطقة؟ لم يكنْ في قصر.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "in",
+     "src": "draw:tikrit-hole",
+     "frame": {
+      "x": 0.5,
+      "y": 0.5,
+      "zoom": 1
+     },
+     "figures": [],
+     "labels": [],
+     "fx": "none",
+     "photos": []
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "في ديسمبرَ ذلك العام، وجدوه مختبئًا في حفرةٍ قربَ تكريت.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "in",
+     "src": "draw:tikrit-hole",
+     "frame": {
+      "x": 0.5,
+      "y": 0.7,
+      "zoom": 1.6
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "تكريت، ديسمبر 2003",
+       "x": 0.5,
+       "y": 0.2,
+       "kind": "tag",
+       "at": "تكريت"
+      }
+     ],
+     "fx": "dust",
+     "photos": [
+      {
+       "wiki": "Capture of Saddam Hussein",
+       "caption": "القبض عليه قرب تكريت",
+       "x": 0.8,
+       "y": 0.4,
+       "w": 0.3,
+       "style": "frame",
+       "tint": "natural",
+       "at": "وجدوه"
+      }
+     ]
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "حفرةٌ ضيقةٌ تحتَ الأرض، وغطاءٌ يُخفيها. هذا آخرُ عرشِه.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "out",
+     "src": "draw:tikrit-hole",
+     "frame": {
+      "x": 0.5,
+      "y": 0.8,
+      "zoom": 1.9
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "آخر عرشه",
+       "x": 0.5,
+       "y": 0.25,
+       "kind": "sign",
+       "at": "عرشِه"
+      }
+     ],
+     "fx": "none",
+     "photos": []
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "ثم وقفَ أمامَ محكمةٍ عراقية. التهمةُ الأولى: الدُّجَيل.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "in",
+     "src": "draw:courtroom",
+     "frame": {
+      "x": 0.5,
+      "y": 0.5,
+      "zoom": 1
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "الدُّجَيل",
+       "x": 0.5,
+       "y": 0.2,
+       "kind": "stamp",
+       "at": "الدُّجَيل"
+      }
+     ],
+     "fx": "none",
+     "photos": []
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "قريةٌ شيعيةٌ، عامَ اثنين وثمانين، قُتلَ فيها مئةٌ وثمانيةٌ وأربعونَ من أهلِها.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "right",
+     "src": "draw:courtroom",
+     "frame": {
+      "x": 0.4,
+      "y": 0.5,
+      "zoom": 1.4
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "148 قتيلًا · 1982",
+       "x": 0.5,
+       "y": 0.2,
+       "kind": "tag",
+       "at": "مئةٌ"
+      }
+     ],
+     "fx": "none",
+     "photos": [
+      {
+       "wiki": "Dujail massacre",
+       "caption": "الدجيل، 1982",
+       "x": 0.78,
+       "y": 0.45,
+       "w": 0.3,
+       "style": "pinned",
+       "tint": "bw",
+       "at": "قريةٌ"
+      }
+     ]
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "مئةٌ وثمانيةٌ وأربعون... وكلُّ واحدٍ منهم له اسمٌ وبيتٌ وأمٌّ تنتظر.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "out",
+     "src": "draw:najaf",
+     "frame": {
+      "x": 0.5,
+      "y": 0.55,
+      "zoom": 1.3
+     },
+     "figures": [],
+     "labels": [],
+     "fx": "glow",
+     "photos": []
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "وهنا جلسَ في القفصِ، يسمعُ الاتهامَ بعدَ كلِّ تلك السنين.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "in",
+     "src": "draw:courtroom",
+     "frame": {
+      "x": 0.5,
+      "y": 0.55,
+      "zoom": 1.6
+     },
+     "figures": [
+      {
+       "x": 0.5,
+       "y": 0.9,
+       "h": 0.4,
+       "pose": "stand",
+       "face": "front",
+       "wear": "suit",
+       "color": "#5a5a5a",
+       "mood": "angry",
+       "look": "down",
+       "kind": "round"
+      }
+     ],
+     "labels": [],
+     "fx": "none",
+     "photos": []
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "المحكمةُ حكمتْ. لكنَّ الحكايةَ لم تنتهِ بعد.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "out",
+     "src": "draw:courtroom",
+     "frame": {
+      "x": 0.5,
+      "y": 0.5,
+      "zoom": 1
+     },
+     "figures": [
+      {
+       "x": 0.12,
+       "y": 0.9,
+       "h": 0.4,
+       "pose": "point",
+       "face": "right",
+       "wear": "glasses",
+       "color": "#2f6f8f",
+       "mood": "determined",
+       "look": "right",
+       "kind": "round",
+       "speaks": true
+      }
+     ],
+     "labels": [],
+     "fx": "none",
+     "photos": []
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "أما صفحتُه الأخيرة... فنعودُ إليها في ختامِ الحكاية.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "in",
+     "src": "draw:study",
+     "frame": {
+      "x": 0.5,
+      "y": 0.5,
+      "zoom": 1
+     },
+     "figures": [
+      {
+       "x": 0.5,
+       "y": 0.9,
+       "h": 0.45,
+       "pose": "explain",
+       "face": "front",
+       "wear": "glasses",
+       "color": "#2f6f8f",
+       "mood": "determined",
+       "look": "viewer",
+       "kind": "round",
+       "speaks": true
+      }
+     ],
+     "labels": [
+      {
+       "text": "الصفحة الأخيرة",
+       "x": 0.5,
+       "y": 0.22,
+       "kind": "note",
+       "at": "صفحتُه"
+      }
+     ],
+     "fx": "glow",
+     "photos": []
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "في الثالثِ من يونيو، أغمضَ الإمامُ الخميني قدّسَ سرُّه عينيهِ للمرةِ الأخيرة.",
+   "chapter": "الأمانة",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "in",
+     "src": "draw:funeral-1989",
+     "frame": {
+      "x": 0.5,
+      "y": 0.5,
+      "zoom": 1
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "الأمانة",
+       "x": 0.5,
+       "y": 0.2,
+       "kind": "sign",
+       "at": "الثالثِ"
+      }
+     ],
+     "fx": "none",
+     "photos": [
+      {
+       "wiki": "Ruhollah Khomeini",
+       "caption": "الإمام الخميني، عام ١٩٨٩",
+       "x": 0.78,
+       "y": 0.45,
+       "w": 0.28,
+       "style": "frame",
+       "tint": "bw",
+       "at": "الإمامُ"
+      }
+     ]
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "وخرجَ الملايينُ إلى الشوارعِ ليودّعوا رجلًا غيّرَ وجهَ بلادِهم.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "left",
+     "src": "draw:funeral-1989",
+     "frame": {
+      "x": 0.3,
+      "y": 0.6,
+      "zoom": 1.5
+     },
+     "figures": [],
+     "labels": [],
+     "fx": "dust",
+     "photos": []
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "لكنَّ الثورةَ لم تتوقفْ. فالأمانةُ كانتْ تنتظرُ مَن يحملُها.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "in",
+     "src": "draw:study",
+     "frame": {
+      "x": 0.5,
+      "y": 0.5,
+      "zoom": 1
+     },
+     "figures": [
+      {
+       "x": 0.15,
+       "y": 0.9,
+       "h": 0.45,
+       "pose": "explain",
+       "face": "right",
+       "wear": "glasses",
+       "color": "#2f6f8f",
+       "mood": "determined",
+       "kind": "round",
+       "speaks": true,
+       "beats": [
+        {
+         "at": "الأمانةُ",
+         "pose": "pointup",
+         "mood": "thinking"
+        }
+       ]
+      }
+     ],
+     "labels": [
+      {
+       "text": "من يحملها؟",
+       "x": 0.6,
+       "y": 0.3,
+       "kind": "note",
+       "at": "مَن"
+      }
+     ],
+     "fx": "glow",
+     "photos": []
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "ولنعدْ خمسينَ عامًا إلى الوراء، إلى مدينةِ مشهد.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "right",
+     "src": "draw:mashhad",
+     "frame": {
+      "x": 0.5,
+      "y": 0.5,
+      "zoom": 1
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "مشهد",
+       "x": 0.5,
+       "y": 0.2,
+       "kind": "sign",
+       "at": "مشهد"
+      }
+     ],
+     "fx": "none",
+     "photos": []
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "هناكَ وُلدَ طفلٌ عامَ ألفٍ وتسعِمئةٍ وتسعةٍ وثلاثين، في بيتٍ فقير.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "in",
+     "src": "draw:poor-village",
+     "frame": {
+      "x": 0.5,
+      "y": 0.5,
+      "zoom": 1
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "١٩٣٩",
+       "x": 0.5,
+       "y": 0.2,
+       "kind": "stamp",
+       "at": "ألفٍ"
+      }
+     ],
+     "fx": "dust",
+     "photos": []
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "أسرةٌ من العلماءِ، لا تملكُ من الدنيا إلا القليل.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "out",
+     "src": "draw:mashhad",
+     "frame": {
+      "x": 0.7,
+      "y": 0.8,
+      "zoom": 1.6
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "أسرة علماء فقيرة",
+       "x": 0.5,
+       "y": 0.25,
+       "kind": "note",
+       "at": "العلماءِ"
+      }
+     ],
+     "fx": "none",
+     "photos": []
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "اسمُه السيد علي الخامنئي. درسَ في مشهد، ثم شدَّ الرحالَ إلى قم.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "left",
+     "src": "draw:feyziyeh",
+     "frame": {
+      "x": 0.5,
+      "y": 0.5,
+      "zoom": 1
+     },
+     "figures": [
+      {
+       "x": 0.88,
+       "y": 0.9,
+       "h": 0.42,
+       "pose": "point",
+       "face": "left",
+       "wear": "glasses",
+       "color": "#2f6f8f",
+       "mood": "neutral",
+       "kind": "round",
+       "speaks": true
+      }
+     ],
+     "labels": [],
+     "fx": "none",
+     "photos": [
+      {
+       "wiki": "Ali Khamenei",
+       "caption": "علي الخامنئي",
+       "x": 0.2,
+       "y": 0.42,
+       "w": 0.26,
+       "style": "polaroid",
+       "tint": "natural",
+       "at": "الخامنئي"
+      }
+     ]
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "وهناكَ جلسَ تلميذًا بين يديِ الإمامِ الخميني.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "in",
+     "src": "draw:feyziyeh",
+     "frame": {
+      "x": 0.3,
+      "y": 0.7,
+      "zoom": 1.5
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "في قم، تلميذ الإمام",
+       "x": 0.5,
+       "y": 0.25,
+       "kind": "tag",
+       "at": "تلميذًا"
+      }
+     ],
+     "fx": "glow",
+     "photos": []
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "اعتقلتْهُ السافاكُ ستَّ مرات. ستُّ مرّاتٍ، ولم يتراجعْ.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "in",
+     "src": "draw:savak-prison",
+     "frame": {
+      "x": 0.5,
+      "y": 0.5,
+      "zoom": 1
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "٦ مرات",
+       "x": 0.5,
+       "y": 0.25,
+       "kind": "stamp",
+       "at": "ستُّ"
+      }
+     ],
+     "fx": "none",
+     "photos": []
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "ثم نفتْهُ إلى إيرانشهر، بعيدًا في أطرافِ البلاد، قبلَ الثورة.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "right",
+     "src": "draw:map-iran",
+     "frame": {
+      "x": 0.62,
+      "y": 0.6,
+      "zoom": 1.4
+     },
+     "figures": [
+      {
+       "x": 0.12,
+       "y": 0.9,
+       "h": 0.4,
+       "pose": "explain",
+       "face": "right",
+       "wear": "glasses",
+       "color": "#2f6f8f",
+       "mood": "neutral",
+       "kind": "round",
+       "speaks": true
+      }
+     ],
+     "labels": [
+      {
+       "text": "إيرانشهر",
+       "x": 0.7,
+       "y": 0.65,
+       "kind": "tag",
+       "to": {
+        "x": 0.72,
+        "y": 0.72
+       },
+       "at": "إيرانشهر"
+      }
+     ],
+     "fx": "none",
+     "photos": []
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "تخيّلْ: رجلٌ منفيٌّ، وكلُّ ما يملكُه كتبُه وإيمانُه.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "in",
+     "src": "draw:study",
+     "frame": {
+      "x": 0.5,
+      "y": 0.5,
+      "zoom": 1.3
+     },
+     "figures": [
+      {
+       "x": 0.5,
+       "y": 0.9,
+       "h": 0.42,
+       "pose": "think",
+       "face": "front",
+       "wear": "glasses",
+       "color": "#2f6f8f",
+       "mood": "thinking",
+       "kind": "round",
+       "speaks": true
+      }
+     ],
+     "labels": [],
+     "fx": "glow",
+     "photos": []
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "وحين انتصرتِ الثورة، صارَ عضوًا في مجلسِ الثورة، وإمامَ جمعةِ طهران.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "left",
+     "src": "draw:hall",
+     "frame": {
+      "x": 0.5,
+      "y": 0.5,
+      "zoom": 1
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "عضو مجلس الثورة",
+       "x": 0.35,
+       "y": 0.25,
+       "kind": "sign",
+       "at": "عضوًا"
+      },
+      {
+       "text": "إمام جمعة طهران",
+       "x": 0.65,
+       "y": 0.4,
+       "kind": "sign",
+       "at": "جمعةِ"
+      }
+     ],
+     "fx": "none",
+     "photos": []
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "ثم جاءَ السابعُ والعشرونَ من يونيو، عامَ واحدٍ وثمانين.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "in",
+     "src": "draw:abuzar",
+     "frame": {
+      "x": 0.5,
+      "y": 0.5,
+      "zoom": 1
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "٢٧ يونيو ١٩٨١",
+       "x": 0.5,
+       "y": 0.2,
+       "kind": "stamp",
+       "at": "السابعُ"
+      }
+     ],
+     "fx": "none",
+     "photos": []
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "كانَ يخطبُ في مسجدِ أبي ذرٍّ، وأمامَهُ جهازُ تسجيلٍ صغير.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "in",
+     "src": "draw:abuzar",
+     "frame": {
+      "x": 0.5,
+      "y": 0.65,
+      "zoom": 1.7
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "مسجد أبي ذر",
+       "x": 0.3,
+       "y": 0.25,
+       "kind": "tag",
+       "at": "أبي"
+      }
+     ],
+     "fx": "none",
+     "photos": []
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "وفي الجهازِ قنبلةٌ مخبّأة. انفجرتْ.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "in",
+     "src": "draw:abuzar",
+     "frame": {
+      "x": 0.5,
+      "y": 0.65,
+      "zoom": 1.9
+     },
+     "figures": [],
+     "labels": [],
+     "fx": "fire",
+     "photos": []
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "لحظةٌ واحدة كانتْ تكفي لتُنهيَ كلَّ شيء. لكنَّه نجا.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "out",
+     "src": "draw:abuzar",
+     "frame": {
+      "x": 0.5,
+      "y": 0.5,
+      "zoom": 1.2
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "نجا",
+       "x": 0.5,
+       "y": 0.25,
+       "kind": "stamp",
+       "at": "نجا"
+      }
+     ],
+     "fx": "smoke",
+     "photos": []
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "شُلَّتْ يدُهُ اليمنى مدى الحياة.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "in",
+     "src": "draw:abuzar",
+     "frame": {
+      "x": 0.5,
+      "y": 0.5,
+      "zoom": 1
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "يده اليمنى",
+       "x": 0.5,
+       "y": 0.25,
+       "kind": "note",
+       "at": "يدُهُ"
+      }
+     ],
+     "fx": "dust",
+     "photos": []
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "ومنذ ذلك اليوم، لقّبَهُ الناسُ: الشهيدَ الحيّ.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "in",
+     "src": "draw:study",
+     "frame": {
+      "x": 0.5,
+      "y": 0.5,
+      "zoom": 1
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "الشهيد الحي",
+       "x": 0.5,
+       "y": 0.3,
+       "kind": "plaque",
+       "sub": "",
+       "at": "الشهيدَ"
+      }
+     ],
+     "fx": "glow",
+     "photos": []
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "بعدَها صارَ رئيسًا للجمهورية، وبقيَ في المنصبِ ثمانيَ سنوات.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "right",
+     "src": "draw:hall",
+     "frame": {
+      "x": 0.5,
+      "y": 0.5,
+      "zoom": 1.2
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "١٩٨١ – ١٩٨٩",
+       "x": 0.5,
+       "y": 0.25,
+       "kind": "sign",
+       "at": "ثمانيَ"
+      }
+     ],
+     "fx": "none",
+     "photos": []
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "وكانَ الإمامُ يثقُ به، ويحبُّه.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "in",
+     "src": "draw:study",
+     "frame": {
+      "x": 0.5,
+      "y": 0.55,
+      "zoom": 1.3
+     },
+     "figures": [
+      {
+       "x": 0.5,
+       "y": 0.9,
+       "h": 0.42,
+       "pose": "explain",
+       "face": "front",
+       "wear": "glasses",
+       "color": "#2f6f8f",
+       "mood": "happy",
+       "kind": "round",
+       "speaks": true
+      }
+     ],
+     "labels": [],
+     "fx": "glow",
+     "photos": []
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "وفي الرابعِ من يونيو، اجتمعَ مجلسُ الخبراء.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "in",
+     "src": "draw:hall",
+     "frame": {
+      "x": 0.5,
+      "y": 0.5,
+      "zoom": 1
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "مجلس الخبراء",
+       "x": 0.5,
+       "y": 0.2,
+       "kind": "sign",
+       "at": "مجلسُ"
+      }
+     ],
+     "fx": "none",
+     "photos": []
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "واختارَهُ قائدًا: الإمامُ السيد علي الخامنئي قدّس سرّه. الأمانةُ انتقلتْ.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "in",
+     "src": "draw:hall",
+     "frame": {
+      "x": 0.5,
+      "y": 0.5,
+      "zoom": 1.6
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "القائد",
+       "x": 0.5,
+       "y": 0.3,
+       "kind": "stamp",
+       "at": "قائدًا"
+      }
+     ],
+     "fx": "glow",
+     "photos": []
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "ولم يكنْ ذلك امتحانًا سهلًا لأحد.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "out",
+     "src": "draw:study",
+     "frame": {
+      "x": 0.5,
+      "y": 0.5,
+      "zoom": 1
+     },
+     "figures": [
+      {
+       "x": 0.85,
+       "y": 0.9,
+       "h": 0.42,
+       "pose": "shrug",
+       "face": "left",
+       "wear": "glasses",
+       "color": "#2f6f8f",
+       "mood": "worried",
+       "kind": "round",
+       "speaks": true
+      }
+     ],
+     "labels": [],
+     "fx": "none",
+     "photos": []
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "لكنَّ الرجلَ لم يكنْ صاحبَ موقفٍ فقط، بل صاحبَ قلمٍ أيضًا.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "right",
+     "src": "draw:study",
+     "frame": {
+      "x": 0.3,
+      "y": 0.6,
+      "zoom": 1.4
+     },
+     "figures": [],
+     "labels": [],
+     "fx": "glow",
+     "photos": []
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "كتبَ «المخططَ العامَّ للفكرِ الإسلاميِّ في القرآن».",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "in",
+     "src": "draw:board",
+     "frame": {
+      "x": 0.5,
+      "y": 0.5,
+      "zoom": 1
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "الفكر الإسلامي في القرآن",
+       "x": 0.5,
+       "y": 0.4,
+       "kind": "chalk",
+       "at": "للفكرِ"
+      }
+     ],
+     "fx": "none",
+     "photos": []
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "وكتبَ «إنسانٌ بعمرِ مئتينِ وخمسينَ سنة»، عن حياةِ الأئمةِ عليهمُ السلام.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "out",
+     "src": "draw:board",
+     "frame": {
+      "x": 0.5,
+      "y": 0.5,
+      "zoom": 1
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "إنسان بعمر ٢٥٠ سنة",
+       "x": 0.5,
+       "y": 0.35,
+       "kind": "chalk",
+       "at": "إنسانٌ"
+      }
+     ],
+     "fx": "none",
+     "photos": []
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "ثم جاءتْ أفكارُه: «لا شرقيةَ ولا غربية».",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "in",
+     "src": "draw:board",
+     "frame": {
+      "x": 0.5,
+      "y": 0.5,
+      "zoom": 1.1
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "لا شرقية ولا غربية",
+       "x": 0.5,
+       "y": 0.4,
+       "kind": "chalk",
+       "at": "شرقيةَ"
+      }
+     ],
+     "fx": "none",
+     "photos": []
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "واقتصادُ المقاومة، والحربُ الناعمة، ومحورُ المقاومة.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "left",
+     "src": "draw:board",
+     "frame": {
+      "x": 0.5,
+      "y": 0.5,
+      "zoom": 1
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "اقتصاد المقاومة",
+       "x": 0.5,
+       "y": 0.28,
+       "kind": "chalk",
+       "at": "واقتصادُ"
+      },
+      {
+       "text": "الحرب الناعمة",
+       "x": 0.5,
+       "y": 0.45,
+       "kind": "chalk",
+       "at": "الناعمة"
+      },
+      {
+       "text": "محور المقاومة",
+       "x": 0.5,
+       "y": 0.62,
+       "kind": "chalk",
+       "at": "ومحورُ"
+      }
+     ],
+     "fx": "none",
+     "photos": []
+    },
+    {
+     "type": "scene",
+     "at": "ومحورُ",
+     "motion": "in",
+     "src": "draw:map-axis",
+     "frame": {
+      "x": 0.5,
+      "y": 0.5,
+      "zoom": 1
+     },
+     "figures": [],
+     "labels": [],
+     "fx": "none",
+     "photos": []
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "انتبهْ لهذه الكلماتِ، فستعودُ كلُّها.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "in",
+     "src": "draw:study",
+     "frame": {
+      "x": 0.5,
+      "y": 0.5,
+      "zoom": 1.2
+     },
+     "figures": [
+      {
+       "x": 0.5,
+       "y": 0.9,
+       "h": 0.45,
+       "pose": "pointup",
+       "face": "front",
+       "wear": "glasses",
+       "color": "#2f6f8f",
+       "mood": "determined",
+       "kind": "round",
+       "speaks": true,
+       "beats": [
+        {
+         "at": "فستعودُ",
+         "pose": "point",
+         "head": "nod"
+        }
+       ]
+      }
+     ],
+     "labels": [],
+     "fx": "glow",
+     "photos": []
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "والآن، عدْ إلى أولِ دقيقةٍ من هذه الحكاية.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "in",
+     "src": "draw:tehran-2026",
+     "frame": {
+      "x": 0.5,
+      "y": 0.5,
+      "zoom": 1
+     },
+     "figures": [],
+     "labels": [],
+     "fx": "smoke",
+     "photos": []
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "ذلك الرجلُ في مكتبِه بطهران، عامَ ألفينِ وستةٍ وعشرين.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "in",
+     "src": "draw:tehran-2026",
+     "frame": {
+      "x": 0.5,
+      "y": 0.6,
+      "zoom": 1.5
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "طهران ٢٠٢٦",
+       "x": 0.5,
+       "y": 0.2,
+       "kind": "sign",
+       "at": "بطهران"
+      }
+     ],
+     "fx": "glow",
+     "photos": []
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "هو نفسُه الطفلُ الفقيرُ الذي وُلدَ في مشهد.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "out",
+     "src": "draw:mashhad",
+     "frame": {
+      "x": 0.5,
+      "y": 0.5,
+      "zoom": 1.2
+     },
+     "figures": [],
+     "labels": [],
+     "fx": "none",
+     "photos": []
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "وهو نفسُه الذي نجا من قنبلةِ المسجد.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "in",
+     "src": "draw:abuzar",
+     "frame": {
+      "x": 0.5,
+      "y": 0.55,
+      "zoom": 1.4
+     },
+     "figures": [],
+     "labels": [],
+     "fx": "sparks",
+     "photos": []
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "فكيفَ تنتهي رحلةُ هذا الرجل؟ هذا ما يحكيه الجزءُ الثاني.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "in",
+     "src": "draw:tehran-2026",
+     "frame": {
+      "x": 0.5,
+      "y": 0.5,
+      "zoom": 1.1
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "الجزء الثاني",
+       "x": 0.5,
+       "y": 0.2,
+       "kind": "stamp",
+       "at": "الثاني"
+      }
+     ],
+     "fx": "smoke",
+     "photos": []
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "في نوفمبر عامِ تسعةٍ وسبعين، وقّعتْ واشنطن أمرًا، فتجمّدتْ أموالُ إيران.",
+   "chapter": "الحصار والاكتفاء",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "in",
+     "src": "draw:us-embassy",
+     "frame": {
+      "x": 0.5,
+      "y": 0.5,
+      "zoom": 1.1
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "نوفمبر 1979",
+       "x": 0.5,
+       "y": 0.2,
+       "kind": "sign",
+       "at": "نوفمبر"
+      }
+     ],
+     "fx": "none"
+    },
+    {
+     "type": "scene",
+     "motion": "left",
+     "src": "draw:office",
+     "frame": {
+      "x": 0.5,
+      "y": 0.5,
+      "zoom": 1.2
+     },
+     "figures": [
+      {
+       "x": 0.5,
+       "y": 0.9,
+       "h": 0.42,
+       "pose": "think",
+       "face": "front",
+       "wear": "suit",
+       "color": "#444444",
+       "at": "فتجمّدتْ",
+       "mood": "smug",
+       "kind": "round"
+      }
+     ],
+     "labels": [
+      {
+       "text": "أموالٌ مجمّدة",
+       "x": 0.5,
+       "y": 0.3,
+       "kind": "stamp",
+       "at": "فتجمّدتْ"
+      }
+     ],
+     "fx": "none"
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "ومعها حُظرَ نفطُها. هكذا بدأ الحصارُ قبل أن تتعلّمَ الثورةُ المشي.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "out",
+     "src": "draw:oilfield",
+     "frame": {
+      "x": 0.5,
+      "y": 0.5,
+      "zoom": 1.1
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "حظرُ النفط",
+       "x": 0.5,
+       "y": 0.25,
+       "kind": "stamp",
+       "at": "حُظرَ"
+      }
+     ],
+     "fx": "smoke"
+    },
+    {
+     "type": "scene",
+     "motion": "right",
+     "src": "draw:tankers",
+     "frame": {
+      "x": 0.5,
+      "y": 0.5,
+      "zoom": 1.3
+     },
+     "figures": [],
+     "labels": [],
+     "fx": "none"
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "وفي أبريل عامِ ثمانين، قُطعتِ العلاقاتُ وفُرضَ حظرٌ على التجارةِ والسلاح.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "in",
+     "src": "draw:hall",
+     "frame": {
+      "x": 0.5,
+      "y": 0.5,
+      "zoom": 1.1
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "أبريل 1980",
+       "x": 0.5,
+       "y": 0.2,
+       "kind": "sign",
+       "at": "أبريل"
+      },
+      {
+       "text": "قطعُ العلاقات",
+       "x": 0.3,
+       "y": 0.5,
+       "kind": "stamp",
+       "at": "قُطعتِ"
+      },
+      {
+       "text": "حظرُ السلاح",
+       "x": 0.7,
+       "y": 0.5,
+       "kind": "stamp",
+       "at": "والسلاح"
+      }
+     ],
+     "fx": "none"
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "وبعد أربعِ سنوات، وُضعتْ إيرانُ على قائمةِ «الدولِ الراعيةِ للإرهاب».",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "in",
+     "src": "draw:map-iran",
+     "frame": {
+      "x": 0.55,
+      "y": 0.5,
+      "zoom": 1.4
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "قائمة 1984",
+       "x": 0.5,
+       "y": 0.2,
+       "kind": "sign",
+       "at": "قائمةِ"
+      }
+     ],
+     "fx": "none"
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "ثم جاء عامُ خمسةٍ وتسعين: منعَ كلينتون كلَّ شركةٍ أمريكيةٍ من التجارةِ معها.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "left",
+     "src": "draw:office",
+     "frame": {
+      "x": 0.5,
+      "y": 0.5,
+      "zoom": 1.1
+     },
+     "figures": [],
+     "labels": [],
+     "fx": "none",
+     "photos": [
+      {
+       "wiki": "Bill Clinton",
+       "caption": "كلينتون، 1995",
+       "x": 0.5,
+       "y": 0.45,
+       "w": 0.3,
+       "style": "frame",
+       "tint": "natural",
+       "at": "كلينتون"
+      }
+     ]
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "وفي عامِ ستةٍ وتسعين، جاء قانونُ داماتو ليعاقبَ حتى الشركاتِ الأجنبيةَ التي تستثمرُ في نفطِها.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "out",
+     "src": "draw:hall",
+     "frame": {
+      "x": 0.5,
+      "y": 0.5,
+      "zoom": 1.2
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "قانون داماتو 1996",
+       "x": 0.5,
+       "y": 0.2,
+       "kind": "sign",
+       "at": "داماتو"
+      }
+     ],
+     "fx": "none"
+    },
+    {
+     "type": "scene",
+     "motion": "right",
+     "src": "draw:oilfield",
+     "frame": {
+      "x": 0.4,
+      "y": 0.5,
+      "zoom": 1.3
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "حتى الأجانب",
+       "x": 0.5,
+       "y": 0.25,
+       "kind": "stamp",
+       "at": "الأجنبيةَ"
+      }
+     ],
+     "fx": "none"
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "حصارٌ يلاحقُ الشركةَ حتى لو لم تكنْ أمريكية. ضعْ نفسَك مكانَ بلدٍ يُحاصَرُ من كلِّ جهة.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "in",
+     "src": "draw:map-allies",
+     "frame": {
+      "x": 0.5,
+      "y": 0.5,
+      "zoom": 1.1
+     },
+     "figures": [
+      {
+       "x": 0.88,
+       "y": 0.9,
+       "h": 0.4,
+       "pose": "explain",
+       "face": "left",
+       "wear": "glasses",
+       "color": "#2f6f8f",
+       "at": "ضعْ",
+       "mood": "worried",
+       "kind": "round",
+       "speaks": true
+      }
+     ],
+     "labels": [],
+     "fx": "none"
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "فماذا فعلتْ إيران؟ لم تجلسْ تنتظر. بدأتْ تبني.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "in",
+     "src": "draw:dam",
+     "frame": {
+      "x": 0.5,
+      "y": 0.5,
+      "zoom": 1.1
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "بدأتْ تبني",
+       "x": 0.5,
+       "y": 0.2,
+       "kind": "sign",
+       "at": "تبني"
+      }
+     ],
+     "fx": "dust"
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "في عهدِ رفسنجاني، من عامِ تسعةٍ وثمانين، قامتْ مدنٌ وطرقٌ وسدود.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "right",
+     "src": "draw:dam",
+     "frame": {
+      "x": 0.3,
+      "y": 0.5,
+      "zoom": 1.4
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "مدنٌ · طرقٌ · سدود",
+       "x": 0.35,
+       "y": 0.2,
+       "kind": "sign",
+       "at": "مدنٌ"
+      }
+     ],
+     "fx": "dust",
+     "photos": [
+      {
+       "wiki": "Akbar Hashemi Rafsanjani",
+       "caption": "رفسنجاني، 1989 – 1997",
+       "x": 0.8,
+       "y": 0.4,
+       "w": 0.28,
+       "style": "pinned",
+       "tint": "natural",
+       "at": "رفسنجاني"
+      }
+     ]
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "ومنذ البداية، اختارتْ سياسةً واحدة: «لا شرقيةَ ولا غربية».",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "out",
+     "src": "draw:map-allies",
+     "frame": {
+      "x": 0.5,
+      "y": 0.5,
+      "zoom": 1.1
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "لا شرقيةَ ولا غربية",
+       "x": 0.5,
+       "y": 0.2,
+       "kind": "sign",
+       "at": "لا"
+      }
+     ],
+     "fx": "none"
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "صنعتْ أسلحتَها وصواريخَها بنفسِها، لأنَّ أحدًا لن يبيعَها.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "in",
+     "src": "draw:missile-workshop",
+     "frame": {
+      "x": 0.5,
+      "y": 0.5,
+      "zoom": 1.1
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "صُنعَ في إيران",
+       "x": 0.5,
+       "y": 0.2,
+       "kind": "stamp",
+       "at": "بنفسِها"
+      }
+     ],
+     "fx": "sparks"
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "وصنعتْ سياراتِها وأدويتَها، وبنتْ سدودَها بأيدي مهندسيها.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "left",
+     "src": "draw:factory",
+     "frame": {
+      "x": 0.5,
+      "y": 0.5,
+      "zoom": 1.1
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "سياراتٌ",
+       "x": 0.3,
+       "y": 0.2,
+       "kind": "tag",
+       "at": "سياراتِها"
+      },
+      {
+       "text": "أدوية",
+       "x": 0.7,
+       "y": 0.2,
+       "kind": "tag",
+       "at": "وأدويتَها"
+      }
+     ],
+     "fx": "sparks"
+    },
+    {
+     "type": "scene",
+     "motion": "in",
+     "src": "draw:dam",
+     "frame": {
+      "x": 0.6,
+      "y": 0.5,
+      "zoom": 1.5
+     },
+     "figures": [],
+     "labels": [],
+     "fx": "none"
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "وفي عامِ ألفين وأربعة، بلغتِ الاكتفاءَ الذاتيَّ من القمح.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "out",
+     "src": "draw:wheat",
+     "frame": {
+      "x": 0.5,
+      "y": 0.5,
+      "zoom": 1.1
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "2004: اكتفاءٌ من القمح",
+       "x": 0.5,
+       "y": 0.2,
+       "kind": "sign",
+       "at": "القمح"
+      }
+     ],
+     "fx": "glow"
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "لكنها لم تُغلقْ بابَها. بقيتْ تتاجرُ مع الصين وروسيا وآسيا.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "right",
+     "src": "draw:map-allies",
+     "frame": {
+      "x": 0.6,
+      "y": 0.45,
+      "zoom": 1.5
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "بابٌ مفتوح",
+       "x": 0.3,
+       "y": 0.2,
+       "kind": "sign",
+       "at": "بابَها"
+      }
+     ],
+     "fx": "none"
+    },
+    {
+     "type": "scene",
+     "motion": "left",
+     "src": "draw:tankers",
+     "frame": {
+      "x": 0.5,
+      "y": 0.5,
+      "zoom": 1.2
+     },
+     "figures": [],
+     "labels": [],
+     "fx": "none"
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "استقلالٌ... بلا تبعية.",
+   "pause": 0.4,
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "in",
+     "src": "draw:study",
+     "frame": {
+      "x": 0.5,
+      "y": 0.5,
+      "zoom": 1.2
+     },
+     "figures": [
+      {
+       "x": 0.5,
+       "y": 0.9,
+       "h": 0.45,
+       "pose": "explain",
+       "face": "front",
+       "wear": "glasses",
+       "color": "#2f6f8f",
+       "mood": "determined",
+       "kind": "round",
+       "speaks": true
+      }
+     ],
+     "labels": [],
+     "fx": "glow"
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "لنكتبْها على السبّورة: حصارٌ، ثم اكتفاء.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "in",
+     "src": "draw:board",
+     "frame": {
+      "x": 0.5,
+      "y": 0.5,
+      "zoom": 1
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "حصار ← اكتفاء",
+       "x": 0.5,
+       "y": 0.4,
+       "kind": "chalk",
+       "at": "حصارٌ"
+      }
+     ],
+     "fx": "none"
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "وفي عامِ سبعةٍ وتسعين، انتخبَ الإيرانيون محمد خاتمي.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "left",
+     "src": "draw:hall",
+     "frame": {
+      "x": 0.4,
+      "y": 0.5,
+      "zoom": 1.2
+     },
+     "figures": [],
+     "labels": [],
+     "fx": "none",
+     "photos": [
+      {
+       "wiki": "Mohammad Khatami",
+       "caption": "محمد خاتمي، 1997",
+       "x": 0.55,
+       "y": 0.45,
+       "w": 0.3,
+       "style": "frame",
+       "tint": "natural",
+       "at": "خاتمي"
+      }
+     ]
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "دعا إلى «حوارِ الحضارات»، وجعلتْ الأممُ المتحدةُ عامَ ألفين وواحد عامَه.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "out",
+     "src": "draw:map-allies",
+     "frame": {
+      "x": 0.5,
+      "y": 0.5,
+      "zoom": 1.1
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "حوارُ الحضارات",
+       "x": 0.5,
+       "y": 0.2,
+       "kind": "sign",
+       "at": "حوارِ"
+      }
+     ],
+     "fx": "glow"
+    },
+    {
+     "type": "scene",
+     "motion": "in",
+     "src": "draw:hall",
+     "frame": {
+      "x": 0.5,
+      "y": 0.5,
+      "zoom": 1.3
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "2001 عامُ الحوار",
+       "x": 0.5,
+       "y": 0.2,
+       "kind": "sign",
+       "at": "ألفين"
+      }
+     ],
+     "fx": "none"
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "بدا العالمُ مستعدًّا للإصغاء. فماذا كان ردُّ واشنطن؟",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "in",
+     "src": "draw:office",
+     "frame": {
+      "x": 0.5,
+      "y": 0.5,
+      "zoom": 1.1
+     },
+     "figures": [
+      {
+       "x": 0.5,
+       "y": 0.9,
+       "h": 0.42,
+       "pose": "think",
+       "face": "front",
+       "wear": "suit",
+       "color": "#444444",
+       "mood": "smug",
+       "kind": "round"
+      }
+     ],
+     "labels": [],
+     "fx": "none"
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "في يناير عامِ ألفين واثنين، أعلنَ بوش أنَّ إيرانَ في «محورِ الشر».",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "right",
+     "src": "draw:hall",
+     "frame": {
+      "x": 0.5,
+      "y": 0.5,
+      "zoom": 1.1
+     },
+     "figures": [],
+     "labels": [],
+     "fx": "none",
+     "photos": [
+      {
+       "wiki": "George W. Bush",
+       "caption": "بوش، يناير 2002",
+       "x": 0.5,
+       "y": 0.45,
+       "w": 0.3,
+       "style": "frame",
+       "tint": "natural",
+       "at": "بوش"
+      }
+     ]
+    },
+    {
+     "type": "scene",
+     "motion": "in",
+     "src": "draw:map-axis",
+     "frame": {
+      "x": 0.5,
+      "y": 0.5,
+      "zoom": 1.2
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "محورُ الشر",
+       "x": 0.5,
+       "y": 0.2,
+       "kind": "stamp",
+       "at": "محورِ"
+      }
+     ],
+     "fx": "none"
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "دولةٌ مدّتْ يدَها للحوار، فجاءها الردُّ بلقبٍ جديد.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "out",
+     "src": "draw:map-iran",
+     "frame": {
+      "x": 0.55,
+      "y": 0.5,
+      "zoom": 1.4
+     },
+     "figures": [
+      {
+       "x": 0.12,
+       "y": 0.9,
+       "h": 0.4,
+       "pose": "point",
+       "face": "right",
+       "wear": "glasses",
+       "color": "#2f6f8f",
+       "mood": "determined",
+       "kind": "round",
+       "speaks": true
+      }
+     ],
+     "labels": [
+      {
+       "text": "يدٌ ممدودة ← لقب",
+       "x": 0.5,
+       "y": 0.2,
+       "kind": "sign",
+       "at": "مدّتْ"
+      }
+     ],
+     "fx": "none"
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "لكنَّ الحصارَ علّمَها درسَه: من يصنعْ حاجتَه بيدِه، لا يُركَعْ.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "in",
+     "src": "draw:factory",
+     "frame": {
+      "x": 0.5,
+      "y": 0.5,
+      "zoom": 1.2
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "لا يُركَعْ",
+       "x": 0.5,
+       "y": 0.2,
+       "kind": "sign",
+       "at": "لا"
+      }
+     ],
+     "fx": "sparks"
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "وما كان يُحضَّرُ بعدَ ذلك أكبرُ من لقبٍ. وهذا ما يحكيه الفصلُ التالي.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "in",
+     "src": "draw:warroom",
+     "frame": {
+      "x": 0.5,
+      "y": 0.5,
+      "zoom": 1.1
+     },
+     "figures": [],
+     "labels": [],
+     "fx": "glow"
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "في الحربِ الطويلة، وقفَ معظمُ الحكّامِ العربِ في صفِّ صدّام.",
+   "chapter": "الحلفاء",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "in",
+     "src": "draw:war-front",
+     "frame": {
+      "x": 0.5,
+      "y": 0.6,
+      "zoom": 1.1
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "معظمُ العرب مع صدّام",
+       "x": 0.5,
+       "y": 0.2,
+       "kind": "sign",
+       "at": "معظمُ"
+      }
+     ],
+     "fx": "smoke"
+    },
+    {
+     "type": "scene",
+     "at": "الحكّامِ",
+     "motion": "left",
+     "src": "draw:map-axis",
+     "frame": {
+      "x": 0.5,
+      "y": 0.5,
+      "zoom": 1.1
+     },
+     "figures": [],
+     "labels": [],
+     "fx": "none"
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "إلا قليلًا... وأولُهم حافظُ الأسد، رئيسُ سوريا، وقفَ مع إيران.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "left",
+     "src": "draw:map-axis",
+     "frame": {
+      "x": 0.5,
+      "y": 0.5,
+      "zoom": 1.2
+     },
+     "figures": [
+      {
+       "x": 0.12,
+       "y": 0.9,
+       "h": 0.4,
+       "pose": "explain",
+       "face": "right",
+       "wear": "glasses",
+       "color": "#2f6f8f",
+       "mood": "neutral",
+       "kind": "round",
+       "speaks": true
+      }
+     ],
+     "labels": [],
+     "fx": "none"
+    },
+    {
+     "type": "scene",
+     "motion": "in",
+     "src": "draw:map-axis",
+     "frame": {
+      "x": 0.5,
+      "y": 0.5,
+      "zoom": 1
+     },
+     "figures": [],
+     "labels": [],
+     "fx": "none",
+     "photos": [
+      {
+       "wiki": "Hafez al-Assad",
+       "caption": "حافظ الأسد، رئيس سوريا",
+       "x": 0.72,
+       "y": 0.45,
+       "w": 0.3,
+       "style": "frame",
+       "tint": "bw",
+       "at": "حافظُ"
+      }
+     ]
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "ثماني سنواتٍ ظلَّ إلى جانبِها، وهو أقدمُ تحالفٍ في المنطقة.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "right",
+     "src": "draw:war-front",
+     "frame": {
+      "x": 0.5,
+      "y": 0.6,
+      "zoom": 1.2
+     },
+     "figures": [],
+     "labels": [],
+     "fx": "dust"
+    },
+    {
+     "type": "scene",
+     "at": "وهو",
+     "motion": "in",
+     "src": "draw:map-axis",
+     "frame": {
+      "x": 0.45,
+      "y": 0.55,
+      "zoom": 1.5
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "أقدمُ تحالفٍ في المنطقة",
+       "x": 0.5,
+       "y": 0.2,
+       "kind": "tag",
+       "to": {
+        "x": 0.45,
+        "y": 0.5
+       },
+       "at": "أقدمُ"
+      }
+     ],
+     "fx": "glow"
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "ومن دمشقَ يمتدُّ الخيطُ إلى لبنان، حيثُ وُلدَ حزبُ الله.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "right",
+     "src": "draw:map-axis",
+     "frame": {
+      "x": 0.4,
+      "y": 0.45,
+      "zoom": 1.8
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "لبنان",
+       "x": 0.4,
+       "y": 0.4,
+       "kind": "tag",
+       "to": {
+        "x": 0.38,
+        "y": 0.5
+       },
+       "at": "لبنان"
+      }
+     ],
+     "fx": "none"
+    },
+    {
+     "type": "scene",
+     "at": "حيثُ",
+     "motion": "left",
+     "src": "draw:south-lebanon",
+     "frame": {
+      "x": 0.5,
+      "y": 0.55,
+      "zoom": 1.1
+     },
+     "figures": [],
+     "labels": [],
+     "fx": "none"
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "عامَ ألفٍ وتسعِمئةٍ واثنين وثمانين، اجتاحتْ إسرائيلُ لبنان.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "out",
+     "src": "draw:lebanon-2006",
+     "frame": {
+      "x": 0.5,
+      "y": 0.6,
+      "zoom": 1.1
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "1982",
+       "x": 0.5,
+       "y": 0.2,
+       "kind": "stamp",
+       "at": "عامَ"
+      }
+     ],
+     "fx": "smoke"
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "فوصلَ مدرّبو الحرسِ الثوري إلى سهلِ البقاع، وبدأ التدريب.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "in",
+     "src": "draw:map-axis",
+     "frame": {
+      "x": 0.42,
+      "y": 0.45,
+      "zoom": 2
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "سهل البقاع",
+       "x": 0.42,
+       "y": 0.35,
+       "kind": "tag",
+       "to": {
+        "x": 0.4,
+        "y": 0.48
+       },
+       "at": "البقاع"
+      }
+     ],
+     "fx": "dust"
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "هناك وُلدَ الحزبُ، وقاتلَ قواتِ الاحتلالِ سنةً بعد سنة.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "left",
+     "src": "draw:south-lebanon",
+     "frame": {
+      "x": 0.5,
+      "y": 0.6,
+      "zoom": 1.2
+     },
+     "figures": [],
+     "labels": [],
+     "fx": "dust"
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "ثم جاءَ الخامسُ والعشرون من أيار عامَ ألفين.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "in",
+     "src": "draw:south-lebanon",
+     "frame": {
+      "x": 0.7,
+      "y": 0.5,
+      "zoom": 1.5
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "25 أيار 2000",
+       "x": 0.5,
+       "y": 0.2,
+       "kind": "stamp",
+       "at": "الخامسُ"
+      }
+     ],
+     "fx": "none"
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "انسحبتْ إسرائيلُ من جنوبِ لبنان، بلا شروطٍ ولا مفاوضات.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "out",
+     "src": "draw:south-lebanon",
+     "frame": {
+      "x": 0.4,
+      "y": 0.55,
+      "zoom": 1
+     },
+     "figures": [
+      {
+       "x": 0.85,
+       "y": 0.9,
+       "h": 0.4,
+       "pose": "point",
+       "face": "left",
+       "wear": "glasses",
+       "color": "#2f6f8f",
+       "mood": "neutral",
+       "kind": "round",
+       "speaks": true
+      }
+     ],
+     "labels": [
+      {
+       "text": "بلا شروط",
+       "x": 0.4,
+       "y": 0.2,
+       "kind": "sign",
+       "at": "بلا"
+      }
+     ],
+     "fx": "glow"
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "للمرةِ الأولى تغادرُ إسرائيلُ أرضًا عربيةً هكذا، دونَ اتفاق.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "right",
+     "src": "draw:lebanon-2006",
+     "frame": {
+      "x": 0.5,
+      "y": 0.5,
+      "zoom": 1.3
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "دونَ اتفاق",
+       "x": 0.5,
+       "y": 0.2,
+       "kind": "note",
+       "at": "دونَ"
+      }
+     ],
+     "fx": "none"
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "وفي فلسطين، دعمتْ إيرانُ حركةَ الجهادِ الإسلامي، ثم حماس.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "in",
+     "src": "draw:map-axis",
+     "frame": {
+      "x": 0.38,
+      "y": 0.55,
+      "zoom": 1.8
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "فلسطين",
+       "x": 0.38,
+       "y": 0.4,
+       "kind": "tag",
+       "to": {
+        "x": 0.36,
+        "y": 0.52
+       },
+       "at": "فلسطين"
+      }
+     ],
+     "fx": "none"
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "قدّمتْ لهما المالَ والسلاحَ والخبرةَ، عامًا بعد عام.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "in",
+     "src": "draw:board",
+     "frame": {
+      "x": 0.5,
+      "y": 0.5,
+      "zoom": 1
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "مال",
+       "x": 0.5,
+       "y": 0.3,
+       "kind": "chalk",
+       "at": "المالَ"
+      },
+      {
+       "text": "سلاح",
+       "x": 0.5,
+       "y": 0.45,
+       "kind": "chalk",
+       "at": "والسلاحَ"
+      },
+      {
+       "text": "خبرة",
+       "x": 0.5,
+       "y": 0.6,
+       "kind": "chalk",
+       "at": "والخبرةَ"
+      }
+     ],
+     "fx": "none"
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "أما في العراق، فانقلبتِ الصورةُ بعد سقوطِ صدّام عامَ ألفين وثلاثة.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "left",
+     "src": "draw:najaf",
+     "frame": {
+      "x": 0.5,
+      "y": 0.5,
+      "zoom": 1.1
+     },
+     "figures": [],
+     "labels": [],
+     "fx": "dust"
+    },
+    {
+     "type": "scene",
+     "at": "سقوطِ",
+     "motion": "in",
+     "src": "draw:map-axis",
+     "frame": {
+      "x": 0.55,
+      "y": 0.5,
+      "zoom": 1.5
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "2003",
+       "x": 0.5,
+       "y": 0.2,
+       "kind": "stamp",
+       "at": "ألفين"
+      }
+     ],
+     "fx": "none"
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "قوًى شيعيةٌ آواها طهرانُ في سنواتِ المنفى: المجلسُ الأعلى ومنظمةُ بدر.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "right",
+     "src": "draw:map-axis",
+     "frame": {
+      "x": 0.55,
+      "y": 0.5,
+      "zoom": 1.4
+     },
+     "figures": [],
+     "labels": [],
+     "fx": "none"
+    },
+    {
+     "type": "scene",
+     "at": "المجلسُ",
+     "motion": "out",
+     "src": "draw:najaf",
+     "frame": {
+      "x": 0.5,
+      "y": 0.5,
+      "zoom": 1.2
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "المجلس الأعلى",
+       "x": 0.35,
+       "y": 0.25,
+       "kind": "tag",
+       "at": "المجلسُ"
+      },
+      {
+       "text": "منظمة بدر",
+       "x": 0.65,
+       "y": 0.25,
+       "kind": "tag",
+       "at": "بدر"
+      }
+     ],
+     "fx": "none"
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "عادتْ إلى بغدادَ، ودخلتْ قلبَ السلطةِ.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "in",
+     "src": "draw:hall",
+     "frame": {
+      "x": 0.5,
+      "y": 0.6,
+      "zoom": 1.2
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "قلبُ السلطة",
+       "x": 0.5,
+       "y": 0.2,
+       "kind": "sign",
+       "at": "قلبَ"
+      }
+     ],
+     "fx": "glow"
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "لكنَّ إيرانَ لم تكتفِ بالجيران، بل بحثتْ عن حلفاءَ أبعد.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "out",
+     "src": "draw:map-allies",
+     "frame": {
+      "x": 0.5,
+      "y": 0.5,
+      "zoom": 1
+     },
+     "figures": [
+      {
+       "x": 0.1,
+       "y": 0.9,
+       "h": 0.4,
+       "pose": "explain",
+       "face": "right",
+       "wear": "glasses",
+       "color": "#2f6f8f",
+       "mood": "neutral",
+       "kind": "round",
+       "speaks": true
+      }
+     ],
+     "labels": [],
+     "fx": "none"
+    },
+    {
+     "type": "scene",
+     "at": "حلفاءَ",
+     "motion": "right",
+     "src": "draw:map-allies",
+     "frame": {
+      "x": 0.6,
+      "y": 0.45,
+      "zoom": 1.5
+     },
+     "figures": [],
+     "labels": [],
+     "fx": "glow"
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "روسيا وقّعتْ عامَ ألفٍ وتسعِمئةٍ وخمسةٍ وتسعين على بناءِ مفاعلِ بوشهر.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "in",
+     "src": "draw:map-allies",
+     "frame": {
+      "x": 0.62,
+      "y": 0.35,
+      "zoom": 1.5
+     },
+     "figures": [],
+     "labels": [],
+     "fx": "none"
+    },
+    {
+     "type": "scene",
+     "at": "مفاعلِ",
+     "motion": "in",
+     "src": "draw:bushehr",
+     "frame": {
+      "x": 0.5,
+      "y": 0.55,
+      "zoom": 1.1
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "بوشهر 1995",
+       "x": 0.5,
+       "y": 0.2,
+       "kind": "stamp",
+       "at": "بوشهر"
+      }
+     ],
+     "fx": "none"
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "ورغمَ الضغطِ الأمريكي، لم تتراجعْ موسكو.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "in",
+     "src": "draw:map-allies",
+     "frame": {
+      "x": 0.62,
+      "y": 0.35,
+      "zoom": 1.6
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "ضغطٌ أمريكي",
+       "x": 0.3,
+       "y": 0.2,
+       "kind": "sign",
+       "at": "الضغطِ"
+      }
+     ],
+     "fx": "none"
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "ثم باعتْ لطهرانَ غواصاتِ كيلو، ومنظومةَ تور للدفاعِ الجوي.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "left",
+     "src": "draw:warroom",
+     "frame": {
+      "x": 0.5,
+      "y": 0.55,
+      "zoom": 1.1
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "غواصات كيلو",
+       "x": 0.35,
+       "y": 0.25,
+       "kind": "tag",
+       "at": "غواصاتِ"
+      },
+      {
+       "text": "دفاع تور",
+       "x": 0.7,
+       "y": 0.25,
+       "kind": "tag",
+       "at": "تور"
+      }
+     ],
+     "fx": "none"
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "والصين؟ أكبرُ شريكٍ تجاري لإيران، وأكبرُ مشترٍ لنفطِها.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "right",
+     "src": "draw:map-allies",
+     "frame": {
+      "x": 0.72,
+      "y": 0.45,
+      "zoom": 1.7
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "أكبرُ مشترٍ للنفط",
+       "x": 0.6,
+       "y": 0.2,
+       "kind": "sign",
+       "at": "مشترٍ"
+      }
+     ],
+     "fx": "glow"
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "وقد زوّدتْها بالسلاحِ منذُ ثمانينياتِ القرنِ الماضي.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "out",
+     "src": "draw:war-front",
+     "frame": {
+      "x": 0.5,
+      "y": 0.6,
+      "zoom": 1.2
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "منذ الثمانينات",
+       "x": 0.5,
+       "y": 0.2,
+       "kind": "note",
+       "at": "ثمانينياتِ"
+      }
+     ],
+     "fx": "dust"
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "وكوريا الشمالية؟ منها جاءَ صاروخُ نودونغ، أساسُ شهاب ثلاثة.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "in",
+     "src": "draw:missile-base",
+     "frame": {
+      "x": 0.5,
+      "y": 0.55,
+      "zoom": 1.1
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "نودونغ ← شهاب 3",
+       "x": 0.5,
+       "y": 0.2,
+       "kind": "tag",
+       "at": "نودونغ"
+      }
+     ],
+     "fx": "smoke"
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "وهناك فنزويلا تشافيز، وكوبا.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "left",
+     "src": "draw:map-allies",
+     "frame": {
+      "x": 0.2,
+      "y": 0.6,
+      "zoom": 1.8
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "فنزويلا",
+       "x": 0.25,
+       "y": 0.65,
+       "kind": "tag",
+       "at": "فنزويلا"
+      },
+      {
+       "text": "كوبا",
+       "x": 0.2,
+       "y": 0.45,
+       "kind": "tag",
+       "at": "وكوبا"
+      }
+     ],
+     "fx": "none"
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "أصدقاءُ جمعَهم شيءٌ واحد: رفضُ الهيمنةِ الأمريكية.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "out",
+     "src": "draw:map-allies",
+     "frame": {
+      "x": 0.5,
+      "y": 0.5,
+      "zoom": 1
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "رفضُ الهيمنة",
+       "x": 0.5,
+       "y": 0.15,
+       "kind": "sign",
+       "at": "رفضُ"
+      }
+     ],
+     "fx": "glow"
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "لاحظْ هذا التفصيل: لا حليفَ منهم يشبهُ الآخر.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "in",
+     "src": "draw:study",
+     "frame": {
+      "x": 0.5,
+      "y": 0.6,
+      "zoom": 1
+     },
+     "figures": [
+      {
+       "x": 0.5,
+       "y": 0.9,
+       "h": 0.45,
+       "pose": "point",
+       "face": "front",
+       "wear": "glasses",
+       "color": "#2f6f8f",
+       "mood": "thinking",
+       "kind": "round",
+       "speaks": true,
+       "beats": [
+        {
+         "at": "التفصيل",
+         "pose": "pointup",
+         "mood": "surprised",
+         "mark": "idea"
+        }
+       ]
+      }
+     ],
+     "labels": [],
+     "fx": "none"
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "جمعتْهم المصلحةُ والعداءُ المشترك، لا العقيدةُ ولا اللغة.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "in",
+     "src": "draw:board",
+     "frame": {
+      "x": 0.5,
+      "y": 0.5,
+      "zoom": 1
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "مصلحة + عدوٌّ مشترك",
+       "x": 0.5,
+       "y": 0.4,
+       "kind": "chalk",
+       "at": "المصلحةُ"
+      }
+     ],
+     "fx": "none"
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "هكذا نسجتْ إيرانُ شبكتَها حولَ العالم، خيطًا بعد خيط.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "out",
+     "src": "draw:map-allies",
+     "frame": {
+      "x": 0.5,
+      "y": 0.5,
+      "zoom": 1.1
+     },
+     "figures": [],
+     "labels": [],
+     "fx": "sparks"
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "وحينَ اشتدَّ الخطرُ، كانتْ هذه الخيوطُ كلُّها على الطاولة.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "in",
+     "src": "draw:chess",
+     "frame": {
+      "x": 0.5,
+      "y": 0.55,
+      "zoom": 1.2
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "على الطاولة",
+       "x": 0.5,
+       "y": 0.2,
+       "kind": "sign",
+       "at": "الطاولة"
+      }
+     ],
+     "fx": "none"
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "لكنَّ السؤالَ الأكبر لم يُطرحْ بعد.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "left",
+     "src": "draw:warroom",
+     "frame": {
+      "x": 0.5,
+      "y": 0.55,
+      "zoom": 1
+     },
+     "figures": [],
+     "labels": [],
+     "fx": "none"
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "ماذا حدثَ حين وصلتْ هذه الشبكةُ إلى لحظةِ الاختبارِ الحقيقي؟",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "in",
+     "src": "draw:warroom",
+     "frame": {
+      "x": 0.5,
+      "y": 0.6,
+      "zoom": 1.5
+     },
+     "figures": [],
+     "labels": [],
+     "fx": "glow"
+    },
+    {
+     "type": "scene",
+     "at": "الشبكةُ",
+     "motion": "in",
+     "src": "draw:map-allies",
+     "frame": {
+      "x": 0.5,
+      "y": 0.5,
+      "zoom": 1.2
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "الاختبار الحقيقي",
+       "x": 0.5,
+       "y": 0.2,
+       "kind": "sign",
+       "at": "الاختبارِ"
+      }
+     ],
+     "fx": "glow"
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "هذا ما يرويهِ الفصلُ الأخير.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "out",
+     "src": "draw:map-allies",
+     "frame": {
+      "x": 0.5,
+      "y": 0.5,
+      "zoom": 1
+     },
+     "figures": [],
+     "labels": [],
+     "fx": "glow"
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "في تموزَ ألفين وستة، اشتعلتِ الحدودُ بين لبنانَ وإسرائيل.",
+   "chapter": "2006",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "in",
+     "src": "draw:lebanon-2006",
+     "frame": {
+      "x": 0.5,
+      "y": 0.5,
+      "zoom": 1.2
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "تموز 2006",
+       "x": 0.5,
+       "y": 0.2,
+       "kind": "sign",
+       "at": "تموزَ"
+      }
+     ],
+     "fx": "smoke",
+     "photos": []
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "ثلاثةٌ وثلاثونَ يومًا من القصفِ، وحزبُ اللهِ ما زالَ واقفًا في الميدان.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "left",
+     "src": "draw:map-axis",
+     "frame": {
+      "x": 0.5,
+      "y": 0.5,
+      "zoom": 1.3
+     },
+     "figures": [
+      {
+       "x": 0.88,
+       "y": 0.9,
+       "h": 0.4,
+       "pose": "explain",
+       "face": "left",
+       "wear": "glasses",
+       "color": "#2f6f8f",
+       "mood": "determined",
+       "kind": "round",
+       "speaks": true
+      }
+     ],
+     "labels": [
+      {
+       "text": "33 يومًا",
+       "x": 0.5,
+       "y": 0.2,
+       "kind": "stamp",
+       "at": "ثلاثةٌ"
+      }
+     ],
+     "fx": "none",
+     "photos": []
+    },
+    {
+     "type": "scene",
+     "at": "وحزبُ",
+     "motion": "right",
+     "src": "draw:south-lebanon",
+     "frame": {
+      "x": 0.5,
+      "y": 0.5,
+      "zoom": 1.2
+     },
+     "figures": [],
+     "labels": [],
+     "fx": "dust",
+     "photos": []
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "انتهتِ الحربُ، ولم تتحقّقْ أهدافُ إسرائيل. خرجَ الحزبُ غيرَ مهزوم.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "out",
+     "src": "draw:lebanon-2006",
+     "frame": {
+      "x": 0.3,
+      "y": 0.6,
+      "zoom": 1.5
+     },
+     "figures": [],
+     "labels": [],
+     "fx": "glow",
+     "photos": []
+    },
+    {
+     "type": "scene",
+     "at": "خرجَ",
+     "motion": "in",
+     "src": "draw:south-lebanon",
+     "frame": {
+      "x": 0.7,
+      "y": 0.5,
+      "zoom": 1.4
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "غيرُ مهزوم",
+       "x": 0.5,
+       "y": 0.25,
+       "kind": "sign",
+       "at": "خرجَ"
+      }
+     ],
+     "fx": "glow",
+     "photos": []
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "وفي ديسمبرَ من العامِ نفسِه، اجتمعَ مجلسُ الأمنِ في نيويورك.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "in",
+     "src": "draw:hall",
+     "frame": {
+      "x": 0.5,
+      "y": 0.5,
+      "zoom": 1.1
+     },
+     "figures": [
+      {
+       "x": 0.3,
+       "y": 0.9,
+       "h": 0.4,
+       "pose": "talk",
+       "face": "right",
+       "wear": "suit",
+       "color": "#555555",
+       "mood": "neutral",
+       "kind": "round"
+      },
+      {
+       "x": 0.7,
+       "y": 0.9,
+       "h": 0.4,
+       "pose": "talk",
+       "face": "left",
+       "wear": "suit",
+       "color": "#444444",
+       "mood": "neutral",
+       "kind": "round"
+      }
+     ],
+     "labels": [],
+     "fx": "none",
+     "photos": []
+    },
+    {
+     "type": "scene",
+     "at": "اجتمعَ",
+     "motion": "right",
+     "src": "draw:hall",
+     "frame": {
+      "x": 0.8,
+      "y": 0.6,
+      "zoom": 1.6
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "مجلس الأمن",
+       "x": 0.5,
+       "y": 0.2,
+       "kind": "sign",
+       "at": "مجلسُ"
+      }
+     ],
+     "fx": "none",
+     "photos": []
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "في الثالثِ والعشرين منه، صدرَ القرارُ ألفٌ وسبعُمئةٍ وسبعةٌ وثلاثون.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "in",
+     "src": "draw:hall",
+     "frame": {
+      "x": 0.3,
+      "y": 0.5,
+      "zoom": 1.5
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "23 ديسمبر 2006",
+       "x": 0.5,
+       "y": 0.2,
+       "kind": "sign",
+       "at": "الثالثِ"
+      }
+     ],
+     "fx": "none",
+     "photos": []
+    },
+    {
+     "type": "scene",
+     "at": "صدرَ",
+     "motion": "out",
+     "src": "draw:hall",
+     "frame": {
+      "x": 0.6,
+      "y": 0.55,
+      "zoom": 1.3
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "قرار 1737",
+       "x": 0.5,
+       "y": 0.3,
+       "kind": "stamp",
+       "at": "القرارُ"
+      }
+     ],
+     "fx": "sparks",
+     "photos": []
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "كانتْ أولى عقوباتِ الأممِ المتحدةِ على البرنامجِ النوويِّ الإيراني.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "left",
+     "src": "draw:bushehr",
+     "frame": {
+      "x": 0.5,
+      "y": 0.5,
+      "zoom": 1.2
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "أولى العقوبات الأممية",
+       "x": 0.5,
+       "y": 0.2,
+       "kind": "sign",
+       "at": "أولى"
+      }
+     ],
+     "fx": "none",
+     "photos": []
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "وبعد أسبوعٍ واحد، جاءَ فجرُ الثلاثين من ديسمبر.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "in",
+     "src": "draw:courtroom",
+     "frame": {
+      "x": 0.5,
+      "y": 0.5,
+      "zoom": 1.3
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "30 ديسمبر 2006",
+       "x": 0.5,
+       "y": 0.2,
+       "kind": "stamp",
+       "at": "الثلاثين"
+      }
+     ],
+     "fx": "dust",
+     "photos": []
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "كانَ صباحَ عيدِ الأضحى، وصدّامُ على المشنقة.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "in",
+     "src": "draw:courtroom",
+     "frame": {
+      "x": 0.5,
+      "y": 0.7,
+      "zoom": 1.7
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "صباحُ عيدِ الأضحى",
+       "x": 0.5,
+       "y": 0.2,
+       "kind": "sign",
+       "at": "صباحَ"
+      }
+     ],
+     "fx": "dust",
+     "photos": []
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "صدّامُ الذي قصفَ سردشتَ بالغازِ، انتهى على حبلِ المشنقة.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "out",
+     "src": "draw:sardasht",
+     "frame": {
+      "x": 0.5,
+      "y": 0.6,
+      "zoom": 1.3
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "سردشت",
+       "x": 0.5,
+       "y": 0.2,
+       "kind": "tag",
+       "at": "سردشتَ"
+      }
+     ],
+     "fx": "dust",
+     "photos": []
+    },
+    {
+     "type": "scene",
+     "at": "انتهى",
+     "motion": "in",
+     "src": "draw:courtroom",
+     "frame": {
+      "x": 0.5,
+      "y": 0.5,
+      "zoom": 1.4
+     },
+     "figures": [],
+     "labels": [],
+     "fx": "none",
+     "photos": [
+      {
+       "wiki": "Saddam Hussein",
+       "caption": "صدام حسين",
+       "x": 0.5,
+       "y": 0.45,
+       "w": 0.3,
+       "style": "frame",
+       "tint": "bw",
+       "at": "انتهى"
+      }
+     ]
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "أرادَ أن يُسقطَ الجمهوريةَ، فسقطَ هو... وبقيتِ الجمهورية.",
+   "pause": 0.5,
+   "shots": [
+    {
+     "type": "assemble",
+     "country": "IR",
+     "fillAt": "وبقيتِ"
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "فكيفَ تبقى دولةٌ واقفةً حين تفقدُ قائدَها؟",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "in",
+     "src": "draw:funeral-1989",
+     "frame": {
+      "x": 0.5,
+      "y": 0.5,
+      "zoom": 1.2
+     },
+     "figures": [],
+     "labels": [],
+     "fx": "none",
+     "photos": []
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "الجوابُ هو القصةُ كلُّها التي رويناها للتوّ.",
+   "shots": [
+    {
+     "type": "timeline",
+     "events": [
+      {
+       "date": "1953",
+       "label": "انقلاب",
+       "at": "القصةُ"
+      },
+      {
+       "date": "680",
+       "label": "كربلاء",
+       "at": "رويناها"
+      },
+      {
+       "date": "1979",
+       "label": "الثورة",
+       "at": "للتوّ"
+      }
+     ]
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "عرشٌ بناهُ الأجانب، ثم كربلاءُ التي لم تغبْ عن الشوارع.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "left",
+     "src": "draw:shah-palace",
+     "frame": {
+      "x": 0.5,
+      "y": 0.5,
+      "zoom": 1.2
+     },
+     "figures": [],
+     "labels": [],
+     "fx": "glow",
+     "photos": []
+    },
+    {
+     "type": "scene",
+     "at": "كربلاءُ",
+     "motion": "in",
+     "src": "draw:karbala-burning",
+     "frame": {
+      "x": 0.5,
+      "y": 0.5,
+      "zoom": 1.2
+     },
+     "figures": [],
+     "labels": [],
+     "fx": "smoke",
+     "photos": []
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "ثم ثورةٌ، وثمانُ سنواتٍ من الحرب، وحصارٌ لم يتوقفْ.",
+   "shots": [
+    {
+     "type": "photo",
+     "wiki": "Iranian revolution",
+     "motion": "right"
+    },
+    {
+     "type": "photo",
+     "at": "سنواتٍ",
+     "wiki": "Iran–Iraq War",
+     "tint": "sepia",
+     "motion": "in"
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "شعبٌ عرفَ أنَّ الكرامةَ لا تُشترى، ولا تُباع.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "out",
+     "src": "draw:ashura-tehran",
+     "frame": {
+      "x": 0.5,
+      "y": 0.5,
+      "zoom": 1.3
+     },
+     "figures": [],
+     "labels": [],
+     "fx": "none",
+     "photos": []
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "وكلُّ هذا يختصرُهُ نداءٌ واحدٌ: هيهاتَ منّا الذلّة.",
+   "shots": [
+    {
+     "type": "flag",
+     "country": "IR"
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "هذا هو سرُّ البقاء... وهذا هو الجوابُ.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "in",
+     "src": "draw:study",
+     "frame": {
+      "x": 0.5,
+      "y": 0.5,
+      "zoom": 1.2
+     },
+     "figures": [
+      {
+       "x": 0.5,
+       "y": 0.9,
+       "h": 0.45,
+       "pose": "point",
+       "face": "front",
+       "wear": "glasses",
+       "color": "#2f6f8f",
+       "mood": "determined",
+       "kind": "round",
+       "speaks": true
+      }
+     ],
+     "labels": [
+      {
+       "text": "هيهات منّا الذلّة",
+       "x": 0.5,
+       "y": 0.2,
+       "kind": "plaque",
+       "at": "سرُّ"
+      }
+     ],
+     "fx": "glow",
+     "photos": []
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "لكنَّ القصةَ لم تنتهِ بعد.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "in",
+     "src": "draw:map-iran",
+     "frame": {
+      "x": 0.5,
+      "y": 0.5,
+      "zoom": 1.4
+     },
+     "figures": [],
+     "labels": [],
+     "fx": "none",
+     "photos": []
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "في الجزءِ الثاني: من ألفين وستة، إلى حربِ ألفين وستة وعشرين.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "in",
+     "src": "draw:tehran-2026",
+     "frame": {
+      "x": 0.5,
+      "y": 0.5,
+      "zoom": 1.2
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "2006 ← 2026",
+       "x": 0.5,
+       "y": 0.2,
+       "kind": "sign",
+       "at": "ألفين"
+      }
+     ],
+     "fx": "sparks",
      "photos": []
     }
    ],

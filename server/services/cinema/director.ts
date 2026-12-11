@@ -247,5 +247,5 @@ ${backdrops.map(b => `${b.id}: ${JSON.stringify(b.draw)}`).join("\n")}` : ""}`;
   const music = (CINEMA_MUSIC as readonly string[]).includes(String(outline.music)) ? outline.music : "calm";
   const grade = outline.grade === "cold" ? "cold" : "warm";
   const illustrated = !!o.series && ILLUSTRATED_SERIES.includes(o.series);
-  return cinemaScriptSchema.parse({ title: String(outline.title || "Untitled").slice(0, 160), format: o.format, lang: o.lang, music, grade, ...(illustrated ? { look: "illustrated", backdrops: backdrops.slice(0, 300) } : {}), lines: lines.slice(0, 600), hold: 2 });
+  return cinemaScriptSchema.parse({ title: String(outline.title || "Untitled").slice(0, 160), format: o.format, lang: o.lang, music, grade, ...(illustrated ? { look: "illustrated", backdrops: backdrops.slice(0, 300) } : {}), lines: lines.slice(0, 1200), hold: 2 });
 }

@@ -233,7 +233,7 @@ export const cinemaScriptSchema = z.object({
     pause: z.number().min(0).max(2).optional(),
     shots: z.array(shotSchema).max(3).default([]),
     texts: z.array(textSchema).max(6).default([]),
-  })).min(1).max(600),
+  })).min(1).max(1200),
   hold: z.number().min(0).max(4).default(1.3),
 });
 export type CinemaScript = z.infer<typeof cinemaScriptSchema>;
