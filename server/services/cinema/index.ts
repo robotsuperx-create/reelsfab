@@ -511,10 +511,10 @@ export async function voiceTrack(dir: string, files: string[], starts: number[],
       parts.push(`[${k}:a]aformat=sample_fmts=fltp:sample_rates=48000:channel_layouts=stereo,adelay=${ms}|${ms},apad=whole_dur=${duration}[v${k}]`);
     });
     parts.push(`${part.map((_, k) => `[v${k}]`).join("")}amix=inputs=${part.length}:normalize=0[out]`);
-    const script = join(dir, `voice${g}.txt`);
-    await writeFile(script, parts.join(";\n"));
+    // 60 lines keep the command near 12 KB, well under Windows' 32 KB (and no filter-script option, whose
+    // spelling differs between ffmpeg 6 and 7+).
     const out = join(dir, `voice${g}.wav`);
-    await run("ffmpeg", ["-y", "-v", "error", ...inputs, "-filter_complex_script", script, "-map", "[out]", "-c:a", "pcm_f32le", "-ar", "48000", out], { maxBuffer: 16 * 1024 * 1024 });
+    await run("ffmpeg", ["-y", "-v", "error", ...inputs, "-filter_complex", parts.join(";"), "-map", "[out]", "-c:a", "pcm_f32le", "-ar", "48000", out], { maxBuffer: 16 * 1024 * 1024 });
     groups.push(out);
   }
   if (groups.length === 1) return groups[0];
