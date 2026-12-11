@@ -106,6 +106,8 @@ function runPy(file: string, payload: unknown, timeoutMs: number) {
     p.stderr.on("data", d => { e += d; });
     p.on("error", err => { clearTimeout(timer); rej(err); });
     p.on("close", c => { clearTimeout(timer); c === 0 ? res(o) : rej(new Error(e.slice(-400) || `${file} ${c}`)); });
+    // A child that dies at start (python missing from PATH) must fail this step, not crash the whole render.
+    p.stdin.on("error", () => { /* reported by "error"/"close" */ });
     p.stdin.end(Buffer.from(JSON.stringify(payload), "utf8"));
   });
 }
@@ -158,6 +160,7 @@ async function voiceLines(script: CinemaScript, dir: string): Promise<{ timings:
       p.stderr.on("data", d => { e += d; });
       p.on("error", rej);
       p.on("close", c => (c === 0 ? res(o) : rej(new Error(e.slice(-400) || `tts ${c}`))));
+      p.stdin.on("error", () => { /* reported by "error"/"close" */ });
       p.stdin.end(Buffer.from(JSON.stringify({ voice: script.voice || (script.lang === "en" ? "en-US-AndrewNeural" : "ar-SA-HamedNeural"), rate: "+2%", pitch: "-5Hz", lines: script.lines.map(l => l.say), out: dir }), "utf8"));
     });
     const words = JSON.parse(out) as { words: { w: string; s: number; d: number }[] }[];
