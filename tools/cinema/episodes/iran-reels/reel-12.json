@@ -1,0 +1,536 @@
+{
+ "title": "أسرار السفارة الممزقة",
+ "format": "9:16",
+ "lang": "ar",
+ "music": "epic",
+ "grade": "warm",
+ "look": "illustrated",
+ "backdrops": [
+  {
+   "id": "map-iran",
+   "draw": {
+    "kind": "map",
+    "time": "day",
+    "region": "middle-east",
+    "highlight": [
+     {
+      "country": "Iran",
+      "color": "#b3362c"
+     }
+    ]
+   }
+  },
+  {
+   "id": "office",
+   "draw": {
+    "kind": "office",
+    "time": "day",
+    "style": "western"
+   }
+  },
+  {
+   "id": "oilfield",
+   "draw": {
+    "kind": "oilfield",
+    "time": "dusk"
+   }
+  },
+  {
+   "id": "scales",
+   "draw": {
+    "kind": "scales",
+    "time": "day"
+   }
+  },
+  {
+   "id": "us-embassy",
+   "draw": {
+    "kind": "custom",
+    "time": "day",
+    "prompt": "The United States embassy compound in Tehran in 1979: a long brick building behind a high wall with a locked iron gate, trees, banners without letters hanging on the wall, shredded paper strips in the yard"
+   }
+  },
+  {
+   "id": "shredded-docs",
+   "draw": {
+    "kind": "custom",
+    "time": "night",
+    "prompt": "A table covered with thousands of shredded paper strips being reassembled into pages, glue, magnifying glass, a desk lamp, piles of bound volumes"
+   }
+  },
+  {
+   "id": "board",
+   "draw": {
+    "kind": "classroom",
+    "time": "day"
+   }
+  }
+ ],
+ "lines": [
+  {
+   "say": "هل يمكنُ إحياءُ سرٍّ مُمزَّقٍ إلى آلافِ الشرائط؟",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "in",
+     "src": "draw:shredded-docs",
+     "frame": {
+      "x": 0.5,
+      "y": 0.6,
+      "zoom": 1.5
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "سرٌّ ممزَّق",
+       "x": 0.5,
+       "y": 0.3,
+       "kind": "stamp",
+       "at": "سرٍّ"
+      }
+     ],
+     "fx": "none",
+     "photos": []
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "قبلَ اقتحامِ الطلابِ، كان الموظفونَ الأمريكيون يمزّقون الأوراقَ بلا توقف.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "left",
+     "src": "draw:us-embassy",
+     "frame": {
+      "x": 0.5,
+      "y": 0.6,
+      "zoom": 1.3
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "السفارة الأمريكية - طهران",
+       "x": 0.5,
+       "y": 0.2,
+       "kind": "tag",
+       "at": "قبلَ"
+      }
+     ],
+     "fx": "dust",
+     "photos": []
+    },
+    {
+     "type": "photo",
+     "at": "يمزّقون",
+     "query": "paper shredder shredded documents",
+     "motion": "in"
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "آلاتُ التقطيعِ دارتْ ساعات... وظنّوا أنَّ الأسرارَ ماتت.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "right",
+     "src": "draw:office",
+     "frame": {
+      "x": 0.4,
+      "y": 0.7,
+      "zoom": 1.6
+     },
+     "figures": [
+      {
+       "x": 0.5,
+       "y": 0.9,
+       "h": 0.4,
+       "pose": "think",
+       "face": "front",
+       "wear": "suit",
+       "color": "#5a6270",
+       "mood": "smug",
+       "look": "down",
+       "kind": "round",
+       "beats": [
+        {
+         "at": "ماتت",
+         "mood": "smug",
+         "head": "nod"
+        }
+       ]
+      }
+     ],
+     "labels": [],
+     "fx": "sparks",
+     "photos": []
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "لكنَّ الطلابَ جلسوا إلى الطاولات، وجمعوا الشرائطَ شريطًا شريطًا.",
+   "shots": [
+    {
+     "type": "photo",
+     "query": "magnifying glass over paper documents",
+     "motion": "in"
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "أسابيعُ من الصبرِ، ومكبّراتٌ وغراء، حتى عادتِ الصفحاتُ تنطق.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "right",
+     "src": "draw:shredded-docs",
+     "frame": {
+      "x": 0.35,
+      "y": 0.7,
+      "zoom": 2
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "أسابيع من الصبر",
+       "x": 0.5,
+       "y": 0.3,
+       "kind": "note",
+       "at": "أسابيعُ"
+      }
+     ],
+     "fx": "none",
+     "photos": []
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "ثم طبعوها في عشراتِ المجلدات، وسمّوها: «وكرُ التجسس».",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "in",
+     "src": "draw:board",
+     "frame": {
+      "x": 0.5,
+      "y": 0.5,
+      "zoom": 1.3
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "عشرات المجلدات",
+       "x": 0.5,
+       "y": 0.35,
+       "kind": "note",
+       "at": "عشراتِ"
+      }
+     ],
+     "fx": "none",
+     "photos": []
+    },
+    {
+     "type": "document",
+     "at": "وكرُ",
+     "date": "",
+     "title": "وكر التجسس",
+     "lines": [
+      "عشرات المجلدات",
+      "من أوراقِ السفارة"
+     ],
+     "stamp": "وثائق",
+     "stampAt": "التجسس"
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "وثائقُ تكشفُ كيف تجسّستِ السفارةُ على إيرانَ وعلى المنطقةِ كلِّها.",
+   "shots": [
+    {
+     "type": "globe",
+     "country": "IR",
+     "dive": true,
+     "satellite": true
+    },
+    {
+     "type": "scene",
+     "at": "المنطقةِ",
+     "motion": "out",
+     "src": "draw:map-iran",
+     "frame": {
+      "x": 0.55,
+      "y": 0.55,
+      "zoom": 1.7
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "المنطقة كلّها",
+       "x": 0.5,
+       "y": 0.3,
+       "kind": "tag",
+       "at": "المنطقةِ"
+      }
+     ],
+     "fx": "none",
+     "photos": []
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "لاحظْ هذا التفصيل: الدليلُ لم يأتِ من خصومِهم.",
+   "shots": [
+    {
+     "type": "document",
+     "date": "1979",
+     "title": "وثائق السفارة",
+     "lines": [
+      "الدليل",
+      "ليس من الخصوم"
+     ],
+     "stamp": "دليل",
+     "stampAt": "الدليلُ",
+     "redact": [
+      1
+     ],
+     "redactAt": "خصومِهم"
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "بل من أوراقِهم هم.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "in",
+     "src": "draw:shredded-docs",
+     "frame": {
+      "x": 0.4,
+      "y": 0.6,
+      "zoom": 1.9
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "من أوراقهم هم",
+       "x": 0.5,
+       "y": 0.35,
+       "kind": "stamp",
+       "at": "أوراقِهم"
+      }
+     ],
+     "fx": "sparks",
+     "photos": []
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "أما واشنطن، فلم تردَّ بالحجةِ، بل بالعقوبات.",
+   "shots": [
+    {
+     "type": "newspaper",
+     "masthead": "الصحيفة اليومية",
+     "headline": "واشنطن تردّ بالعقوبات",
+     "sub": "لا حجّة، بل عقوبات",
+     "date": "نوفمبر 1979",
+     "highlightAt": "بالعقوبات"
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "في نوفمبرَ عامَ تسعةٍ وسبعين، جمّدَ الرئيسُ كارتر نحوَ اثني عشرَ مليارَ دولار.",
+   "shots": [
+    {
+     "type": "photo",
+     "wiki": "Jimmy Carter",
+     "motion": "in",
+     "focusY": 0.3
+    },
+    {
+     "type": "scene",
+     "at": "نحوَ",
+     "motion": "left",
+     "src": "draw:office",
+     "frame": {
+      "x": 0.5,
+      "y": 0.6,
+      "zoom": 1.4
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "12 مليار دولار مجمّدة",
+       "x": 0.5,
+       "y": 0.3,
+       "kind": "stamp",
+       "at": "اثني"
+      }
+     ],
+     "fx": "none",
+     "photos": []
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "كانت أموالَ إيرانَ في البنوكِ الأمريكية، فصارتْ بلا صاحبٍ يصلُ إليها.",
+   "shots": [
+    {
+     "type": "globe",
+     "country": "IR",
+     "arcsFrom": [
+      "US"
+     ],
+     "arcsAt": "البنوكِ",
+     "highlight": [
+      {
+       "country": "US",
+       "color": "red"
+      }
+     ]
+    },
+    {
+     "type": "scene",
+     "at": "فصارتْ",
+     "motion": "in",
+     "src": "draw:map-iran",
+     "frame": {
+      "x": 0.55,
+      "y": 0.55,
+      "zoom": 1.8
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "أموال إيران",
+       "x": 0.5,
+       "y": 0.3,
+       "kind": "tag",
+       "at": "فصارتْ"
+      }
+     ],
+     "fx": "none",
+     "photos": []
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "ثم أوقفَ شراءَ نفطِها، فانقطعَ شريانٌ كاملٌ عن اقتصادِ البلاد.",
+   "shots": [
+    {
+     "type": "photo",
+     "query": "oil refinery flame at dusk",
+     "motion": "right"
+    },
+    {
+     "type": "scene",
+     "at": "فانقطعَ",
+     "motion": "out",
+     "src": "draw:oilfield",
+     "frame": {
+      "x": 0.5,
+      "y": 0.65,
+      "zoom": 1.4
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "النفط توقّف",
+       "x": 0.5,
+       "y": 0.3,
+       "kind": "stamp",
+       "at": "فانقطعَ"
+      }
+     ],
+     "fx": "smoke",
+     "photos": []
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "وفي أبريلَ عامَ ثمانين، قطعتْ أمريكا علاقاتِها بإيرانَ نهائيًّا.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "in",
+     "src": "draw:board",
+     "frame": {
+      "x": 0.5,
+      "y": 0.5,
+      "zoom": 1.3
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "1980 = قطيعة",
+       "x": 0.5,
+       "y": 0.4,
+       "kind": "note",
+       "at": "أبريلَ"
+      }
+     ],
+     "fx": "none",
+     "photos": []
+    },
+    {
+     "type": "timeline",
+     "at": "قطعتْ",
+     "events": [
+      {
+       "date": "1979",
+       "label": "تجميد الأموال",
+       "at": "قطعتْ"
+      },
+      {
+       "date": "1980",
+       "label": "قطع العلاقات",
+       "at": "نهائيًّا"
+      }
+     ]
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "القصةُ كاملةً في حلقةِ: هيهات منّا الذلّة.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "out",
+     "src": "draw:us-embassy",
+     "frame": {
+      "x": 0.5,
+      "y": 0.6,
+      "zoom": 1.4
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "هيهات منّا الذلّة",
+       "x": 0.5,
+       "y": 0.3,
+       "kind": "plaque",
+       "sub": "الحلقة الكاملة",
+       "at": "هيهات"
+      }
+     ],
+     "fx": "glow",
+     "photos": []
+    }
+   ],
+   "texts": []
+  }
+ ],
+ "hold": 2
+}

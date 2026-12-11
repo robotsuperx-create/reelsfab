@@ -1,0 +1,646 @@
+{
+ "title": "فخّ الرمال: كيف سقط صدام في الكويت",
+ "format": "9:16",
+ "lang": "ar",
+ "music": "epic",
+ "grade": "warm",
+ "look": "illustrated",
+ "backdrops": [
+  {
+   "id": "map-iran-iraq",
+   "draw": {
+    "kind": "map",
+    "time": "day",
+    "region": "middle-east",
+    "highlight": [
+     {
+      "country": "Iran",
+      "color": "#2f7a4f"
+     },
+     {
+      "country": "Iraq",
+      "color": "#b3362c"
+     }
+    ]
+   }
+  },
+  {
+   "id": "map-kuwait",
+   "draw": {
+    "kind": "map",
+    "time": "day",
+    "region": "gulf",
+    "highlight": [
+     {
+      "country": "Iraq",
+      "color": "#b3362c"
+     },
+     {
+      "country": "Kuwait",
+      "color": "#c9a227"
+     },
+     {
+      "country": "Iran",
+      "color": "#2f7a4f"
+     }
+    ]
+   }
+  },
+  {
+   "id": "warroom",
+   "draw": {
+    "kind": "warroom",
+    "time": "night"
+   }
+  },
+  {
+   "id": "office",
+   "draw": {
+    "kind": "office",
+    "time": "day",
+    "style": "western"
+   }
+  },
+  {
+   "id": "oilfield",
+   "draw": {
+    "kind": "oilfield",
+    "time": "dusk"
+   }
+  },
+  {
+   "id": "shatt",
+   "draw": {
+    "kind": "custom",
+    "time": "dusk",
+    "prompt": "The Shatt al-Arab waterway at dusk: a wide river between palm groves on both banks, oil tanks of a refinery on one side, small boats, a border watchtower"
+   }
+  },
+  {
+   "id": "war-front",
+   "draw": {
+    "kind": "custom",
+    "time": "dusk",
+    "prompt": "The Iran-Iraq war front in 1982: trenches and sandbags across a flat plain, palm trees with broken tops, a destroyed tank, barbed wire, smoke on the horizon"
+   }
+  },
+  {
+   "id": "rumaila",
+   "draw": {
+    "kind": "custom",
+    "time": "day",
+    "prompt": "The Rumaila oil field on the Iraq-Kuwait border: oil wells and pumpjacks in flat desert, a border fence with a watchtower, pipelines"
+   }
+  },
+  {
+   "id": "kuwait-1990",
+   "draw": {
+    "kind": "custom",
+    "time": "dusk",
+    "prompt": "Kuwait City in August 1990: the Kuwait Towers by the sea, tanks on the coastal road, smoke rising from oil fires on the horizon"
+   }
+  },
+  {
+   "id": "tikrit-hole",
+   "draw": {
+    "kind": "custom",
+    "time": "night",
+    "prompt": "A farm near Tikrit at night in December 2003: palm trees, a small mud hut, a narrow hidden hole in the ground with its foam lid pushed aside, flashlight beams"
+   }
+  },
+  {
+   "id": "board",
+   "draw": {
+    "kind": "classroom",
+    "time": "day"
+   }
+  }
+ ],
+ "lines": [
+  {
+   "say": "ثمانُ سنواتٍ من الحرب، وخرجَ صدّامُ منها بلا شيء.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "in",
+     "src": "draw:war-front",
+     "frame": {
+      "x": 0.5,
+      "y": 0.6,
+      "zoom": 1.4
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "ثمانُ سنوات... بلا شيء",
+       "x": 0.5,
+       "y": 0.25,
+       "kind": "sign",
+       "at": "ثمانُ"
+      }
+     ],
+     "fx": "smoke",
+     "photos": [
+      {
+       "wiki": "Saddam Hussein",
+       "caption": "صدام حسين",
+       "x": 0.5,
+       "y": 0.55,
+       "w": 0.45,
+       "style": "frame",
+       "tint": "bw",
+       "at": "صدّامُ"
+      }
+     ]
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "لا شطَّ العرب، ولا شبرًا واحدًا من أرضِ إيران.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "left",
+     "src": "draw:shatt",
+     "frame": {
+      "x": 0.5,
+      "y": 0.6,
+      "zoom": 1.3
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "شطّ العرب",
+       "x": 0.5,
+       "y": 0.3,
+       "kind": "tag",
+       "to": {
+        "x": 0.5,
+        "y": 0.6
+       },
+       "at": "شطَّ"
+      }
+     ],
+     "fx": "none",
+     "photos": []
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "وعليهِ ديونٌ تقاربُ ثمانينَ مليارَ دولار.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "in",
+     "src": "draw:board",
+     "frame": {
+      "x": 0.5,
+      "y": 0.5,
+      "zoom": 1.2
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "80 مليار دولار",
+       "x": 0.5,
+       "y": 0.4,
+       "kind": "note",
+       "at": "ثمانينَ"
+      }
+     ],
+     "fx": "none",
+     "photos": []
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "ظنَّ أنَّ أمريكا مدينةٌ له، فجاءَ يطلبُ الأجر.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "in",
+     "src": "draw:warroom",
+     "frame": {
+      "x": 0.5,
+      "y": 0.6,
+      "zoom": 1.3
+     },
+     "figures": [
+      {
+       "x": 0.5,
+       "y": 0.9,
+       "h": 0.45,
+       "pose": "point",
+       "face": "front",
+       "wear": "cap",
+       "color": "#6b6b3a",
+       "mood": "angry",
+       "kind": "round",
+       "beats": [
+        {
+         "at": "يطلبُ",
+         "pose": "arms",
+         "mood": "determined"
+        }
+       ]
+      }
+     ],
+     "labels": [],
+     "fx": "none",
+     "photos": []
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "ثم جاءتْه ضربةٌ أخرى من حقلِ الرميلةِ.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "right",
+     "src": "draw:rumaila",
+     "frame": {
+      "x": 0.5,
+      "y": 0.6,
+      "zoom": 1.4
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "حقل الرميلة",
+       "x": 0.5,
+       "y": 0.3,
+       "kind": "sign",
+       "at": "الرميلةِ"
+      }
+     ],
+     "fx": "dust",
+     "photos": []
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "الكويتُ تُغرقُ السوقَ بالنفط، فينهارُ السعر.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "out",
+     "src": "draw:oilfield",
+     "frame": {
+      "x": 0.5,
+      "y": 0.6,
+      "zoom": 1.4
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "انهيار السعر",
+       "x": 0.5,
+       "y": 0.28,
+       "kind": "stamp",
+       "at": "فينهارُ"
+      }
+     ],
+     "fx": "fire",
+     "photos": []
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "ويُشتبهُ أنها كانتْ تسرقُ نفطَه بالحفرِ المائل.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "in",
+     "src": "draw:rumaila",
+     "frame": {
+      "x": 0.4,
+      "y": 0.7,
+      "zoom": 1.8
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "حفرٌ مائل",
+       "x": 0.5,
+       "y": 0.3,
+       "kind": "note",
+       "at": "المائل"
+      }
+     ],
+     "fx": "dust",
+     "photos": []
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "الخامسُ والعشرونَ من تموز، عامَ ألفٍ وتسعِمئةٍ وتسعين.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "in",
+     "src": "draw:office",
+     "frame": {
+      "x": 0.5,
+      "y": 0.6,
+      "zoom": 1.3
+     },
+     "figures": [
+      {
+       "x": 0.35,
+       "y": 0.9,
+       "h": 0.42,
+       "pose": "sit",
+       "face": "right",
+       "wear": "suit",
+       "color": "#7a3b5a",
+       "mood": "neutral",
+       "kind": "round"
+      },
+      {
+       "x": 0.65,
+       "y": 0.9,
+       "h": 0.42,
+       "pose": "sit",
+       "face": "left",
+       "wear": "cap",
+       "color": "#6b6b3a",
+       "mood": "smug",
+       "kind": "round"
+      }
+     ],
+     "labels": [
+      {
+       "text": "25 تموز 1990",
+       "x": 0.5,
+       "y": 0.2,
+       "kind": "sign",
+       "at": "تموز"
+      }
+     ],
+     "fx": "none",
+     "photos": []
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "السفيرةُ غلاسبي تقولُ: لا رأيَ لأمريكا في الخلافاتِ العربية.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "in",
+     "src": "draw:office",
+     "frame": {
+      "x": 0.35,
+      "y": 0.6,
+      "zoom": 1.7
+     },
+     "figures": [
+      {
+       "x": 0.4,
+       "y": 0.9,
+       "h": 0.45,
+       "pose": "talk",
+       "face": "right",
+       "wear": "suit",
+       "color": "#7a3b5a",
+       "say": "لا رأيَ لنا",
+       "sayAt": "لا",
+       "mood": "neutral",
+       "kind": "round"
+      }
+     ],
+     "labels": [],
+     "fx": "none",
+     "photos": [
+      {
+       "wiki": "April Glaspie",
+       "caption": "السفيرة إبريل غلاسبي",
+       "x": 0.65,
+       "y": 0.35,
+       "w": 0.35,
+       "style": "polaroid",
+       "tint": "bw",
+       "at": "السفيرةُ"
+      }
+     ]
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "سمعَ صدّامُ ما أرادَ: إنه ضوءٌ أخضر.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "in",
+     "src": "draw:warroom",
+     "frame": {
+      "x": 0.5,
+      "y": 0.6,
+      "zoom": 1.4
+     },
+     "figures": [
+      {
+       "x": 0.5,
+       "y": 0.9,
+       "h": 0.45,
+       "pose": "pointup",
+       "face": "front",
+       "wear": "cap",
+       "color": "#6b6b3a",
+       "mood": "smug",
+       "kind": "round"
+      }
+     ],
+     "labels": [
+      {
+       "text": "ضوءٌ أخضر",
+       "x": 0.5,
+       "y": 0.25,
+       "kind": "stamp",
+       "at": "أخضر"
+      }
+     ],
+     "fx": "glow",
+     "photos": []
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "وفي الثاني من آب، اجتاحتْ دباباتُه الكويت. في ساعاتٍ سقطتْ دولة.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "left",
+     "src": "draw:kuwait-1990",
+     "frame": {
+      "x": 0.5,
+      "y": 0.6,
+      "zoom": 1.3
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "2 آب 1990",
+       "x": 0.5,
+       "y": 0.22,
+       "kind": "sign",
+       "at": "آب"
+      }
+     ],
+     "fx": "smoke",
+     "photos": []
+    },
+    {
+     "type": "scene",
+     "at": "سقطتْ",
+     "motion": "in",
+     "src": "draw:map-kuwait",
+     "frame": {
+      "x": 0.6,
+      "y": 0.6,
+      "zoom": 1.9
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "الكويت",
+       "x": 0.5,
+       "y": 0.3,
+       "kind": "tag",
+       "to": {
+        "x": 0.58,
+        "y": 0.55
+       }
+      }
+     ],
+     "fx": "none",
+     "photos": []
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "لكنه لم يعرفْ أنه يمشي إلى فخِّ الرمال.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "out",
+     "src": "draw:kuwait-1990",
+     "frame": {
+      "x": 0.5,
+      "y": 0.7,
+      "zoom": 1.6
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "فخّ الرمال",
+       "x": 0.5,
+       "y": 0.25,
+       "kind": "sign",
+       "at": "فخِّ"
+      }
+     ],
+     "fx": "dust",
+     "photos": []
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "وبعدَ أيامٍ، كتبَ إلى إيران يقبلُ اتفاقيةَ الجزائر.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "in",
+     "src": "draw:map-iran-iraq",
+     "frame": {
+      "x": 0.55,
+      "y": 0.55,
+      "zoom": 1.5
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "اتفاقية الجزائر 1975",
+       "x": 0.5,
+       "y": 0.25,
+       "kind": "note",
+       "at": "اتفاقيةَ"
+      }
+     ],
+     "fx": "none",
+     "photos": []
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "الاتفاقيةُ التي مزّقَها، عادَ يقبلُها: شطُّ العربِ بلا طلقة.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "right",
+     "src": "draw:shatt",
+     "frame": {
+      "x": 0.5,
+      "y": 0.6,
+      "zoom": 1.3
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "حاربَ ثمانيًا... وتنازلَ بتوقيع",
+       "x": 0.5,
+       "y": 0.25,
+       "kind": "stamp",
+       "at": "بلا"
+      }
+     ],
+     "fx": "glow",
+     "photos": []
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "لكنّ نهايتَه كانتْ في حفرةٍ تحتَ الأرض. القصةُ كاملةً في حلقةِ: هيهات منّا الذلّة.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "in",
+     "src": "draw:tikrit-hole",
+     "frame": {
+      "x": 0.5,
+      "y": 0.7,
+      "zoom": 1.5
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "هيهات منّا الذلّة",
+       "x": 0.5,
+       "y": 0.22,
+       "kind": "plaque",
+       "at": "هيهات"
+      }
+     ],
+     "fx": "none",
+     "photos": []
+    }
+   ],
+   "texts": []
+  }
+ ],
+ "hold": 2
+}

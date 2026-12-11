@@ -1,0 +1,642 @@
+{
+ "title": "أغرب حفلة في القرن العشرين",
+ "format": "9:16",
+ "lang": "ar",
+ "music": "epic",
+ "grade": "warm",
+ "look": "illustrated",
+ "backdrops": [
+  {
+   "id": "map-israel-iran",
+   "draw": {
+    "kind": "map",
+    "time": "day",
+    "region": "middle-east",
+    "highlight": [
+     {
+      "country": "Iran",
+      "color": "#c9a227"
+     },
+     {
+      "country": "Israel",
+      "color": "#2c5f8a"
+     },
+     {
+      "country": "Turkey",
+      "color": "#7a8a99"
+     },
+     {
+      "country": "Ethiopia",
+      "color": "#7a8a99"
+     }
+    ]
+   }
+  },
+  {
+   "id": "map-kuwait",
+   "draw": {
+    "kind": "map",
+    "time": "day",
+    "region": "gulf",
+    "highlight": [
+     {
+      "country": "Iraq",
+      "color": "#b3362c"
+     },
+     {
+      "country": "Kuwait",
+      "color": "#c9a227"
+     },
+     {
+      "country": "Iran",
+      "color": "#2f7a4f"
+     }
+    ]
+   }
+  },
+  {
+   "id": "warroom",
+   "draw": {
+    "kind": "warroom",
+    "time": "night"
+   }
+  },
+  {
+   "id": "office",
+   "draw": {
+    "kind": "office",
+    "time": "day",
+    "style": "western"
+   }
+  },
+  {
+   "id": "oilfield",
+   "draw": {
+    "kind": "oilfield",
+    "time": "dusk"
+   }
+  },
+  {
+   "id": "chess",
+   "draw": {
+    "kind": "chess",
+    "time": "night"
+   }
+  },
+  {
+   "id": "shah-palace",
+   "draw": {
+    "kind": "custom",
+    "time": "night",
+    "prompt": "Opulent royal palace hall of the Shah of Iran in the 1960s: crystal chandeliers, a gilded throne on steps, Persian carpets, marble columns, tall windows with heavy red velvet curtains, gold mirrors"
+   }
+  },
+  {
+   "id": "savak-prison",
+   "draw": {
+    "kind": "custom",
+    "time": "night",
+    "prompt": "A 1970s secret police prison: dark concrete corridor with iron-barred cells, a single hanging bulb, an interrogation room with a metal chair and a desk with a lamp, chains on the wall"
+   }
+  },
+  {
+   "id": "persepolis",
+   "draw": {
+    "kind": "custom",
+    "time": "dusk",
+    "prompt": "Persepolis in October 1971: a city of luxurious golden and blue tents in the desert beside the ancient ruined columns of Persepolis, long banquet tables with chandeliers inside an open tent, lights at dusk"
+   }
+  },
+  {
+   "id": "poor-village",
+   "draw": {
+    "kind": "custom",
+    "time": "day",
+    "prompt": "A poor Iranian village in the 1970s: mud-brick houses, a dry well, a thin donkey, children's worn shoes by a door, dusty road, bare trees, distant mountains"
+   }
+  },
+  {
+   "id": "najaf",
+   "draw": {
+    "kind": "custom",
+    "time": "dusk",
+    "prompt": "The holy city of Najaf at dusk: the golden dome and two golden minarets of the shrine of Imam Ali rising above old brick houses and narrow alleys, warm lights"
+   }
+  },
+  {
+   "id": "cassette",
+   "draw": {
+    "kind": "custom",
+    "time": "night",
+    "prompt": "A simple room in Tehran at night in 1978: a cassette tape recorder on a carpet, many stacked cassette tapes, an oil lamp, a window with the city outside"
+   }
+  },
+  {
+   "id": "board",
+   "draw": {
+    "kind": "classroom",
+    "time": "day"
+   }
+  }
+ ],
+ "lines": [
+  {
+   "say": "طعامُ حفلةٍ كاملٍ طارَ من باريسَ إلى الصحراء!",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "in",
+     "src": "draw:persepolis",
+     "frame": {
+      "x": 0.5,
+      "y": 0.5,
+      "zoom": 1.3
+     },
+     "figures": [
+      {
+       "x": 0.5,
+       "y": 0.9,
+       "h": 0.4,
+       "pose": "shock",
+       "face": "front",
+       "wear": "glasses",
+       "color": "#2f6f8f",
+       "mood": "surprised",
+       "look": "viewer",
+       "kind": "round",
+       "speaks": true,
+       "beats": [
+        {
+         "at": "باريسَ",
+         "pose": "pointup",
+         "mood": "surprised",
+         "mark": "exclaim"
+        }
+       ]
+      }
+     ],
+     "labels": [
+      {
+       "text": "باريس ← الصحراء",
+       "x": 0.5,
+       "y": 0.2,
+       "kind": "sign",
+       "at": "باريسَ"
+      }
+     ],
+     "fx": "glow"
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "خيامٌ فاخرةٌ، وملوكٌ ورؤساءُ، وعشراتُ الملايين.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "left",
+     "src": "draw:persepolis",
+     "frame": {
+      "x": 0.4,
+      "y": 0.6,
+      "zoom": 1.7
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "عشراتُ الملايين",
+       "x": 0.5,
+       "y": 0.25,
+       "kind": "stamp",
+       "at": "وعشراتُ"
+      }
+     ],
+     "fx": "sparks"
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "إنّها برسيبوليس، عامَ ألفٍ وتسعِمئةٍ وواحدٍ وسبعين.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "right",
+     "src": "draw:persepolis",
+     "frame": {
+      "x": 0.6,
+      "y": 0.5,
+      "zoom": 1.5
+     },
+     "figures": [],
+     "fx": "dust",
+     "photos": [
+      {
+       "wiki": "2,500-year celebration of the Persian Empire",
+       "caption": "احتفالات برسيبوليس، ١٩٧١",
+       "x": 0.5,
+       "y": 0.3,
+       "w": 0.5,
+       "style": "frame",
+       "tint": "sepia",
+       "at": "برسيبوليس"
+      }
+     ]
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "لاحظْ هذا التفصيل: مدينةٌ من الخيامِ... وبجوارِها قرىً بلا ماءٍ نظيف.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "in",
+     "src": "draw:persepolis",
+     "frame": {
+      "x": 0.5,
+      "y": 0.6,
+      "zoom": 1.4
+     },
+     "figures": [],
+     "fx": "glow"
+    },
+    {
+     "type": "scene",
+     "at": "وبجوارِها",
+     "motion": "out",
+     "src": "draw:poor-village",
+     "frame": {
+      "x": 0.5,
+      "y": 0.6,
+      "zoom": 1.4
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "بلا ماءٍ نظيف",
+       "x": 0.5,
+       "y": 0.25,
+       "kind": "note",
+       "at": "بلا"
+      }
+     ],
+     "fx": "dust"
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "الناسُ يأكلون الخبزَ الجافَّ، والشاهُ يُطعِمُ ضيوفَه من مطابخِ باريس.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "right",
+     "src": "draw:poor-village",
+     "frame": {
+      "x": 0.4,
+      "y": 0.7,
+      "zoom": 1.6
+     },
+     "figures": [
+      {
+       "x": 0.5,
+       "y": 0.9,
+       "h": 0.38,
+       "pose": "sad",
+       "face": "front",
+       "wear": "scarf",
+       "color": "#8a6a3a",
+       "mood": "sad",
+       "kind": "round"
+      }
+     ],
+     "fx": "dust"
+    },
+    {
+     "type": "scene",
+     "at": "والشاهُ",
+     "motion": "in",
+     "src": "draw:shah-palace",
+     "frame": {
+      "x": 0.5,
+      "y": 0.6,
+      "zoom": 1.3
+     },
+     "figures": [
+      {
+       "x": 0.5,
+       "y": 0.9,
+       "h": 0.4,
+       "pose": "arms",
+       "face": "front",
+       "wear": "cap",
+       "color": "#c9a227",
+       "mood": "smug",
+       "kind": "round"
+      }
+     ],
+     "fx": "glow"
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "وكانَ قد نالَ لقبَ «شرطيِّ الخليج» من أمريكا.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "in",
+     "src": "draw:map-israel-iran",
+     "frame": {
+      "x": 0.62,
+      "y": 0.55,
+      "zoom": 1.8
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "شرطيُّ الخليج",
+       "x": 0.5,
+       "y": 0.22,
+       "kind": "stamp",
+       "at": "«شرطيِّ"
+      }
+     ],
+     "fx": "none"
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "حليفٌ يحرسُ المصالح، وواشنطنُ تبيعُه السلاح.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "left",
+     "src": "draw:office",
+     "frame": {
+      "x": 0.5,
+      "y": 0.55,
+      "zoom": 1.4
+     },
+     "figures": [
+      {
+       "x": 0.5,
+       "y": 0.9,
+       "h": 0.4,
+       "pose": "explain",
+       "face": "front",
+       "wear": "suit",
+       "color": "#34495e",
+       "mood": "smug",
+       "kind": "round",
+       "beats": [
+        {
+         "at": "تبيعُه",
+         "pose": "hold",
+         "mood": "smug"
+        }
+       ]
+      }
+     ],
+     "fx": "none"
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "صفقاتٌ بمليارات الدولارات، تُدفَعُ من نفطِ الشعبِ نفسِه.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "in",
+     "src": "draw:oilfield",
+     "frame": {
+      "x": 0.5,
+      "y": 0.6,
+      "zoom": 1.4
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "مليارات الدولارات",
+       "x": 0.5,
+       "y": 0.25,
+       "kind": "stamp",
+       "at": "بمليارات"
+      }
+     ],
+     "fx": "smoke"
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "قالَ الشاهُ: هذه ذكرى ألفينِ وخمسِمئةِ عامٍ من الملكيّة.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "out",
+     "src": "draw:shah-palace",
+     "frame": {
+      "x": 0.5,
+      "y": 0.55,
+      "zoom": 1.4
+     },
+     "figures": [
+      {
+       "x": 0.5,
+       "y": 0.9,
+       "h": 0.4,
+       "pose": "talk",
+       "face": "front",
+       "wear": "cap",
+       "color": "#c9a227",
+       "mood": "smug",
+       "kind": "round"
+      }
+     ],
+     "labels": [
+      {
+       "text": "٢٥٠٠ عام",
+       "x": 0.5,
+       "y": 0.22,
+       "kind": "sign",
+       "at": "ألفينِ"
+      }
+     ],
+     "fx": "glow"
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "لكنْ... هل سألَ أحدٌ الإيرانيَّ البسيط: هل هذا تاريخُك؟",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "in",
+     "src": "draw:poor-village",
+     "frame": {
+      "x": 0.5,
+      "y": 0.65,
+      "zoom": 1.5
+     },
+     "figures": [
+      {
+       "x": 0.5,
+       "y": 0.9,
+       "h": 0.4,
+       "pose": "shrug",
+       "face": "front",
+       "wear": "scarf",
+       "color": "#8a6a3a",
+       "mood": "confused",
+       "look": "viewer",
+       "kind": "round",
+       "beats": [
+        {
+         "at": "تاريخُك",
+         "mark": "question"
+        }
+       ]
+      }
+     ],
+     "fx": "dust"
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "ومنَ النجفِ، ارتفعَ صوتُ الإمامِ الخمينيِّ قدّسَ سرُّه.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "in",
+     "src": "draw:najaf",
+     "frame": {
+      "x": 0.5,
+      "y": 0.5,
+      "zoom": 1.4
+     },
+     "figures": [],
+     "fx": "glow",
+     "photos": [
+      {
+       "wiki": "Ruhollah Khomeini",
+       "caption": "الإمام الخميني في المنفى",
+       "x": 0.5,
+       "y": 0.3,
+       "w": 0.45,
+       "style": "frame",
+       "tint": "bw",
+       "at": "الإمامِ"
+      }
+     ]
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "أدانَ الاحتفالَ، ورأى فيه تبذيرًا لأموالِ أمّةٍ جائعة.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "left",
+     "src": "draw:najaf",
+     "frame": {
+      "x": 0.5,
+      "y": 0.55,
+      "zoom": 1.7
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "تبذيرٌ لأموالِ أمّةٍ جائعة",
+       "x": 0.5,
+       "y": 0.25,
+       "kind": "note",
+       "at": "تبذيرًا"
+      }
+     ],
+     "fx": "glow"
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "وعرشٌ يُبنى على جوعِ الناسِ، لا يدومُ طويلاً.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "out",
+     "src": "draw:shah-palace",
+     "frame": {
+      "x": 0.5,
+      "y": 0.5,
+      "zoom": 1.5
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "لا يدومُ طويلاً",
+       "x": 0.5,
+       "y": 0.25,
+       "kind": "stamp",
+       "at": "لا"
+      }
+     ],
+     "fx": "dust"
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "شرطيُّ الخليجِ أحصى طائراتِه... ولم يُحصِ الغضبَ تحتَ قدميه.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "in",
+     "src": "draw:cassette",
+     "frame": {
+      "x": 0.5,
+      "y": 0.65,
+      "zoom": 1.6
+     },
+     "figures": [],
+     "fx": "glow"
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "القصةُ كاملةً في حلقةِ: هيهات منّا الذلّة.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "out",
+     "src": "draw:map-israel-iran",
+     "frame": {
+      "x": 0.62,
+      "y": 0.55,
+      "zoom": 1.8
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "هيهات منّا الذلّة",
+       "x": 0.5,
+       "y": 0.3,
+       "kind": "plaque",
+       "at": "هيهات"
+      }
+     ],
+     "fx": "sparks"
+    }
+   ],
+   "texts": []
+  }
+ ],
+ "hold": 2
+}

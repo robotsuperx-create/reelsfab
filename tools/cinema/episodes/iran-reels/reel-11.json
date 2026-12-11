@@ -1,0 +1,546 @@
+{
+ "title": "كل يوم عاشوراء… كل أرض كربلاء",
+ "format": "9:16",
+ "lang": "ar",
+ "music": "epic",
+ "grade": "warm",
+ "look": "illustrated",
+ "backdrops": [
+  {
+   "id": "study",
+   "draw": {
+    "kind": "study",
+    "time": "night"
+   }
+  },
+  {
+   "id": "shah-palace",
+   "draw": {
+    "kind": "custom",
+    "time": "night",
+    "prompt": "Opulent royal palace hall of the Shah of Iran in the 1960s: crystal chandeliers, a gilded throne on steps, Persian carpets, marble columns, tall windows with heavy red velvet curtains, gold mirrors"
+   }
+  },
+  {
+   "id": "neauphle",
+   "draw": {
+    "kind": "custom",
+    "time": "day",
+    "prompt": "A small modest house in the French village of Neauphle-le-Chateau in winter 1978: a garden with an apple tree, a white tent with prayer rugs on the grass, a wooden fence, bare trees, grey sky"
+   }
+  },
+  {
+   "id": "karbala-camp",
+   "draw": {
+    "kind": "custom",
+    "time": "day",
+    "prompt": "The plain of Karbala in 680 AD: a small camp of simple tents on the left, a huge army camp of many tents and spears far on the right, the Euphrates with palm trees in the distance, dust in the air, harsh sun"
+   }
+  },
+  {
+   "id": "medina",
+   "draw": {
+    "kind": "custom",
+    "time": "night",
+    "prompt": "Medina in 680 AD at night: simple mud-brick houses with palm-trunk roofs, a mosque courtyard with a simple minaret, palm groves, lanterns"
+   }
+  },
+  {
+   "id": "ashura-tehran",
+   "draw": {
+    "kind": "custom",
+    "time": "day",
+    "prompt": "A wide Tehran avenue in December 1978 filled with countless black and green mourning banners and flags without letters, raised high, the Shahyad (Azadi) tower in the distance, no faces visible"
+   }
+  },
+  {
+   "id": "board",
+   "draw": {
+    "kind": "classroom",
+    "time": "day"
+   }
+  }
+ ],
+ "lines": [
+  {
+   "say": "رايةٌ رُفعتْ في كربلاء... ثم رُفعتْ في طهران.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "in",
+     "src": "draw:karbala-camp",
+     "frame": {
+      "x": 0.3,
+      "y": 0.6,
+      "zoom": 1.5
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "كربلاء",
+       "x": 0.5,
+       "y": 0.25,
+       "kind": "sign",
+       "at": "كربلاء"
+      }
+     ],
+     "fx": "dust"
+    },
+    {
+     "type": "photo",
+     "at": "طهران",
+     "wiki": "Iranian Revolution",
+     "tint": "bw",
+     "motion": "out"
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "ثلاثةَ عشرَ قرنًا مرّتْ، والراية نفسُها لم تسقطْ.",
+   "shots": [
+    {
+     "type": "timeline",
+     "events": [
+      {
+       "date": "680",
+       "label": "كربلاء",
+       "at": "ثلاثةَ"
+      },
+      {
+       "date": "1978",
+       "label": "طهران",
+       "at": "لم"
+      }
+     ]
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "هل تعرفُ كيف رأى الإيرانيون الشاه؟",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "in",
+     "src": "draw:study",
+     "frame": {
+      "x": 0.5,
+      "y": 0.5,
+      "zoom": 1.2
+     },
+     "figures": [
+      {
+       "x": 0.5,
+       "y": 0.9,
+       "h": 0.45,
+       "pose": "explain",
+       "face": "front",
+       "wear": "glasses",
+       "color": "#2f6f8f",
+       "mood": "thinking",
+       "look": "viewer",
+       "kind": "round",
+       "speaks": true,
+       "beats": [
+        {
+         "at": "الشاه",
+         "pose": "pointup",
+         "mood": "surprised",
+         "mark": "question"
+        }
+       ]
+      }
+     ],
+     "labels": [],
+     "fx": "none"
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "يزيدَ عصرِهم... يزيدَ، لعنه الله، في ثوبٍ حديث.",
+   "shots": [
+    {
+     "type": "photo",
+     "wiki": "Mohammad Reza Pahlavi",
+     "tint": "bw",
+     "motion": "in",
+     "focusY": 0.3
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "فرفعوا شعارًا واحدًا: كلُّ يومٍ عاشوراء، وكلُّ أرضٍ كربلاء.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "in",
+     "src": "draw:ashura-tehran",
+     "frame": {
+      "x": 0.5,
+      "y": 0.55,
+      "zoom": 1.6
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "كل يوم عاشوراء",
+       "x": 0.5,
+       "y": 0.25,
+       "kind": "sign",
+       "at": "كلُّ"
+      },
+      {
+       "text": "كل أرض كربلاء",
+       "x": 0.5,
+       "y": 0.4,
+       "kind": "sign",
+       "at": "وكلُّ"
+      }
+     ],
+     "fx": "none"
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "لنعدْ إلى ديسمبرَ عامِ ألفٍ وتسعِمئةٍ وثمانيةٍ وسبعين.",
+   "shots": [
+    {
+     "type": "globe",
+     "country": "IR",
+     "dive": true
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "تاسوعاءُ وعاشوراء، العاشرُ والحادي عشرُ من ديسمبر.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "out",
+     "src": "draw:board",
+     "frame": {
+      "x": 0.5,
+      "y": 0.5,
+      "zoom": 1.1
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "تاسوعاء = 10 ديسمبر",
+       "x": 0.5,
+       "y": 0.35,
+       "kind": "note",
+       "at": "تاسوعاءُ"
+      },
+      {
+       "text": "عاشوراء = 11 ديسمبر",
+       "x": 0.5,
+       "y": 0.55,
+       "kind": "note",
+       "at": "عاشوراء"
+      }
+     ],
+     "fx": "none"
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "ملايينُ نزلتْ إلى شوارعِ طهران، تمشي في صمتٍ ثم تهتف.",
+   "shots": [
+    {
+     "type": "newspaper",
+     "masthead": "صحيفة الصباح",
+     "headline": "ملايين في شوارع طهران",
+     "date": "11 ديسمبر 1978",
+     "highlightAt": "ملايينُ"
+    },
+    {
+     "type": "scene",
+     "at": "تمشي",
+     "motion": "left",
+     "src": "draw:ashura-tehran",
+     "frame": {
+      "x": 0.5,
+      "y": 0.6,
+      "zoom": 1.3
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "في صمتٍ ثم تهتف",
+       "x": 0.5,
+       "y": 0.25,
+       "kind": "sign",
+       "at": "صمتٍ"
+      }
+     ],
+     "fx": "none"
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "تخيّلْ شارعًا لا يظهرُ أسفلتُه من كثرةِ الرايات.",
+   "shots": [
+    {
+     "type": "photo",
+     "query": "huge crowd black flags street",
+     "tint": "natural",
+     "motion": "right"
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "في المدينةِ المنوّرة، قال الحسينُ عليه السلام: «مثلي لا يبايعُ مثلَه».",
+   "shots": [
+    {
+     "type": "globe",
+     "country": "SA",
+     "dive": true
+    },
+    {
+     "type": "scene",
+     "at": "قال",
+     "motion": "in",
+     "src": "draw:medina",
+     "frame": {
+      "x": 0.5,
+      "y": 0.6,
+      "zoom": 1.4
+     },
+     "figures": [
+      {
+       "x": 0.5,
+       "y": 0.9,
+       "h": 0.55,
+       "pose": "stand",
+       "face": "back",
+       "wear": "turban-black",
+       "color": "#1f1f1f",
+       "kind": "noble"
+      }
+     ],
+     "labels": [
+      {
+       "text": "الإمام الحسين",
+       "x": 0.5,
+       "y": 0.2,
+       "kind": "plaque",
+       "sub": "عليه السلام"
+      }
+     ],
+     "fx": "glow"
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "وفي كربلاء صدحَ صوتُه: «هيهاتَ منّا الذلّة».",
+   "shots": [
+    {
+     "type": "globe",
+     "country": "IQ",
+     "dive": true
+    },
+    {
+     "type": "scene",
+     "at": "صدحَ",
+     "motion": "in",
+     "src": "draw:karbala-camp",
+     "frame": {
+      "x": 0.3,
+      "y": 0.6,
+      "zoom": 1.6
+     },
+     "figures": [
+      {
+       "x": 0.5,
+       "y": 0.9,
+       "h": 0.55,
+       "pose": "stand",
+       "face": "front",
+       "wear": "turban-black",
+       "color": "#f2f2f2",
+       "kind": "noble"
+      }
+     ],
+     "labels": [
+      {
+       "text": "هيهات منّا الذلّة",
+       "x": 0.5,
+       "y": 0.22,
+       "kind": "sign",
+       "at": "هيهاتَ"
+      }
+     ],
+     "fx": "dust"
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "وبعد ثلاثةَ عشرَ قرنًا، قالَها الشعبُ الإيرانيُّ للطاغية.",
+   "shots": [
+    {
+     "type": "flag",
+     "country": "IR"
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "لا للبيعة... ولا للذلّ.",
+   "pause": 0.5,
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "in",
+     "src": "draw:board",
+     "frame": {
+      "x": 0.5,
+      "y": 0.5,
+      "zoom": 1
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "لا للبيعة",
+       "x": 0.5,
+       "y": 0.35,
+       "kind": "note",
+       "at": "للبيعة"
+      },
+      {
+       "text": "ولا للذلّ",
+       "x": 0.5,
+       "y": 0.55,
+       "kind": "note",
+       "at": "ولا"
+      }
+     ],
+     "fx": "sparks"
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "لكنَّ الشاهَ ظنَّها موجةً عابرة... وسينتهي بالدبابات.",
+   "shots": [
+    {
+     "type": "photo",
+     "wiki": "Mohammad Reza Pahlavi",
+     "tint": "bw",
+     "motion": "out",
+     "focusY": 0.3
+    },
+    {
+     "type": "scene",
+     "at": "وسينتهي",
+     "motion": "out",
+     "src": "draw:shah-palace",
+     "frame": {
+      "x": 0.5,
+      "y": 0.5,
+      "zoom": 1.4
+     },
+     "figures": [
+      {
+       "x": 0.5,
+       "y": 0.9,
+       "h": 0.42,
+       "pose": "shrug",
+       "face": "front",
+       "wear": "suit",
+       "color": "#8a1f1f",
+       "mood": "smug",
+       "kind": "round"
+      }
+     ],
+     "labels": [],
+     "fx": "smoke"
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "وفي ضاحيةٍ قربَ باريس، كان الإمامُ الخميني قدّس سرّه ينتظر.",
+   "shots": [
+    {
+     "type": "photo",
+     "wiki": "Ruhollah Khomeini",
+     "tint": "bw",
+     "motion": "in"
+    },
+    {
+     "type": "scene",
+     "at": "ينتظر",
+     "motion": "in",
+     "src": "draw:neauphle",
+     "frame": {
+      "x": 0.5,
+      "y": 0.55,
+      "zoom": 1.4
+     },
+     "figures": [],
+     "labels": [],
+     "fx": "none"
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "القصةُ كاملةً في حلقةِ: هيهات منّا الذلّة.",
+   "shots": [
+    {
+     "type": "flag",
+     "country": "IR"
+    },
+    {
+     "type": "scene",
+     "at": "حلقةِ",
+     "motion": "in",
+     "src": "draw:study",
+     "frame": {
+      "x": 0.5,
+      "y": 0.5,
+      "zoom": 1.2
+     },
+     "figures": [
+      {
+       "x": 0.5,
+       "y": 0.9,
+       "h": 0.45,
+       "pose": "point",
+       "face": "front",
+       "wear": "glasses",
+       "color": "#2f6f8f",
+       "mood": "determined",
+       "look": "viewer",
+       "kind": "round",
+       "speaks": true
+      }
+     ],
+     "labels": [
+      {
+       "text": "هيهات منّا الذلّة",
+       "x": 0.5,
+       "y": 0.25,
+       "kind": "sign",
+       "at": "هيهات"
+      }
+     ],
+     "fx": "glow"
+    }
+   ],
+   "texts": []
+  }
+ ],
+ "hold": 2
+}

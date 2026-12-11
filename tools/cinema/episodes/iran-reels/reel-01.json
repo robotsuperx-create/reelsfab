@@ -1,0 +1,691 @@
+{
+ "title": "دولة تفقد قائدها بضربة… وتبقى واقفة",
+ "format": "9:16",
+ "lang": "ar",
+ "music": "epic",
+ "grade": "warm",
+ "look": "illustrated",
+ "backdrops": [
+  {
+   "id": "study",
+   "draw": {
+    "kind": "study",
+    "time": "night"
+   }
+  },
+  {
+   "id": "map-iran",
+   "draw": {
+    "kind": "map",
+    "time": "day",
+    "region": "middle-east",
+    "highlight": [
+     {
+      "country": "Iran",
+      "color": "#b3362c"
+     }
+    ]
+   }
+  },
+  {
+   "id": "map-israel-iran",
+   "draw": {
+    "kind": "map",
+    "time": "day",
+    "region": "middle-east",
+    "highlight": [
+     {
+      "country": "Iran",
+      "color": "#c9a227"
+     },
+     {
+      "country": "Israel",
+      "color": "#2c5f8a"
+     },
+     {
+      "country": "Turkey",
+      "color": "#7a8a99"
+     },
+     {
+      "country": "Ethiopia",
+      "color": "#7a8a99"
+     }
+    ]
+   }
+  },
+  {
+   "id": "hall",
+   "draw": {
+    "kind": "hall",
+    "time": "day"
+   }
+  },
+  {
+   "id": "office",
+   "draw": {
+    "kind": "office",
+    "time": "day",
+    "style": "western"
+   }
+  },
+  {
+   "id": "oilfield",
+   "draw": {
+    "kind": "oilfield",
+    "time": "dusk"
+   }
+  },
+  {
+   "id": "shah-palace",
+   "draw": {
+    "kind": "custom",
+    "time": "night",
+    "prompt": "Opulent royal palace hall of the Shah of Iran in the 1960s: crystal chandeliers, a gilded throne on steps, Persian carpets, marble columns, tall windows with heavy red velvet curtains, gold mirrors"
+   }
+  },
+  {
+   "id": "cossack-tehran",
+   "draw": {
+    "kind": "custom",
+    "time": "dawn",
+    "prompt": "Old Tehran gate in 1921 at dawn: a tiled Qajar-era city gate with small towers, dusty road, horse-drawn carts, soldiers' rifles stacked by the wall, mountains behind"
+   }
+  },
+  {
+   "id": "karbala-camp",
+   "draw": {
+    "kind": "custom",
+    "time": "day",
+    "prompt": "The plain of Karbala in 680 AD: a small camp of simple tents on the left, a huge army camp of many tents and spears far on the right, the Euphrates with palm trees in the distance, dust in the air, harsh sun"
+   }
+  },
+  {
+   "id": "ashura-tehran",
+   "draw": {
+    "kind": "custom",
+    "time": "day",
+    "prompt": "A wide Tehran avenue in December 1978 filled with countless black and green mourning banners and flags without letters, raised high, the Shahyad (Azadi) tower in the distance, no faces visible"
+   }
+  },
+  {
+   "id": "missile-base",
+   "draw": {
+    "kind": "custom",
+    "time": "night",
+    "prompt": "A mobile missile launcher with a Scud missile raised on its truck in a desert base at night, camouflage nets, floodlights, fuel trucks"
+   }
+  },
+  {
+   "id": "lebanon-2006",
+   "draw": {
+    "kind": "custom",
+    "time": "dawn",
+    "prompt": "A village in South Lebanon after the July 2006 war at sunrise: damaged houses, a standing minaret, olive trees, smoke clearing"
+   }
+  },
+  {
+   "id": "board",
+   "draw": {
+    "kind": "classroom",
+    "time": "day"
+   }
+  },
+  {
+   "id": "tehran-2026",
+   "draw": {
+    "kind": "custom",
+    "time": "night",
+    "prompt": "Tehran at night in 2026 seen from a hill: the Milad tower and the city lights, dark Alborz mountains behind, columns of smoke rising from two districts, a red glow on the low clouds, streaks of light in the sky."
+   }
+  },
+  {
+   "id": "map-hormuz",
+   "draw": {
+    "kind": "map",
+    "time": "day",
+    "region": "hormuz",
+    "highlight": [
+     {
+      "country": "Iran",
+      "color": "#2f6b3a"
+     }
+    ]
+   }
+  },
+  {
+   "id": "tankers",
+   "draw": {
+    "kind": "sea",
+    "time": "day",
+    "ships": 6,
+    "warship": false
+   }
+  }
+ ],
+ "lines": [
+  {
+   "say": "تخيّلْ دولةً تفقدُ قائدَها بضربةٍ واحدة... ثم لا تسقطْ.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "in",
+     "src": "draw:tehran-2026",
+     "frame": {
+      "x": 0.5,
+      "y": 0.5,
+      "zoom": 1.3
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "ضربةٌ واحدة",
+       "x": 0.5,
+       "y": 0.25,
+       "kind": "sign",
+       "at": "بضربةٍ"
+      }
+     ],
+     "fx": "smoke"
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "صباحُ السبتِ، الثامنُ والعشرونَ من فبراير، ألفينِ وستةٍ وعشرين... طهرانُ تهتزّ.",
+   "shots": [
+    {
+     "type": "globe",
+     "country": "IR",
+     "dive": true
+    },
+    {
+     "type": "scene",
+     "at": "طهرانُ",
+     "motion": "out",
+     "src": "draw:tehran-2026",
+     "frame": {
+      "x": 0.5,
+      "y": 0.6,
+      "zoom": 1.6
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "٢٨ فبراير ٢٠٢٦",
+       "x": 0.5,
+       "y": 0.25,
+       "kind": "stamp",
+       "at": "طهرانُ"
+      }
+     ],
+     "fx": "fire"
+    }
+   ],
+   "texts": [
+    {
+     "text": "٢٨ فبراير ٢٠٢٦",
+     "style": "kicker",
+     "at": "الثامنُ",
+     "pos": "top"
+    }
+   ]
+  },
+  {
+   "say": "ضرباتٌ أمريكيةٌ وإسرائيليةٌ تضربُ إيران، وإحداها تصيبُ مكتبَ القائدِ.",
+   "shots": [
+    {
+     "type": "newspaper",
+     "masthead": "صحيفة الصباح",
+     "headline": "ضربات على إيران",
+     "sub": "طهران تهتزّ",
+     "date": "28 فبراير 2026",
+     "highlightAt": "إيران"
+    },
+    {
+     "type": "scene",
+     "at": "مكتبَ",
+     "motion": "in",
+     "src": "draw:office",
+     "frame": {
+      "x": 0.5,
+      "y": 0.5,
+      "zoom": 1.4
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "مكتب القائد",
+       "x": 0.5,
+       "y": 0.25,
+       "kind": "sign",
+       "at": "مكتبَ"
+      }
+     ],
+     "fx": "smoke"
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "وهناك، استشهدَ الإمامُ السيد علي الخامنئي قدّس سرّه، وهو في السادسةِ والثمانين.",
+   "shots": [
+    {
+     "type": "photo",
+     "wiki": "Ali Khamenei",
+     "motion": "in",
+     "focusY": 0.3
+    },
+    {
+     "type": "scene",
+     "at": "وهو",
+     "motion": "in",
+     "src": "draw:hall",
+     "frame": {
+      "x": 0.5,
+      "y": 0.5,
+      "zoom": 1.3
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "٨٦ عامًا",
+       "x": 0.5,
+       "y": 0.45,
+       "kind": "tag",
+       "to": {
+        "x": 0.5,
+        "y": 0.6
+       },
+       "at": "السادسةِ"
+      }
+     ],
+     "fx": "glow"
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "انتبهْ لهذا التاريخ، فكلُّ ما سيأتي يبدأ منه.",
+   "shots": [
+    {
+     "type": "document",
+     "date": "2026",
+     "title": "التاريخ",
+     "lines": [
+      "السبت ٢٨ فبراير",
+      "طهران"
+     ],
+     "stamp": "نقطة البداية",
+     "stampAt": "يبدأ"
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "والعالمُ كلُّه ينتظرُ شيئًا واحدًا: أن تنهارَ الدولة.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "out",
+     "src": "draw:map-iran",
+     "frame": {
+      "x": 0.5,
+      "y": 0.5,
+      "zoom": 1.4
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "هل تنهار؟",
+       "x": 0.5,
+       "y": 0.25,
+       "kind": "sign",
+       "at": "تنهارَ"
+      }
+     ],
+     "fx": "dust"
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "لكنْ خلالَ ساعاتٍ، ردّتْ إيرانُ بموجاتٍ من الصواريخِ والمسيّرات.",
+   "shots": [
+    {
+     "type": "globe",
+     "country": "IR",
+     "pulseAt": "ردّتْ"
+    }
+   ],
+   "texts": [
+    {
+     "text": "خلال ساعات",
+     "style": "slam",
+     "at": "ساعاتٍ",
+     "color": "gold",
+     "pos": "top",
+     "size": "l"
+    }
+   ]
+  },
+  {
+   "say": "على إسرائيلَ، وعلى القواعدِ الأمريكيةِ في المنطقة.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "right",
+     "src": "draw:map-israel-iran",
+     "frame": {
+      "x": 0.5,
+      "y": 0.5,
+      "zoom": 1.7
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "إسرائيل",
+       "x": 0.35,
+       "y": 0.4,
+       "kind": "tag",
+       "to": {
+        "x": 0.4,
+        "y": 0.5
+       },
+       "at": "إسرائيلَ"
+      },
+      {
+       "text": "قواعد أمريكية",
+       "x": 0.65,
+       "y": 0.7,
+       "kind": "tag",
+       "to": {
+        "x": 0.6,
+        "y": 0.6
+       },
+       "at": "القواعدِ"
+      }
+     ],
+     "fx": "none"
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "وتحرّكتْ لإغلاقِ مضيقِ هرمز، الذي يعبرُ منه خُمسُ نفطِ العالم.",
+   "shots": [
+    {
+     "type": "globe",
+     "country": "IR",
+     "satellite": true
+    },
+    {
+     "type": "scene",
+     "at": "مضيقِ",
+     "motion": "in",
+     "src": "draw:map-hormuz",
+     "frame": {
+      "x": 0.5,
+      "y": 0.5,
+      "zoom": 1.8
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "مضيق هرمز",
+       "x": 0.5,
+       "y": 0.4,
+       "kind": "tag",
+       "to": {
+        "x": 0.55,
+        "y": 0.5
+       },
+       "at": "هرمز"
+      }
+     ],
+     "fx": "none"
+    },
+    {
+     "type": "photo",
+     "at": "خُمسُ",
+     "query": "oil tanker at sea",
+     "motion": "left"
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "وتسلّمَ القيادةَ مجلسٌ مؤقتٌ من ثلاثةِ رجال. والدولةُ... لم تسقطْ.",
+   "pause": 0.5,
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "in",
+     "src": "draw:hall",
+     "frame": {
+      "x": 0.5,
+      "y": 0.6,
+      "zoom": 1.4
+     },
+     "figures": [
+      {
+       "x": 0.35,
+       "y": 0.9,
+       "h": 0.4,
+       "pose": "stand",
+       "face": "front",
+       "wear": "turban",
+       "color": "#3a3a4a",
+       "at": "وتسلّمَ",
+       "mood": "determined",
+       "kind": "round"
+      },
+      {
+       "x": 0.65,
+       "y": 0.9,
+       "h": 0.4,
+       "pose": "stand",
+       "face": "front",
+       "wear": "suit",
+       "color": "#3a3a4a",
+       "at": "ثلاثةِ",
+       "mood": "determined",
+       "kind": "round"
+      }
+     ],
+     "labels": [
+      {
+       "text": "مجلسٌ من ثلاثة",
+       "x": 0.5,
+       "y": 0.25,
+       "kind": "plaque",
+       "at": "مجلسٌ"
+      }
+     ],
+     "fx": "none"
+    },
+    {
+     "type": "document",
+     "at": "والدولةُ",
+     "date": "2026",
+     "title": "القيادة",
+     "lines": [
+      "مجلس مؤقت",
+      "ثلاثة رجال"
+     ],
+     "stamp": "لم تسقط",
+     "stampAt": "لم"
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "فكيف تفقدُ دولةٌ قائدَها بضربةٍ، ثم تبقى واقفة؟",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "in",
+     "src": "draw:study",
+     "frame": {
+      "x": 0.5,
+      "y": 0.6,
+      "zoom": 1.5
+     },
+     "figures": [
+      {
+       "x": 0.5,
+       "y": 0.9,
+       "h": 0.45,
+       "pose": "think",
+       "face": "front",
+       "wear": "glasses",
+       "color": "#2f6f8f",
+       "mood": "confused",
+       "look": "viewer",
+       "kind": "round",
+       "speaks": true,
+       "beats": [
+        {
+         "at": "واقفة",
+         "pose": "scratch",
+         "mark": "question"
+        }
+       ]
+      }
+     ],
+     "labels": [
+      {
+       "text": "كيف؟",
+       "x": 0.5,
+       "y": 0.3,
+       "kind": "sign",
+       "at": "فكيف"
+      }
+     ],
+     "fx": "none"
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "الجوابُ لا يسكنُ في ذلك الصباح. علينا أن نعودَ مئةَ عامٍ.",
+   "shots": [
+    {
+     "type": "globe",
+     "country": "IR"
+    },
+    {
+     "type": "scene",
+     "at": "علينا",
+     "motion": "in",
+     "src": "draw:board",
+     "frame": {
+      "x": 0.5,
+      "y": 0.5,
+      "zoom": 1.3
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "مئة عام",
+       "x": 0.5,
+       "y": 0.4,
+       "kind": "chalk",
+       "at": "مئةَ"
+      }
+     ],
+     "fx": "none"
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "إلى عرشٍ لم يبنِه الإيرانيون... بل بناه الأجانب.",
+   "shots": [
+    {
+     "type": "photo",
+     "wiki": "Reza Shah",
+     "tint": "sepia",
+     "motion": "in",
+     "focusY": 0.3
+    },
+    {
+     "type": "scene",
+     "at": "بل",
+     "motion": "in",
+     "src": "draw:shah-palace",
+     "frame": {
+      "x": 0.5,
+      "y": 0.5,
+      "zoom": 1.4
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "عرشٌ بناه الأجانب",
+       "x": 0.5,
+       "y": 0.22,
+       "kind": "sign",
+       "at": "بناه"
+      }
+     ],
+     "fx": "glow"
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "وفي النهايةِ ستعرفُ لماذا يحملُ شعبٌ كاملٌ «هيهات منّا الذلّة» في صدرِه.",
+   "shots": [
+    {
+     "type": "flag",
+     "country": "IR"
+    },
+    {
+     "type": "scene",
+     "at": "شعبٌ",
+     "motion": "out",
+     "src": "draw:hall",
+     "frame": {
+      "x": 0.5,
+      "y": 0.5,
+      "zoom": 1.3
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "هيهات منّا الذلّة",
+       "x": 0.5,
+       "y": 0.4,
+       "kind": "plaque",
+       "at": "هيهات"
+      }
+     ],
+     "fx": "glow"
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "القصةُ كاملةً في حلقةِ: هيهات منّا الذلّة.",
+   "shots": [
+    {
+     "type": "assemble",
+     "country": "IR",
+     "fillAt": "هيهات"
+    }
+   ],
+   "texts": [
+    {
+     "text": "هيهات منّا الذلّة",
+     "style": "slam",
+     "at": "هيهات",
+     "color": "gold",
+     "pos": "bottom",
+     "size": "l",
+     "flash": true
+    }
+   ]
+  }
+ ],
+ "hold": 2
+}

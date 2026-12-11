@@ -1,0 +1,585 @@
+{
+ "title": "رجل واحد هزم إمبراطورية بالقانون",
+ "format": "9:16",
+ "lang": "ar",
+ "music": "epic",
+ "grade": "warm",
+ "look": "illustrated",
+ "backdrops": [
+  {
+   "id": "study",
+   "draw": {
+    "kind": "study",
+    "time": "night"
+   }
+  },
+  {
+   "id": "map-iran",
+   "draw": {
+    "kind": "map",
+    "time": "day",
+    "region": "middle-east",
+    "highlight": [
+     {
+      "country": "Iran",
+      "color": "#b3362c"
+     }
+    ]
+   }
+  },
+  {
+   "id": "hall",
+   "draw": {
+    "kind": "hall",
+    "time": "day"
+   }
+  },
+  {
+   "id": "courtroom",
+   "draw": {
+    "kind": "courtroom",
+    "time": "day"
+   }
+  },
+  {
+   "id": "office",
+   "draw": {
+    "kind": "office",
+    "time": "day",
+    "style": "western"
+   }
+  },
+  {
+   "id": "oilfield",
+   "draw": {
+    "kind": "oilfield",
+    "time": "dusk"
+   }
+  },
+  {
+   "id": "chess",
+   "draw": {
+    "kind": "chess",
+    "time": "night"
+   }
+  },
+  {
+   "id": "scales",
+   "draw": {
+    "kind": "scales",
+    "time": "day"
+   }
+  },
+  {
+   "id": "abadan",
+   "draw": {
+    "kind": "custom",
+    "time": "day",
+    "prompt": "The Abadan oil refinery on the river in the 1950s: tall distillation towers, round storage tanks, flare chimneys with flames, a tanker ship at the jetty, palm trees on the far bank"
+   }
+  },
+  {
+   "id": "tehran-1953",
+   "draw": {
+    "kind": "custom",
+    "time": "day",
+    "prompt": "A Tehran avenue in August 1953: 1950s buildings with balconies, an army tank in the middle of the street, scattered papers, an overturned car, smoke rising in the distance"
+   }
+  },
+  {
+   "id": "board",
+   "draw": {
+    "kind": "classroom",
+    "time": "day"
+   }
+  }
+ ],
+ "lines": [
+  {
+   "say": "رجلٌ واحد هزمَ إمبراطوريةً... بالقانونِ فقط.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "in",
+     "src": "draw:courtroom",
+     "frame": {
+      "x": 0.5,
+      "y": 0.5,
+      "zoom": 1.3
+     },
+     "figures": [
+      {
+       "x": 0.5,
+       "y": 0.9,
+       "h": 0.42,
+       "pose": "point",
+       "face": "front",
+       "wear": "glasses",
+       "color": "#2f6f8f",
+       "mood": "determined",
+       "look": "viewer",
+       "kind": "round",
+       "speaks": true,
+       "beats": [
+        {
+         "at": "بالقانونِ",
+         "pose": "pointup",
+         "mood": "determined"
+        }
+       ]
+      }
+     ],
+     "labels": [],
+     "fx": "glow"
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "تخيّلْ بلدًا يجلسُ فوقَ بحرٍ من النفط.",
+   "shots": [
+    {
+     "type": "globe",
+     "country": "IR",
+     "dive": true
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "في مصفاةِ عبّادان، تمتلئُ الناقلاتُ ليلَ نهارٍ، ثم تُبحرُ بعيدًا عن إيران.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "left",
+     "src": "draw:abadan",
+     "frame": {
+      "x": 0.5,
+      "y": 0.5,
+      "zoom": 1.5
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "عبّادان",
+       "x": 0.5,
+       "y": 0.25,
+       "kind": "sign",
+       "at": "عبّادان"
+      }
+     ],
+     "fx": "smoke"
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "الأرضُ إيرانية، والنفطُ إيراني، لكنَّ الشركةَ التي تملكُه بريطانية.",
+   "shots": [
+    {
+     "type": "photo",
+     "wiki": "Anglo-Persian Oil Company",
+     "tint": "sepia",
+     "motion": "right"
+    },
+    {
+     "type": "scene",
+     "at": "بريطانية",
+     "motion": "right",
+     "src": "draw:oilfield",
+     "frame": {
+      "x": 0.5,
+      "y": 0.6,
+      "zoom": 1.3
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "شركة بريطانية",
+       "x": 0.5,
+       "y": 0.3,
+       "kind": "stamp",
+       "at": "بريطانية"
+      }
+     ],
+     "fx": "smoke"
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "الذهبُ الأسودُ يتدفقُ إلى لندن، وإيرانُ تأخذُ الفُتاتَ.",
+   "shots": [
+    {
+     "type": "globe",
+     "country": "GB",
+     "arcsFrom": [
+      "IR"
+     ],
+     "arcsAt": "يتدفقُ",
+     "pulseAt": "لندن"
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "وفي هذا الظلامِ، ظهرَ محامٍ اسمُه محمد مصدّق.",
+   "shots": [
+    {
+     "type": "photo",
+     "wiki": "Mohammad Mosaddegh",
+     "tint": "bw",
+     "motion": "in",
+     "focusY": 0.3
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "عرفَ القانونَ الدوليَّ جيدًا، وقرّرَ أن يحاربَ به لا بالسلاح.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "right",
+     "src": "draw:hall",
+     "frame": {
+      "x": 0.5,
+      "y": 0.5,
+      "zoom": 1.3
+     },
+     "figures": [
+      {
+       "x": 0.5,
+       "y": 0.9,
+       "h": 0.42,
+       "pose": "explain",
+       "face": "front",
+       "wear": "glasses",
+       "color": "#2f6f8f",
+       "mood": "determined",
+       "look": "viewer",
+       "kind": "round",
+       "speaks": true
+      }
+     ],
+     "labels": [],
+     "fx": "none"
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "في مارسَ عامَ واحدٍ وخمسين، أمّمتْ إيرانُ نفطَها.",
+   "shots": [
+    {
+     "type": "newspaper",
+     "masthead": "الصحيفة اليومية",
+     "headline": "إيران تؤمّم نفطَها",
+     "sub": "النفطُ لإيران",
+     "date": "مارس 1951",
+     "highlightAt": "أمّمتْ"
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "اختارتْه مجلةُ تايم شخصيةَ العام.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "out",
+     "src": "draw:office",
+     "frame": {
+      "x": 0.5,
+      "y": 0.5,
+      "zoom": 1.3
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "شخصية العام",
+       "x": 0.5,
+       "y": 0.3,
+       "kind": "plaque",
+       "at": "شخصيةَ"
+      }
+     ],
+     "fx": "none",
+     "photos": [
+      {
+       "wiki": "Mohammad Mosaddegh",
+       "caption": "مصدّق على الغلاف الأمريكي",
+       "x": 0.5,
+       "y": 0.6,
+       "w": 0.4,
+       "style": "polaroid",
+       "tint": "bw",
+       "at": "تايم"
+      }
+     ]
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "لكنَّ بريطانيا شكتْه، فسافرَ بنفسِه إلى نيويورك.",
+   "shots": [
+    {
+     "type": "globe",
+     "country": "US",
+     "dive": true
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "وقفَ أمامَ مجلسِ الأمنِ عامَ واحدٍ وخمسين، ودافعَ عن حقِّ بلدِه في ثروتِه.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "left",
+     "src": "draw:hall",
+     "frame": {
+      "x": 0.5,
+      "y": 0.5,
+      "zoom": 1.4
+     },
+     "figures": [
+      {
+       "x": 0.5,
+       "y": 0.9,
+       "h": 0.42,
+       "pose": "talk",
+       "face": "front",
+       "wear": "suit",
+       "color": "#555555",
+       "mood": "determined",
+       "look": "viewer",
+       "kind": "round"
+      }
+     ],
+     "labels": [
+      {
+       "text": "مجلس الأمن، نيويورك",
+       "x": 0.5,
+       "y": 0.22,
+       "kind": "sign",
+       "at": "مجلسِ"
+      }
+     ],
+     "fx": "none"
+    },
+    {
+     "type": "photo",
+     "at": "ودافعَ",
+     "query": "united nations headquarters new york",
+     "motion": "in"
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "ثم انتقلتِ المعركةُ إلى لاهاي، إلى محكمةِ العدلِ الدولية.",
+   "shots": [
+    {
+     "type": "globe",
+     "country": "NL",
+     "dive": true
+    },
+    {
+     "type": "scene",
+     "at": "محكمةِ",
+     "motion": "in",
+     "src": "draw:courtroom",
+     "frame": {
+      "x": 0.5,
+      "y": 0.5,
+      "zoom": 1.5
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "لاهاي",
+       "x": 0.5,
+       "y": 0.25,
+       "kind": "sign",
+       "at": "محكمةِ"
+      }
+     ],
+     "fx": "glow"
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "في يوليو عامَ اثنين وخمسين، رفضتِ المحكمةُ الدعوى: لا اختصاص.",
+   "shots": [
+    {
+     "type": "document",
+     "date": "1952",
+     "title": "حكم المحكمة",
+     "lines": [
+      "رفضُ النظرِ في الدعوى",
+      "لا اختصاصَ للمحكمة"
+     ],
+     "stamp": "رُفضت",
+     "stampAt": "رفضتِ"
+    },
+    {
+     "type": "scene",
+     "at": "اختصاص",
+     "motion": "in",
+     "src": "draw:scales",
+     "frame": {
+      "x": 0.5,
+      "y": 0.5,
+      "zoom": 1.3
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "انتصارٌ لإيران",
+       "x": 0.5,
+       "y": 0.28,
+       "kind": "stamp",
+       "at": "اختصاص"
+      }
+     ],
+     "fx": "sparks"
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "انتبهْ: الإمبراطوريةُ التي كتبتِ القواعدَ خسرتْ بقواعدِها.",
+   "shots": [
+    {
+     "type": "globe",
+     "country": "GB",
+     "highlight": [
+      {
+       "country": "GB",
+       "color": "red"
+      }
+     ]
+    },
+    {
+     "type": "scene",
+     "at": "خسرتْ",
+     "motion": "out",
+     "src": "draw:chess",
+     "frame": {
+      "x": 0.5,
+      "y": 0.5,
+      "zoom": 1.3
+     },
+     "figures": [
+      {
+       "x": 0.5,
+       "y": 0.9,
+       "h": 0.42,
+       "pose": "pointup",
+       "face": "front",
+       "wear": "glasses",
+       "color": "#2f6f8f",
+       "mood": "smug",
+       "look": "viewer",
+       "kind": "round",
+       "speaks": true
+      }
+     ],
+     "labels": [],
+     "fx": "glow"
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "لكنَّ لندنَ لم تتعلّمْ أن تخسر. وحين يعجزُ القانونُ، تبحثُ عن طريقٍ آخر.",
+   "shots": [
+    {
+     "type": "photo",
+     "query": "london big ben",
+     "motion": "left"
+    },
+    {
+     "type": "scene",
+     "at": "القانونُ",
+     "motion": "in",
+     "src": "draw:tehran-1953",
+     "frame": {
+      "x": 0.5,
+      "y": 0.6,
+      "zoom": 1.4
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "طريقٌ آخر",
+       "x": 0.5,
+       "y": 0.3,
+       "kind": "stamp",
+       "at": "آخر"
+      }
+     ],
+     "fx": "smoke"
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "طريقٌ سيمرُّ بالدبابات... وبالعرش.",
+   "shots": [
+    {
+     "type": "photo",
+     "wiki": "1953 Iranian coup d'état",
+     "tint": "bw",
+     "motion": "in"
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "القصةُ كاملةً في حلقةِ: هيهات منّا الذلّة.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "in",
+     "src": "draw:study",
+     "frame": {
+      "x": 0.5,
+      "y": 0.5,
+      "zoom": 1.3
+     },
+     "figures": [
+      {
+       "x": 0.5,
+       "y": 0.9,
+       "h": 0.42,
+       "pose": "point",
+       "face": "front",
+       "wear": "glasses",
+       "color": "#2f6f8f",
+       "mood": "determined",
+       "look": "viewer",
+       "kind": "round",
+       "speaks": true
+      }
+     ],
+     "labels": [
+      {
+       "text": "هيهات منّا الذلّة",
+       "x": 0.5,
+       "y": 0.3,
+       "kind": "plaque",
+       "at": "هيهات"
+      }
+     ],
+     "fx": "glow"
+    }
+   ],
+   "texts": []
+  }
+ ],
+ "hold": 2
+}

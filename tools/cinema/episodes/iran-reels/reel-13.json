@@ -1,0 +1,648 @@
+{
+ "title": "عاصفة في صحراء طبس",
+ "format": "9:16",
+ "lang": "ar",
+ "music": "epic",
+ "grade": "warm",
+ "look": "illustrated",
+ "backdrops": [
+  {
+   "id": "map-iran",
+   "draw": {
+    "kind": "map",
+    "time": "day",
+    "region": "middle-east",
+    "highlight": [
+     {
+      "country": "Iran",
+      "color": "#b3362c"
+     }
+    ]
+   }
+  },
+  {
+   "id": "map-iran-iraq",
+   "draw": {
+    "kind": "map",
+    "time": "day",
+    "region": "middle-east",
+    "highlight": [
+     {
+      "country": "Iran",
+      "color": "#2f7a4f"
+     },
+     {
+      "country": "Iraq",
+      "color": "#b3362c"
+     }
+    ]
+   }
+  },
+  {
+   "id": "warroom",
+   "draw": {
+    "kind": "warroom",
+    "time": "night"
+   }
+  },
+  {
+   "id": "hall",
+   "draw": {
+    "kind": "hall",
+    "time": "day"
+   }
+  },
+  {
+   "id": "office",
+   "draw": {
+    "kind": "office",
+    "time": "day",
+    "style": "western"
+   }
+  },
+  {
+   "id": "us-embassy",
+   "draw": {
+    "kind": "custom",
+    "time": "day",
+    "prompt": "The United States embassy compound in Tehran in 1979: a long brick building behind a high wall with a locked iron gate, trees, banners without letters hanging on the wall, shredded paper strips in the yard"
+   }
+  },
+  {
+   "id": "tabas",
+   "draw": {
+    "kind": "custom",
+    "time": "night",
+    "prompt": "The desert of Tabas in Iran at night in April 1980: burnt wreckage of a crashed transport plane and a helicopter in the sand, small fires and smoke, sand haze"
+   }
+  },
+  {
+   "id": "board",
+   "draw": {
+    "kind": "classroom",
+    "time": "day"
+   }
+  }
+ ],
+ "lines": [
+  {
+   "say": "عاصفةٌ رمليةٌ واحدة... غيّرتْ مصيرَ رئيسِ أمريكا.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "in",
+     "src": "draw:tabas",
+     "frame": {
+      "x": 0.5,
+      "y": 0.6,
+      "zoom": 1.4
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "طبس ١٩٨٠",
+       "x": 0.5,
+       "y": 0.2,
+       "kind": "sign",
+       "at": "عاصفةٌ"
+      }
+     ],
+     "fx": "dust",
+     "photos": []
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "هل تعرفُ كيف سقطَ رئيسُ أقوى دولةٍ في العالم؟",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "in",
+     "src": "draw:office",
+     "frame": {
+      "x": 0.5,
+      "y": 0.6,
+      "zoom": 1.3
+     },
+     "figures": [
+      {
+       "x": 0.5,
+       "y": 0.9,
+       "h": 0.45,
+       "pose": "think",
+       "face": "front",
+       "wear": "suit",
+       "color": "#44546a",
+       "mood": "worried",
+       "kind": "round",
+       "beats": [
+        {
+         "at": "سقطَ",
+         "mood": "scared",
+         "mark": "sweat"
+        }
+       ]
+      }
+     ],
+     "labels": [],
+     "fx": "none",
+     "photos": []
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "كارتر أرادَ شيئًا أسرعَ من العقوباتِ: الرهائنَ بالقوة.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "left",
+     "src": "draw:us-embassy",
+     "frame": {
+      "x": 0.5,
+      "y": 0.6,
+      "zoom": 1.4
+     },
+     "figures": [],
+     "labels": [],
+     "fx": "none",
+     "photos": [
+      {
+       "wiki": "Jimmy Carter",
+       "caption": "كارتر، الرئيس الأمريكي",
+       "x": 0.5,
+       "y": 0.35,
+       "w": 0.5,
+       "style": "frame",
+       "tint": "natural",
+       "at": "كارتر"
+      }
+     ]
+    },
+    {
+     "type": "scene",
+     "at": "الرهائنَ",
+     "motion": "in",
+     "src": "draw:warroom",
+     "frame": {
+      "x": 0.5,
+      "y": 0.6,
+      "zoom": 1.4
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "بالقوة",
+       "x": 0.5,
+       "y": 0.3,
+       "kind": "stamp",
+       "at": "بالقوة"
+      }
+     ],
+     "fx": "none",
+     "photos": []
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "ليلةَ أربعٍ وعشرين من أبريل، انطلقتْ عمليةُ «مخلبِ النسر».",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "in",
+     "src": "draw:map-iran",
+     "frame": {
+      "x": 0.5,
+      "y": 0.55,
+      "zoom": 1.7
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "مخلب النسر",
+       "x": 0.5,
+       "y": 0.25,
+       "kind": "stamp",
+       "at": "مخلبِ"
+      }
+     ],
+     "fx": "none",
+     "photos": []
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "طائراتٌ وطوافاتٌ تهبطُ سرًّا في صحراءِ طبس.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "right",
+     "src": "draw:tabas",
+     "frame": {
+      "x": 0.5,
+      "y": 0.6,
+      "zoom": 1.5
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "صحراء طبس",
+       "x": 0.5,
+       "y": 0.25,
+       "kind": "tag",
+       "to": {
+        "x": 0.5,
+        "y": 0.6
+       },
+       "at": "طبس"
+      }
+     ],
+     "fx": "dust",
+     "photos": []
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "تخيّلْ: في عمقِ أرضٍ ليست أرضَهم، في عتمةِ الليل.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "out",
+     "src": "draw:map-iran",
+     "frame": {
+      "x": 0.55,
+      "y": 0.5,
+      "zoom": 2
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "عمقُ إيران",
+       "x": 0.5,
+       "y": 0.25,
+       "kind": "note",
+       "at": "عمقِ"
+      }
+     ],
+     "fx": "none",
+     "photos": []
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "ثم هبّتْ عاصفةٌ رمليةٌ، وتعطّلتْ طوافاتٌ.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "in",
+     "src": "draw:tabas",
+     "frame": {
+      "x": 0.5,
+      "y": 0.6,
+      "zoom": 1.3
+     },
+     "figures": [],
+     "labels": [],
+     "fx": "dust",
+     "photos": []
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "قرّروا الانسحابَ. وعند الإقلاعِ... اصطدمتْ طائرةٌ بطوافة.",
+   "pause": 0.4,
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "in",
+     "src": "draw:warroom",
+     "frame": {
+      "x": 0.5,
+      "y": 0.6,
+      "zoom": 1.5
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "انسحاب",
+       "x": 0.5,
+       "y": 0.3,
+       "kind": "stamp",
+       "at": "الانسحابَ"
+      }
+     ],
+     "fx": "none",
+     "photos": []
+    },
+    {
+     "type": "scene",
+     "at": "اصطدمتْ",
+     "motion": "in",
+     "src": "draw:tabas",
+     "frame": {
+      "x": 0.4,
+      "y": 0.7,
+      "zoom": 1.8
+     },
+     "figures": [],
+     "labels": [],
+     "fx": "fire",
+     "photos": []
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "فاشتعلتِ النارُ في الصحراء.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "out",
+     "src": "draw:tabas",
+     "frame": {
+      "x": 0.6,
+      "y": 0.7,
+      "zoom": 1.5
+     },
+     "figures": [],
+     "labels": [],
+     "fx": "fire",
+     "photos": []
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "ثمانيةُ جنودٍ أمريكيين ماتوا، وتُرِكَ الحطامُ خلفَهم في الرمال.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "left",
+     "src": "draw:tabas",
+     "frame": {
+      "x": 0.5,
+      "y": 0.8,
+      "zoom": 1.9
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "٨ جنود",
+       "x": 0.5,
+       "y": 0.3,
+       "kind": "stamp",
+       "at": "ثمانيةُ"
+      }
+     ],
+     "fx": "smoke",
+     "photos": []
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "رأى الإيرانيون في ذلك علامةً من اللهِ، وحمايةً لبلادِهم.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "in",
+     "src": "draw:map-iran",
+     "frame": {
+      "x": 0.5,
+      "y": 0.55,
+      "zoom": 1.7
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "علامةٌ من الله",
+       "x": 0.5,
+       "y": 0.25,
+       "kind": "sign",
+       "at": "علامةً"
+      }
+     ],
+     "fx": "glow",
+     "photos": []
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "وبعد أشهرٍ، جلسَ الطرفان في الجزائر، وخرجَ اتفاق.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "right",
+     "src": "draw:hall",
+     "frame": {
+      "x": 0.5,
+      "y": 0.6,
+      "zoom": 1.3
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "اتفاقية الجزائر",
+       "x": 0.5,
+       "y": 0.25,
+       "kind": "sign",
+       "at": "اتفاق"
+      }
+     ],
+     "fx": "none",
+     "photos": []
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "وفي العشرين من يناير عامَ واحدٍ وثمانين، أُفرِجَ عن الرهائن.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "in",
+     "src": "draw:us-embassy",
+     "frame": {
+      "x": 0.5,
+      "y": 0.6,
+      "zoom": 1.4
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "٢٠ يناير ١٩٨١",
+       "x": 0.5,
+       "y": 0.25,
+       "kind": "sign",
+       "at": "يناير"
+      }
+     ],
+     "fx": "glow",
+     "photos": []
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "بعد دقائقَ فقط من أداءِ ريغان القسمَ رئيسًا.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "in",
+     "src": "draw:hall",
+     "frame": {
+      "x": 0.5,
+      "y": 0.6,
+      "zoom": 1.4
+     },
+     "figures": [],
+     "labels": [],
+     "fx": "none",
+     "photos": [
+      {
+       "wiki": "Ronald Reagan",
+       "caption": "ريغان يؤدي القسم، ١٩٨١",
+       "x": 0.5,
+       "y": 0.4,
+       "w": 0.5,
+       "style": "frame",
+       "tint": "natural",
+       "at": "ريغان"
+      }
+     ]
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "في اليومِ ذاتِه الذي دخلَ فيه ريغان البيتَ الأبيض، كان كارتر قد سقط.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "out",
+     "src": "draw:office",
+     "frame": {
+      "x": 0.5,
+      "y": 0.6,
+      "zoom": 1.3
+     },
+     "figures": [
+      {
+       "x": 0.5,
+       "y": 0.9,
+       "h": 0.45,
+       "pose": "sad",
+       "face": "front",
+       "wear": "suit",
+       "color": "#44546a",
+       "mood": "sad",
+       "kind": "round",
+       "beats": [
+        {
+         "at": "سقط",
+         "head": "shake"
+        }
+       ]
+      }
+     ],
+     "labels": [],
+     "fx": "none",
+     "photos": []
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "رئيسٌ أسقطتْه أزمةٌ بدأتْ بسفارةٍ، لا بجيش.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "out",
+     "src": "draw:us-embassy",
+     "frame": {
+      "x": 0.5,
+      "y": 0.6,
+      "zoom": 1.4
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "سفارة لا جيش",
+       "x": 0.5,
+       "y": 0.25,
+       "kind": "sign",
+       "at": "بسفارةٍ"
+      }
+     ],
+     "fx": "none",
+     "photos": []
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "لكنَّ حربًا أخرى بدأتْ على حدودِ إيران، وأخطرُ ما فيها لم يأتِ بعد.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "in",
+     "src": "draw:map-iran-iraq",
+     "frame": {
+      "x": 0.5,
+      "y": 0.55,
+      "zoom": 1.6
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "حربٌ أخرى",
+       "x": 0.5,
+       "y": 0.25,
+       "kind": "sign",
+       "at": "حربًا"
+      }
+     ],
+     "fx": "smoke",
+     "photos": []
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "القصةُ كاملةً في حلقةِ: هيهات منّا الذلّة.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "in",
+     "src": "draw:map-iran",
+     "frame": {
+      "x": 0.5,
+      "y": 0.55,
+      "zoom": 1.6
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "هيهات منّا الذلّة",
+       "x": 0.5,
+       "y": 0.3,
+       "kind": "sign",
+       "at": "هيهات"
+      }
+     ],
+     "fx": "glow",
+     "photos": []
+    }
+   ],
+   "texts": []
+  }
+ ],
+ "hold": 2
+}

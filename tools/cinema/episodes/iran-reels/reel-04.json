@@ -1,0 +1,558 @@
+{
+ "title": "كيف أسقطت المخابرات حكومة منتخبة؟",
+ "format": "9:16",
+ "lang": "ar",
+ "music": "epic",
+ "grade": "warm",
+ "look": "illustrated",
+ "backdrops": [
+  {
+   "id": "map-exile",
+   "draw": {
+    "kind": "map",
+    "time": "day",
+    "region": "world",
+    "highlight": [
+     {
+      "country": "Iran",
+      "color": "#2f7a4f"
+     },
+     {
+      "country": "Turkey",
+      "color": "#c9a227"
+     },
+     {
+      "country": "Iraq",
+      "color": "#c9a227"
+     },
+     {
+      "country": "France",
+      "color": "#2c5f8a"
+     }
+    ]
+   }
+  },
+  {
+   "id": "warroom",
+   "draw": {
+    "kind": "warroom",
+    "time": "night"
+   }
+  },
+  {
+   "id": "courtroom",
+   "draw": {
+    "kind": "courtroom",
+    "time": "day"
+   }
+  },
+  {
+   "id": "office",
+   "draw": {
+    "kind": "office",
+    "time": "day",
+    "style": "western"
+   }
+  },
+  {
+   "id": "shah-palace",
+   "draw": {
+    "kind": "custom",
+    "time": "night",
+    "prompt": "Opulent royal palace hall of the Shah of Iran in the 1960s: crystal chandeliers, a gilded throne on steps, Persian carpets, marble columns, tall windows with heavy red velvet curtains, gold mirrors"
+   }
+  },
+  {
+   "id": "abadan",
+   "draw": {
+    "kind": "custom",
+    "time": "day",
+    "prompt": "The Abadan oil refinery on the river in the 1950s: tall distillation towers, round storage tanks, flare chimneys with flames, a tanker ship at the jetty, palm trees on the far bank"
+   }
+  },
+  {
+   "id": "tehran-1953",
+   "draw": {
+    "kind": "custom",
+    "time": "day",
+    "prompt": "A Tehran avenue in August 1953: 1950s buildings with balconies, an army tank in the middle of the street, scattered papers, an overturned car, smoke rising in the distance"
+   }
+  },
+  {
+   "id": "feyziyeh",
+   "draw": {
+    "kind": "custom",
+    "time": "day",
+    "prompt": "The courtyard of the Feyziyeh seminary in Qom: two-storey brick arcades with pointed arches around a courtyard, the golden dome and minarets of the shrine behind, pigeons"
+   }
+  },
+  {
+   "id": "board",
+   "draw": {
+    "kind": "classroom",
+    "time": "day"
+   }
+  }
+ ],
+ "lines": [
+  {
+   "say": "حكومةٌ انتخبَها الشعبُ... أسقطتْها المخابراتُ في يومٍ واحد.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "in",
+     "src": "draw:tehran-1953",
+     "frame": {
+      "x": 0.5,
+      "y": 0.6,
+      "zoom": 1.3
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "طهران",
+       "x": 0.5,
+       "y": 0.2,
+       "kind": "sign",
+       "at": "حكومةٌ"
+      }
+     ],
+     "fx": "smoke",
+     "photos": []
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "هل تعرفُ كيف حدثَ هذا؟ لاحظْ معي.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "left",
+     "src": "draw:office",
+     "frame": {
+      "x": 0.5,
+      "y": 0.7,
+      "zoom": 1.2
+     },
+     "figures": [
+      {
+       "x": 0.5,
+       "y": 0.9,
+       "h": 0.45,
+       "pose": "point",
+       "face": "front",
+       "wear": "glasses",
+       "color": "#2f6f8f",
+       "mood": "determined",
+       "look": "viewer",
+       "kind": "round",
+       "speaks": true,
+       "beats": [
+        {
+         "at": "لاحظْ",
+         "pose": "pointup",
+         "mood": "thinking"
+        }
+       ]
+      }
+     ],
+     "labels": [],
+     "fx": "none",
+     "photos": []
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "ردّتْ بريطانيا بحصارٍ نفطيٍّ خانق، ثم أقنعتْ واشنطن.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "right",
+     "src": "draw:abadan",
+     "frame": {
+      "x": 0.5,
+      "y": 0.6,
+      "zoom": 1.4
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "حصار نفطي",
+       "x": 0.5,
+       "y": 0.25,
+       "kind": "stamp",
+       "at": "بحصارٍ"
+      }
+     ],
+     "fx": "smoke",
+     "photos": []
+    },
+    {
+     "type": "scene",
+     "at": "أقنعتْ",
+     "motion": "in",
+     "src": "draw:warroom",
+     "frame": {
+      "x": 0.5,
+      "y": 0.6,
+      "zoom": 1.3
+     },
+     "figures": [],
+     "labels": [],
+     "fx": "none",
+     "photos": []
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "وفي الظلّ، جهّزتْ الاستخباراتُ عمليةً سمّوها أجاكس.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "in",
+     "src": "draw:warroom",
+     "frame": {
+      "x": 0.5,
+      "y": 0.5,
+      "zoom": 1.5
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "عملية أجاكس",
+       "x": 0.5,
+       "y": 0.3,
+       "kind": "stamp",
+       "at": "أجاكس"
+      }
+     ],
+     "fx": "glow",
+     "photos": []
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "أدارها في طهران ضابطٌ أمريكيٌّ اسمُه كيرميت روزفلت.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "out",
+     "src": "draw:office",
+     "frame": {
+      "x": 0.5,
+      "y": 0.6,
+      "zoom": 1.3
+     },
+     "figures": [],
+     "labels": [],
+     "fx": "none",
+     "photos": [
+      {
+       "wiki": "Kermit Roosevelt Jr.",
+       "caption": "كيرميت روزفلت، ضابط أمريكي",
+       "x": 0.5,
+       "y": 0.45,
+       "w": 0.5,
+       "style": "frame",
+       "tint": "bw",
+       "at": "كيرميت"
+      }
+     ]
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "المالُ اشترى جماهيرَ نزلتْ إلى الشوارع، وبدأتْ صناعةُ الفوضى.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "left",
+     "src": "draw:tehran-1953",
+     "frame": {
+      "x": 0.5,
+      "y": 0.6,
+      "zoom": 1.4
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "مال ← جماهير",
+       "x": 0.5,
+       "y": 0.25,
+       "kind": "note",
+       "at": "المالُ"
+      }
+     ],
+     "fx": "dust",
+     "photos": []
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "خافَ الشاهُ، فحزمَ حقائبَه وهربَ إلى بغداد، ثم روما.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "in",
+     "src": "draw:map-exile",
+     "frame": {
+      "x": 0.55,
+      "y": 0.5,
+      "zoom": 1.8
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "بغداد",
+       "x": 0.5,
+       "y": 0.45,
+       "kind": "tag",
+       "at": "بغداد"
+      }
+     ],
+     "fx": "none",
+     "photos": []
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "ثم جاء التاسعَ عشرَ من أغسطس. دباباتٌ في الشوارع.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "in",
+     "src": "draw:tehran-1953",
+     "frame": {
+      "x": 0.5,
+      "y": 0.7,
+      "zoom": 1.5
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "19 أغسطس 1953",
+       "x": 0.5,
+       "y": 0.2,
+       "kind": "sign",
+       "at": "التاسعَ"
+      }
+     ],
+     "fx": "smoke",
+     "photos": []
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "هاجمتْ الحشودُ بيتَ مصدّق، فسقطتْ حكومةٌ انتخبَها الشعب.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "out",
+     "src": "draw:tehran-1953",
+     "frame": {
+      "x": 0.5,
+      "y": 0.5,
+      "zoom": 1.2
+     },
+     "figures": [],
+     "labels": [],
+     "fx": "fire",
+     "photos": [
+      {
+       "wiki": "Mohammad Mosaddegh",
+       "caption": "محمد مصدّق، رئيس الوزراء",
+       "x": 0.5,
+       "y": 0.4,
+       "w": 0.5,
+       "style": "frame",
+       "tint": "bw",
+       "at": "مصدّق،"
+      }
+     ]
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "وبعد أيامٍ فقط، عادَ الشاهُ إلى طهران.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "in",
+     "src": "draw:shah-palace",
+     "frame": {
+      "x": 0.5,
+      "y": 0.6,
+      "zoom": 1.3
+     },
+     "figures": [],
+     "labels": [],
+     "fx": "glow",
+     "photos": []
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "أما مصدّق، فسُجنَ ثلاثَ سنوات، ثم حُبسَ في بيتِه حتى ماتَ.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "left",
+     "src": "draw:courtroom",
+     "frame": {
+      "x": 0.5,
+      "y": 0.6,
+      "zoom": 1.3
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "3 سنوات سجن",
+       "x": 0.5,
+       "y": 0.25,
+       "kind": "stamp",
+       "at": "ثلاثَ"
+      }
+     ],
+     "fx": "none",
+     "photos": []
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "وبعد ستين عاماً، عامَ ألفين وثلاثةَ عشر، اعترفتْ السي آي إيه نفسُها.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "in",
+     "src": "draw:board",
+     "frame": {
+      "x": 0.5,
+      "y": 0.5,
+      "zoom": 1.2
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "1953 = انقلاب",
+       "x": 0.5,
+       "y": 0.4,
+       "kind": "chalk",
+       "at": "اعترفتْ"
+      }
+     ],
+     "fx": "none",
+     "photos": []
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "العرشُ الذي بناهُ الأجانبُ... أنقذَه الأجانبُ مرةً أخرى.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "out",
+     "src": "draw:shah-palace",
+     "frame": {
+      "x": 0.5,
+      "y": 0.5,
+      "zoom": 1.5
+     },
+     "figures": [],
+     "labels": [],
+     "fx": "sparks",
+     "photos": []
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "لكنّ عرشاً يُحمى بالدبابات... لا ينامُ صاحبُه مطمئنّاً.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "in",
+     "src": "draw:tehran-1953",
+     "frame": {
+      "x": 0.5,
+      "y": 0.7,
+      "zoom": 1.6
+     },
+     "figures": [],
+     "labels": [],
+     "fx": "smoke",
+     "photos": []
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "وفي مدينةٍ صامتة اسمُها قم، كان رجلٌ يراقبُ كلَّ هذا.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "in",
+     "src": "draw:feyziyeh",
+     "frame": {
+      "x": 0.5,
+      "y": 0.6,
+      "zoom": 1.4
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "قم",
+       "x": 0.5,
+       "y": 0.2,
+       "kind": "sign",
+       "at": "قم،"
+      }
+     ],
+     "fx": "glow",
+     "photos": []
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "القصةُ كاملةً في حلقةِ: هيهات منّا الذلّة.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "out",
+     "src": "draw:feyziyeh",
+     "frame": {
+      "x": 0.5,
+      "y": 0.4,
+      "zoom": 1.8
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "هيهات منّا الذلّة",
+       "x": 0.5,
+       "y": 0.3,
+       "kind": "plaque",
+       "at": "هيهات"
+      }
+     ],
+     "fx": "glow",
+     "photos": []
+    }
+   ],
+   "texts": []
+  }
+ ],
+ "hold": 2
+}

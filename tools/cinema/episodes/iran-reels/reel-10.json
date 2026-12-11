@@ -1,0 +1,726 @@
+{
+ "title": "هيهات منّا الذلّة: من أين جاءت؟",
+ "format": "9:16",
+ "lang": "ar",
+ "music": "epic",
+ "grade": "warm",
+ "look": "illustrated",
+ "backdrops": [
+  {
+   "id": "map-karbala",
+   "draw": {
+    "kind": "map",
+    "time": "day",
+    "region": "middle-east",
+    "highlight": [
+     {
+      "country": "Iraq",
+      "color": "#8c2f28"
+     },
+     {
+      "country": "Syria",
+      "color": "#5a5a5a"
+     },
+     {
+      "country": "Saudi Arabia",
+      "color": "#c9a227"
+     }
+    ]
+   }
+  },
+  {
+   "id": "karbala-camp",
+   "draw": {
+    "kind": "custom",
+    "time": "day",
+    "prompt": "The plain of Karbala in 680 AD: a small camp of simple tents on the left, a huge army camp of many tents and spears far on the right, the Euphrates with palm trees in the distance, dust in the air, harsh sun"
+   }
+  },
+  {
+   "id": "karbala-river",
+   "draw": {
+    "kind": "custom",
+    "time": "dusk",
+    "prompt": "The bank of the Euphrates near Karbala: reeds and palm trees, a pierced leather water skin lying on the sand by the water, a riderless white horse standing, a fallen green banner"
+   }
+  },
+  {
+   "id": "karbala-night",
+   "draw": {
+    "kind": "custom",
+    "time": "night",
+    "prompt": "The camp at Karbala on the night before the battle: a few simple tents lit from inside by lamps, a crescent moon, stars, quiet desert, distant enemy campfires on the horizon"
+   }
+  },
+  {
+   "id": "karbala-burning",
+   "draw": {
+    "kind": "custom",
+    "time": "night",
+    "prompt": "Burning tents in the desert after a battle at night: smoke rising, scattered swords and broken spears in the sand, a fallen banner, a red sky glow"
+   }
+  },
+  {
+   "id": "damascus-court",
+   "draw": {
+    "kind": "custom",
+    "time": "day",
+    "prompt": "An Umayyad royal court hall in Damascus in 680 AD: a gilded throne on a raised platform, columns with gold and green mosaics, wine jugs on a low table, spears leaning on the wall, heavy curtains"
+   }
+  },
+  {
+   "id": "kufa",
+   "draw": {
+    "kind": "custom",
+    "time": "dusk",
+    "prompt": "Kufa in 680 AD: the governor's mud-brick fortress palace with towers and a heavy gate, narrow alleys of a walled city, closed doors"
+   }
+  },
+  {
+   "id": "board",
+   "draw": {
+    "kind": "classroom",
+    "time": "day"
+   }
+  }
+ ],
+ "lines": [
+  {
+   "say": "رضيعٌ في المهدِ، ذُبحَ في حِجرِ أبيه... فما كان ذنبُه؟",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "in",
+     "src": "draw:karbala-river",
+     "frame": {
+      "x": 0.5,
+      "y": 0.55,
+      "zoom": 1.5
+     },
+     "figures": [],
+     "labels": [],
+     "fx": "dust"
+    },
+    {
+     "type": "scene",
+     "at": "فما",
+     "motion": "out",
+     "src": "draw:karbala-river",
+     "frame": {
+      "x": 0.4,
+      "y": 0.6,
+      "zoom": 1.8
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "ما ذنبُه؟",
+       "x": 0.5,
+       "y": 0.3,
+       "kind": "sign",
+       "at": "ذنبُه؟"
+      }
+     ],
+     "fx": "dust"
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "في دقيقةٍ ستعرفُ من أين جاءتْ صرخةُ: هيهاتَ منّا الذلّة.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "in",
+     "src": "draw:map-karbala",
+     "frame": {
+      "x": 0.55,
+      "y": 0.55,
+      "zoom": 1.8
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "كربلاء",
+       "x": 0.5,
+       "y": 0.45,
+       "kind": "tag",
+       "to": {
+        "x": 0.55,
+        "y": 0.55
+       },
+       "at": "ستعرفُ"
+      }
+     ],
+     "fx": "none"
+    },
+    {
+     "type": "scene",
+     "at": "صرخةُ",
+     "motion": "out",
+     "src": "draw:karbala-camp",
+     "frame": {
+      "x": 0.5,
+      "y": 0.55,
+      "zoom": 1.5
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "هيهات منّا الذلّة",
+       "x": 0.5,
+       "y": 0.25,
+       "kind": "sign",
+       "at": "هيهاتَ"
+      }
+     ],
+     "fx": "sparks"
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "في كربلاء، خرجَ عليٌّ الأكبرُ عليه السلام، شبيهُ رسولِ اللهِ.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "right",
+     "src": "draw:karbala-camp",
+     "frame": {
+      "x": 0.4,
+      "y": 0.6,
+      "zoom": 1.5
+     },
+     "figures": [],
+     "labels": [],
+     "fx": "dust"
+    },
+    {
+     "type": "scene",
+     "at": "خرجَ",
+     "motion": "in",
+     "src": "draw:karbala-camp",
+     "frame": {
+      "x": 0.4,
+      "y": 0.6,
+      "zoom": 1.5
+     },
+     "figures": [
+      {
+       "x": 0.5,
+       "y": 0.9,
+       "h": 0.55,
+       "pose": "stand",
+       "face": "front",
+       "wear": "turban",
+       "color": "#e8e2d0",
+       "kind": "noble"
+      }
+     ],
+     "labels": [
+      {
+       "text": "عليٌّ الأكبر",
+       "x": 0.5,
+       "y": 0.2,
+       "kind": "plaque",
+       "sub": "عليه السلام",
+       "at": "عليٌّ"
+      }
+     ],
+     "fx": "dust"
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "ودّعَه الحسينُ عليه السلام، فسقطَ الشابُّ تحتَ السيوف.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "in",
+     "src": "draw:karbala-camp",
+     "frame": {
+      "x": 0.6,
+      "y": 0.6,
+      "zoom": 1.8
+     },
+     "figures": [
+      {
+       "x": 0.5,
+       "y": 0.9,
+       "h": 0.6,
+       "pose": "stand",
+       "face": "back",
+       "wear": "turban-black",
+       "color": "#2f2f3a",
+       "kind": "noble"
+      }
+     ],
+     "labels": [
+      {
+       "text": "الإمام الحسين",
+       "x": 0.5,
+       "y": 0.2,
+       "kind": "plaque",
+       "sub": "عليه السلام",
+       "at": "الحسينُ"
+      }
+     ],
+     "fx": "dust"
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "ثم خرجَ القاسمُ بنُ الحسنِ، فتًى لم يبلغِ الرجولة، فسقطَ أيضًا.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "left",
+     "src": "draw:karbala-camp",
+     "frame": {
+      "x": 0.3,
+      "y": 0.6,
+      "zoom": 1.6
+     },
+     "figures": [
+      {
+       "x": 0.5,
+       "y": 0.9,
+       "h": 0.5,
+       "pose": "stand",
+       "face": "back",
+       "wear": "turban",
+       "color": "#e8e2d0",
+       "kind": "noble"
+      }
+     ],
+     "labels": [
+      {
+       "text": "القاسم بن الحسن",
+       "x": 0.5,
+       "y": 0.2,
+       "kind": "plaque",
+       "sub": "عليهما السلام",
+       "at": "القاسمُ"
+      }
+     ],
+     "fx": "dust"
+    },
+    {
+     "type": "scene",
+     "at": "فسقطَ",
+     "motion": "out",
+     "src": "draw:karbala-burning",
+     "frame": {
+      "x": 0.5,
+      "y": 0.6,
+      "zoom": 1.5
+     },
+     "figures": [],
+     "labels": [],
+     "fx": "smoke"
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "لم يبقَ مع الحسينِ إلا النساءُ والأطفالُ... ورضيعٌ.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "in",
+     "src": "draw:karbala-night",
+     "frame": {
+      "x": 0.5,
+      "y": 0.6,
+      "zoom": 1.5
+     },
+     "figures": [],
+     "labels": [],
+     "fx": "glow"
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "عطشَ الرضيعُ عبدُ اللهِ، فحملَه الحسينُ وطلبَ له الماء.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "out",
+     "src": "draw:karbala-river",
+     "frame": {
+      "x": 0.5,
+      "y": 0.6,
+      "zoom": 1.4
+     },
+     "figures": [
+      {
+       "x": 0.5,
+       "y": 0.9,
+       "h": 0.6,
+       "pose": "stand",
+       "face": "back",
+       "wear": "turban-black",
+       "color": "#2f2f3a",
+       "kind": "noble"
+      }
+     ],
+     "labels": [
+      {
+       "text": "عبدُ الله الرضيع",
+       "x": 0.5,
+       "y": 0.2,
+       "kind": "plaque",
+       "at": "عبدُ"
+      }
+     ],
+     "fx": "dust"
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "وتروي كتبُ المقتلِ أنه قال: ما ذنبُ هذا الطفل؟",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "left",
+     "src": "draw:karbala-camp",
+     "frame": {
+      "x": 0.7,
+      "y": 0.6,
+      "zoom": 1.8
+     },
+     "figures": [
+      {
+       "x": 0.45,
+       "y": 0.9,
+       "h": 0.6,
+       "pose": "stand",
+       "face": "front",
+       "wear": "turban-black",
+       "color": "#2f2f3a",
+       "kind": "noble"
+      }
+     ],
+     "labels": [
+      {
+       "text": "ما ذنبُ هذا الطفل؟",
+       "x": 0.5,
+       "y": 0.3,
+       "kind": "note",
+       "at": "ذنبُ"
+      }
+     ],
+     "fx": "dust"
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "فجاءَ الجوابُ سهمًا من حَرملةَ، ذبحَ الرضيعَ في حِجرِ أبيه.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "in",
+     "src": "draw:karbala-river",
+     "frame": {
+      "x": 0.5,
+      "y": 0.55,
+      "zoom": 1.6
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "سهمُ حَرملة",
+       "x": 0.5,
+       "y": 0.3,
+       "kind": "stamp",
+       "at": "سهمًا"
+      }
+     ],
+     "fx": "dust"
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "وقفَ وحيدًا والجيشُ يحيطُ به، وصاحَ: هيهاتَ منّا الذلّة!",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "in",
+     "src": "draw:karbala-camp",
+     "frame": {
+      "x": 0.5,
+      "y": 0.6,
+      "zoom": 1.7
+     },
+     "figures": [
+      {
+       "x": 0.5,
+       "y": 0.9,
+       "h": 0.65,
+       "pose": "stand",
+       "face": "front",
+       "wear": "turban-black",
+       "color": "#2f2f3a",
+       "kind": "noble"
+      }
+     ],
+     "labels": [
+      {
+       "text": "هيهاتَ منّا الذلّة",
+       "x": 0.5,
+       "y": 0.2,
+       "kind": "sign",
+       "at": "هيهاتَ"
+      }
+     ],
+     "fx": "sparks"
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "الموتُ عندَه أهونُ من الذلّ، والكرامةُ لا تُباعُ.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "out",
+     "src": "draw:karbala-river",
+     "frame": {
+      "x": 0.5,
+      "y": 0.5,
+      "zoom": 1.5
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "الكرامةُ لا تُباع",
+       "x": 0.5,
+       "y": 0.3,
+       "kind": "sign",
+       "at": "والكرامةُ"
+      }
+     ],
+     "fx": "glow"
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "تكاثروا عليه بالسهامِ والسيوف، حتى سقطَ على أرضِ كربلاء.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "in",
+     "src": "draw:karbala-burning",
+     "frame": {
+      "x": 0.5,
+      "y": 0.6,
+      "zoom": 1.5
+     },
+     "figures": [],
+     "labels": [],
+     "fx": "smoke"
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "وسِيقتْ زينبُ عليها السلام أسيرةً إلى مجلسِ يزيدَ لعنه الله.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "right",
+     "src": "draw:map-karbala",
+     "frame": {
+      "x": 0.55,
+      "y": 0.45,
+      "zoom": 1.6
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "دمشق",
+       "x": 0.4,
+       "y": 0.4,
+       "kind": "tag",
+       "to": {
+        "x": 0.42,
+        "y": 0.45
+       },
+       "at": "مجلسِ"
+      }
+     ],
+     "fx": "none"
+    },
+    {
+     "type": "scene",
+     "at": "مجلسِ",
+     "motion": "in",
+     "src": "draw:damascus-court",
+     "frame": {
+      "x": 0.5,
+      "y": 0.55,
+      "zoom": 1.4
+     },
+     "figures": [],
+     "labels": [],
+     "fx": "none"
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "هناك قالتْ كما تنقلُ كتبُ التاريخ: كِدْ كيدَك، لا تمحو ذكرَنا.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "in",
+     "src": "draw:damascus-court",
+     "frame": {
+      "x": 0.5,
+      "y": 0.7,
+      "zoom": 1.6
+     },
+     "figures": [
+      {
+       "x": 0.5,
+       "y": 0.9,
+       "h": 0.6,
+       "pose": "stand",
+       "face": "front",
+       "wear": "turban",
+       "color": "#3a2f2f",
+       "kind": "noble"
+      }
+     ],
+     "labels": [
+      {
+       "text": "السيدة زينب",
+       "x": 0.5,
+       "y": 0.2,
+       "kind": "plaque",
+       "sub": "عليها السلام",
+       "at": "قالتْ"
+      }
+     ],
+     "fx": "glow"
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "هزّتْ خطبتُها القصر، وصارتْ صرخةُ الحسينِ هويّةَ شعبٍ عبرَ القرون.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "left",
+     "src": "draw:damascus-court",
+     "frame": {
+      "x": 0.4,
+      "y": 0.5,
+      "zoom": 1.4
+     },
+     "figures": [],
+     "labels": [],
+     "fx": "sparks"
+    },
+    {
+     "type": "scene",
+     "at": "وصارتْ",
+     "motion": "out",
+     "src": "draw:map-karbala",
+     "frame": {
+      "x": 0.6,
+      "y": 0.5,
+      "zoom": 1.5
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "هويّةُ شعب",
+       "x": 0.5,
+       "y": 0.25,
+       "kind": "sign",
+       "at": "هويّةَ"
+      }
+     ],
+     "fx": "glow"
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "وستعودُ هذه الصرخةُ بعدَ ثلاثةَ عشرَ قرنًا... في شوارعِ إيران.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "in",
+     "src": "draw:board",
+     "frame": {
+      "x": 0.5,
+      "y": 0.5,
+      "zoom": 1.2
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "كربلاء ← إيران",
+       "x": 0.5,
+       "y": 0.4,
+       "kind": "chalk",
+       "at": "بعدَ"
+      }
+     ],
+     "fx": "none",
+     "photos": [
+      {
+       "query": "crowd in iran street",
+       "caption": "شوارع إيران",
+       "x": 0.5,
+       "y": 0.7,
+       "w": 0.5,
+       "style": "frame",
+       "tint": "natural",
+       "at": "شوارعِ"
+      }
+     ]
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "القصةُ كاملةً في حلقةِ: هيهاتَ منّا الذلّة.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "out",
+     "src": "draw:karbala-camp",
+     "frame": {
+      "x": 0.5,
+      "y": 0.55,
+      "zoom": 1.5
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "هيهات منّا الذلّة",
+       "x": 0.5,
+       "y": 0.3,
+       "kind": "sign",
+       "at": "هيهاتَ"
+      }
+     ],
+     "fx": "glow"
+    }
+   ],
+   "texts": []
+  }
+ ],
+ "hold": 2
+}

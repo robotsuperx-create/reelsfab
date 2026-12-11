@@ -1,0 +1,589 @@
+{
+ "title": "صاروخ بصاروخ: من الصفر",
+ "format": "9:16",
+ "lang": "ar",
+ "music": "epic",
+ "grade": "warm",
+ "look": "illustrated",
+ "backdrops": [
+  {
+   "id": "study",
+   "draw": {
+    "kind": "study",
+    "time": "night"
+   }
+  },
+  {
+   "id": "map-iran-iraq",
+   "draw": {
+    "kind": "map",
+    "time": "day",
+    "region": "middle-east",
+    "highlight": [
+     {
+      "country": "Iran",
+      "color": "#2f7a4f"
+     },
+     {
+      "country": "Iraq",
+      "color": "#b3362c"
+     }
+    ]
+   }
+  },
+  {
+   "id": "war-front",
+   "draw": {
+    "kind": "custom",
+    "time": "dusk",
+    "prompt": "The Iran-Iraq war front in 1982: trenches and sandbags across a flat plain, palm trees with broken tops, a destroyed tank, barbed wire, smoke on the horizon"
+   }
+  },
+  {
+   "id": "missile-base",
+   "draw": {
+    "kind": "custom",
+    "time": "night",
+    "prompt": "A mobile missile launcher with a Scud missile raised on its truck in a desert base at night, camouflage nets, floodlights, fuel trucks"
+   }
+  },
+  {
+   "id": "missile-workshop",
+   "draw": {
+    "kind": "custom",
+    "time": "night",
+    "prompt": "A secret hangar workshop in the 1980s: a dismantled missile on stands, workbenches with tools and technical drawings without letters, hanging lamps, a blackboard with diagrams"
+   }
+  },
+  {
+   "id": "funeral-1989",
+   "draw": {
+    "kind": "custom",
+    "time": "day",
+    "prompt": "Tehran in June 1989: a vast field covered by a sea of black mourning flags and banners without letters, a raised platform with a glass box covered by a green cloth, morning haze"
+   }
+  },
+  {
+   "id": "board",
+   "draw": {
+    "kind": "classroom",
+    "time": "day"
+   }
+  }
+ ],
+ "lines": [
+  {
+   "say": "مدينةٌ كاملةٌ تنامُ، وصاروخٌ يسقطُ عليها بلا إنذار.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "in",
+     "src": "draw:war-front",
+     "frame": {
+      "x": 0.5,
+      "y": 0.5,
+      "zoom": 1.3
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "طهران",
+       "x": 0.5,
+       "y": 0.25,
+       "kind": "sign",
+       "at": "مدينةٌ"
+      }
+     ],
+     "fx": "smoke"
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "هكذا عاشتْ طهرانُ حربَ المدن، حين ضربَها صدّامُ بسكاد.",
+   "shots": [
+    {
+     "type": "globe",
+     "country": "IR",
+     "dive": true,
+     "arcsFrom": [
+      "IQ"
+     ],
+     "arcsAt": "ضربَها",
+     "pulseAt": "طهرانُ",
+     "highlight": [
+      {
+       "country": "IQ",
+       "color": "red"
+      }
+     ]
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "وإيرانُ لم يكنْ في يدِها شيءٌ تردُّ به.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "out",
+     "src": "draw:missile-base",
+     "frame": {
+      "x": 0.5,
+      "y": 0.6,
+      "zoom": 1.4
+     },
+     "figures": [
+      {
+       "x": 0.5,
+       "y": 0.9,
+       "h": 0.4,
+       "pose": "sad",
+       "face": "front",
+       "wear": "cap",
+       "color": "#6b7a4a",
+       "mood": "worried",
+       "look": "down",
+       "kind": "round",
+       "beats": [
+        {
+         "at": "شيءٌ",
+         "pose": "shrug",
+         "mood": "worried"
+        }
+       ]
+      }
+     ],
+     "labels": [],
+     "fx": "dust"
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "وبعدَ دقائق، ستعرفُ كيف وُلدتْ معادلةٌ غيّرتْ مصيرَ المنطقة.",
+   "shots": [
+    {
+     "type": "photo",
+     "wiki": "War of the Cities",
+     "tint": "bw",
+     "motion": "in"
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "عامَ ألفٍ وتسعِمئةٍ وخمسةٍ وثمانين، جاءَ الجوابُ من ليبيا.",
+   "shots": [
+    {
+     "type": "globe",
+     "country": "LY",
+     "dive": true,
+     "pulseAt": "ليبيا"
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "أرسلتْ ليبيا صواريخَ سكاد، ومعها طاقمٌ ليبيٌّ يُطلقُها.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "right",
+     "src": "draw:missile-base",
+     "frame": {
+      "x": 0.5,
+      "y": 0.55,
+      "zoom": 1.3
+     },
+     "figures": [
+      {
+       "x": 0.5,
+       "y": 0.9,
+       "h": 0.4,
+       "pose": "stand",
+       "face": "front",
+       "wear": "cap",
+       "color": "#8a7a55",
+       "mood": "neutral",
+       "look": "right",
+       "kind": "round"
+      }
+     ],
+     "labels": [],
+     "fx": "glow"
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "ثم سحبتِ الطاقمَ فجأة... وبقيتِ الصواريخُ بلا مَن يعرفُها.",
+   "shots": [
+    {
+     "type": "photo",
+     "wiki": "Scud",
+     "motion": "left"
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "هنا وقفَ الإيرانيون أمامَ آلةٍ غريبة، عليهم تشغيلُها وصيانتُها وحدَهم.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "in",
+     "src": "draw:missile-workshop",
+     "frame": {
+      "x": 0.5,
+      "y": 0.55,
+      "zoom": 1.3
+     },
+     "figures": [
+      {
+       "x": 0.4,
+       "y": 0.9,
+       "h": 0.4,
+       "pose": "think",
+       "face": "right",
+       "wear": "cap",
+       "color": "#5a6b3a",
+       "mood": "confused",
+       "look": "right",
+       "kind": "round"
+      },
+      {
+       "x": 0.62,
+       "y": 0.9,
+       "h": 0.4,
+       "pose": "stand",
+       "face": "left",
+       "wear": "scarf",
+       "color": "#6b5a3a",
+       "mood": "worried",
+       "look": "left",
+       "kind": "round"
+      }
+     ],
+     "labels": [],
+     "fx": "none"
+    },
+    {
+     "type": "assemble",
+     "at": "وحدَهم",
+     "country": "IR",
+     "fillAt": "وحدَهم"
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "وقادَ المهمةَ رجلٌ اسمُه حسن طهراني مقدّم.",
+   "shots": [
+    {
+     "type": "photo",
+     "wiki": "Hassan Tehrani Moghaddam",
+     "tint": "bw",
+     "motion": "in",
+     "focusY": 0.3
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "تخيّلْ شبابًا يفتحون صاروخًا لم يروا مثلَه، ويتعلّمون بأنفسهم.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "in",
+     "src": "draw:missile-workshop",
+     "frame": {
+      "x": 0.5,
+      "y": 0.6,
+      "zoom": 1.7
+     },
+     "figures": [
+      {
+       "x": 0.4,
+       "y": 0.9,
+       "h": 0.4,
+       "pose": "explain",
+       "face": "right",
+       "wear": "cap",
+       "color": "#5a6b3a",
+       "mood": "thinking",
+       "look": "right",
+       "kind": "round"
+      },
+      {
+       "x": 0.62,
+       "y": 0.9,
+       "h": 0.4,
+       "pose": "think",
+       "face": "left",
+       "wear": "scarf",
+       "color": "#6b5a3a",
+       "mood": "determined",
+       "look": "left",
+       "kind": "round"
+      }
+     ],
+     "labels": [],
+     "fx": "sparks"
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "وفي ذلك العام، ضربتْ أولى الصواريخِ الإيرانية مدينةَ كركوك. ثم بغداد.",
+   "shots": [
+    {
+     "type": "globe",
+     "country": "IQ",
+     "dive": true
+    },
+    {
+     "type": "scene",
+     "at": "مدينةَ",
+     "motion": "in",
+     "src": "draw:map-iran-iraq",
+     "frame": {
+      "x": 0.55,
+      "y": 0.4,
+      "zoom": 1.8
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "كركوك",
+       "x": 0.4,
+       "y": 0.35,
+       "kind": "tag",
+       "to": {
+        "x": 0.45,
+        "y": 0.4
+       },
+       "at": "كركوك"
+      },
+      {
+       "text": "بغداد",
+       "x": 0.65,
+       "y": 0.6,
+       "kind": "tag",
+       "to": {
+        "x": 0.55,
+        "y": 0.55
+       },
+       "at": "بغداد"
+      }
+     ],
+     "fx": "fire"
+    },
+    {
+     "type": "globe",
+     "at": "بغداد",
+     "country": "IQ",
+     "pulseAt": "بغداد"
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "صاروخٌ بصاروخ... وُلدتِ المعادلة.",
+   "pause": 0.5,
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "in",
+     "src": "draw:board",
+     "frame": {
+      "x": 0.5,
+      "y": 0.5,
+      "zoom": 1.2
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "صاروخ ← صاروخ",
+       "x": 0.5,
+       "y": 0.45,
+       "kind": "chalk",
+       "at": "بصاروخ"
+      }
+     ],
+     "fx": "none"
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "ولم يتوقفوا، فقد أرادوا أن يصنعوا بأيديهم: «نازعات» عامَ سبعةٍ وثمانين.",
+   "shots": [
+    {
+     "type": "launch"
+    },
+    {
+     "type": "scene",
+     "at": "«نازعات»",
+     "motion": "right",
+     "src": "draw:missile-workshop",
+     "frame": {
+      "x": 0.5,
+      "y": 0.5,
+      "zoom": 1.4
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "نازعات 1987",
+       "x": 0.5,
+       "y": 0.3,
+       "kind": "sign",
+       "at": "«نازعات»"
+      }
+     ],
+     "fx": "glow"
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "ثم النسخُ والتطويرُ، حتى جاءَ شهاب ثلاثة، صاروخٌ يصلُ إلى إسرائيل.",
+   "shots": [
+    {
+     "type": "timeline",
+     "events": [
+      {
+       "date": "1987",
+       "label": "نازعات",
+       "at": "ثم"
+      },
+      {
+       "date": "1998",
+       "label": "شهاب ٣",
+       "at": "شهاب"
+      }
+     ]
+    },
+    {
+     "type": "globe",
+     "at": "صاروخٌ",
+     "country": "IL",
+     "arcsFrom": [
+      "IR"
+     ],
+     "arcsAt": "يصلُ",
+     "pulseAt": "إسرائيل"
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "وصارَ طهراني مقدّم يُعرفُ باسمِ «أبو الصواريخ».",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "in",
+     "src": "draw:study",
+     "frame": {
+      "x": 0.5,
+      "y": 0.5,
+      "zoom": 1.3
+     },
+     "figures": [
+      {
+       "x": 0.5,
+       "y": 0.9,
+       "h": 0.45,
+       "pose": "stand",
+       "face": "front",
+       "wear": "cap",
+       "color": "#4a6a3a",
+       "mood": "determined",
+       "look": "viewer",
+       "kind": "round"
+      }
+     ],
+     "labels": [
+      {
+       "text": "أبو الصواريخ",
+       "x": 0.5,
+       "y": 0.25,
+       "kind": "plaque",
+       "at": "«أبو"
+      }
+     ],
+     "fx": "none"
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "ثماني سنواتٍ من الدمِ والحصار، ومع ذلك... الجمهوريةُ لم تسقط.",
+   "shots": [
+    {
+     "type": "photo",
+     "wiki": "Iran–Iraq War",
+     "tint": "bw",
+     "motion": "out"
+    },
+    {
+     "type": "scene",
+     "at": "ومع",
+     "motion": "out",
+     "src": "draw:funeral-1989",
+     "frame": {
+      "x": 0.5,
+      "y": 0.5,
+      "zoom": 1.3
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "لم تسقط",
+       "x": 0.5,
+       "y": 0.25,
+       "kind": "sign",
+       "at": "لم"
+      }
+     ],
+     "fx": "none"
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "القصةُ كاملةً في حلقةِ: هيهات منّا الذلّة.",
+   "shots": [
+    {
+     "type": "flag",
+     "country": "IR"
+    },
+    {
+     "type": "scene",
+     "at": "هيهات",
+     "motion": "in",
+     "src": "draw:board",
+     "frame": {
+      "x": 0.5,
+      "y": 0.5,
+      "zoom": 1.2
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "هيهات منّا الذلّة",
+       "x": 0.5,
+       "y": 0.45,
+       "kind": "chalk",
+       "at": "هيهات"
+      }
+     ],
+     "fx": "none"
+    }
+   ],
+   "texts": []
+  }
+ ],
+ "hold": 2
+}

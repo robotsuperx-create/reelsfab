@@ -1,0 +1,668 @@
+{
+ "title": "أطفال إيران والغاز",
+ "format": "9:16",
+ "lang": "ar",
+ "music": "epic",
+ "grade": "warm",
+ "look": "illustrated",
+ "backdrops": [
+  {
+   "id": "study",
+   "draw": {
+    "kind": "study",
+    "time": "night"
+   }
+  },
+  {
+   "id": "map-iran-iraq",
+   "draw": {
+    "kind": "map",
+    "time": "day",
+    "region": "middle-east",
+    "highlight": [
+     {
+      "country": "Iran",
+      "color": "#2f7a4f"
+     },
+     {
+      "country": "Iraq",
+      "color": "#b3362c"
+     }
+    ]
+   }
+  },
+  {
+   "id": "warroom",
+   "draw": {
+    "kind": "warroom",
+    "time": "night"
+   }
+  },
+  {
+   "id": "hall",
+   "draw": {
+    "kind": "hall",
+    "time": "day"
+   }
+  },
+  {
+   "id": "courtroom",
+   "draw": {
+    "kind": "courtroom",
+    "time": "day"
+   }
+  },
+  {
+   "id": "war-front",
+   "draw": {
+    "kind": "custom",
+    "time": "dusk",
+    "prompt": "The Iran-Iraq war front in 1982: trenches and sandbags across a flat plain, palm trees with broken tops, a destroyed tank, barbed wire, smoke on the horizon"
+   }
+  },
+  {
+   "id": "sardasht",
+   "draw": {
+    "kind": "custom",
+    "time": "day",
+    "prompt": "A small mountain town of stone houses on a green hillside in Iranian Kurdistan in 1987, a yellowish poison cloud drifting low through the streets, an abandoned child's toy and a small bicycle in the street"
+   }
+  },
+  {
+   "id": "gulf-sea",
+   "draw": {
+    "kind": "custom",
+    "time": "day",
+    "prompt": "The Persian Gulf in July 1988: a grey American warship on calm sea, a passenger airliner in the sky above the sea, oil platforms on the horizon"
+   }
+  },
+  {
+   "id": "board",
+   "draw": {
+    "kind": "classroom",
+    "time": "day"
+   }
+  }
+ ],
+ "lines": [
+  {
+   "say": "أطفالُ إيرانَ... خُنقوا بالغازِ، والعالمُ يتفرّج.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "in",
+     "src": "draw:sardasht",
+     "frame": {
+      "x": 0.5,
+      "y": 0.6,
+      "zoom": 1.5
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "سردشت 1987",
+       "x": 0.5,
+       "y": 0.2,
+       "kind": "sign",
+       "at": "أطفالُ"
+      }
+     ],
+     "fx": "dust",
+     "photos": []
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "منذُ عامِ ثلاثةٍ وثمانين، استخدمَ صدّامُ الأسلحةَ الكيميائيةَ.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "in",
+     "src": "draw:map-iran-iraq",
+     "frame": {
+      "x": 0.5,
+      "y": 0.55,
+      "zoom": 1.8
+     },
+     "figures": [
+      {
+       "x": 0.3,
+       "y": 0.9,
+       "h": 0.4,
+       "pose": "explain",
+       "face": "right",
+       "wear": "glasses",
+       "color": "#2f6f8f",
+       "mood": "worried",
+       "look": "right",
+       "kind": "round",
+       "speaks": true
+      }
+     ],
+     "labels": [
+      {
+       "text": "منذ 1983",
+       "x": 0.5,
+       "y": 0.2,
+       "kind": "tag",
+       "at": "منذُ"
+      }
+     ],
+     "fx": "none",
+     "photos": []
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "كانَ ذلك أمامَ أعينِ الجميع، ولم يتحرّكْ أحد.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "left",
+     "src": "draw:war-front",
+     "frame": {
+      "x": 0.5,
+      "y": 0.6,
+      "zoom": 1.4
+     },
+     "figures": [
+      {
+       "x": 0.5,
+       "y": 0.9,
+       "h": 0.4,
+       "pose": "shrug",
+       "face": "front",
+       "wear": "glasses",
+       "color": "#2f6f8f",
+       "mood": "worried",
+       "look": "viewer",
+       "kind": "round",
+       "speaks": true
+      }
+     ],
+     "labels": [],
+     "fx": "smoke",
+     "photos": []
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "ثم جاءَ صباحُ الثامنِ والعشرينَ من حزيرانَ، عامَ سبعةٍ وثمانين.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "right",
+     "src": "draw:sardasht",
+     "frame": {
+      "x": 0.3,
+      "y": 0.5,
+      "zoom": 1.3
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "28 حزيران 1987",
+       "x": 0.5,
+       "y": 0.22,
+       "kind": "sign",
+       "at": "صباحُ"
+      }
+     ],
+     "fx": "none",
+     "photos": []
+    },
+    {
+     "type": "scene",
+     "at": "عامَ",
+     "motion": "in",
+     "src": "draw:map-iran-iraq",
+     "frame": {
+      "x": 0.45,
+      "y": 0.35,
+      "zoom": 1.9
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "سردشت",
+       "x": 0.5,
+       "y": 0.25,
+       "kind": "tag",
+       "at": "عامَ"
+      }
+     ],
+     "fx": "none",
+     "photos": []
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "طائراتُ صدّامَ ألقتْ غازَ الخردلِ على سردشت، بلدةٍ مدنيةٍ وادعة.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "in",
+     "src": "draw:sardasht",
+     "frame": {
+      "x": 0.5,
+      "y": 0.55,
+      "zoom": 1.6
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "غاز الخردل",
+       "x": 0.5,
+       "y": 0.25,
+       "kind": "stamp",
+       "at": "غازَ"
+      }
+     ],
+     "fx": "smoke",
+     "photos": []
+    },
+    {
+     "type": "scene",
+     "at": "بلدةٍ",
+     "motion": "left",
+     "src": "draw:sardasht",
+     "frame": {
+      "x": 0.6,
+      "y": 0.7,
+      "zoom": 1.8
+     },
+     "figures": [],
+     "labels": [],
+     "fx": "dust",
+     "photos": []
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "تسعةٌ ومئةُ مدنيٍّ قُتلوا، بينهم تسعةٌ وثلاثونَ تحتَ الثامنةَ عشرة.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "in",
+     "src": "draw:board",
+     "frame": {
+      "x": 0.5,
+      "y": 0.5,
+      "zoom": 1.2
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "109 مدنيين",
+       "x": 0.5,
+       "y": 0.3,
+       "kind": "chalk",
+       "at": "تسعةٌ"
+      }
+     ],
+     "fx": "none",
+     "photos": []
+    },
+    {
+     "type": "scene",
+     "at": "بينهم",
+     "motion": "out",
+     "src": "draw:board",
+     "frame": {
+      "x": 0.5,
+      "y": 0.5,
+      "zoom": 1.3
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "39 تحت 18",
+       "x": 0.5,
+       "y": 0.45,
+       "kind": "chalk",
+       "at": "بينهم"
+      }
+     ],
+     "fx": "none",
+     "photos": []
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "وأحدَ عشرَ طفلًا دونَ الخامسة. وأُصيبَ نحوُ ثمانيةِ آلافٍ.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "out",
+     "src": "draw:board",
+     "frame": {
+      "x": 0.5,
+      "y": 0.5,
+      "zoom": 1.2
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "11 دون الخامسة",
+       "x": 0.5,
+       "y": 0.3,
+       "kind": "chalk",
+       "at": "أحدَ"
+      },
+      {
+       "text": "8000 مصاب",
+       "x": 0.5,
+       "y": 0.5,
+       "kind": "chalk",
+       "at": "ثمانيةِ"
+      }
+     ],
+     "fx": "none",
+     "photos": []
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "أطفالٌ وأمهاتٌ يعيشونَ إلى اليومِ برئاتٍ محروقةٍ وعيونٍ مُتضرّرة.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "left",
+     "src": "draw:sardasht",
+     "frame": {
+      "x": 0.6,
+      "y": 0.7,
+      "zoom": 1.9
+     },
+     "figures": [],
+     "labels": [],
+     "fx": "dust",
+     "photos": []
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "ضعْ نفسَك مكانَ أمٍّ تحملُ طفلَها وسطَ تلك السحابةِ الصفراء.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "in",
+     "src": "draw:sardasht",
+     "frame": {
+      "x": 0.5,
+      "y": 0.6,
+      "zoom": 1.5
+     },
+     "figures": [
+      {
+       "x": 0.5,
+       "y": 0.9,
+       "h": 0.42,
+       "pose": "hold",
+       "face": "front",
+       "wear": "scarf",
+       "color": "#8a5a7a",
+       "mood": "scared",
+       "look": "viewer",
+       "kind": "round"
+      }
+     ],
+     "labels": [],
+     "fx": "smoke",
+     "photos": []
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "وفي آذارَ عامَ ثمانيةٍ وثمانين، جاءتْ حلبجةُ.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "in",
+     "src": "draw:map-iran-iraq",
+     "frame": {
+      "x": 0.55,
+      "y": 0.4,
+      "zoom": 1.9
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "حلبجة 1988",
+       "x": 0.5,
+       "y": 0.2,
+       "kind": "sign",
+       "at": "حلبجةُ"
+      }
+     ],
+     "fx": "none",
+     "photos": []
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "والعالمُ الذي يتحدّثُ عن حقوقِ الإنسانِ... صمتَ. لا عقوبةَ على صدّام.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "out",
+     "src": "draw:hall",
+     "frame": {
+      "x": 0.5,
+      "y": 0.6,
+      "zoom": 1.4
+     },
+     "figures": [
+      {
+       "x": 0.5,
+       "y": 0.9,
+       "h": 0.4,
+       "pose": "arms",
+       "face": "front",
+       "wear": "glasses",
+       "color": "#2f6f8f",
+       "mood": "angry",
+       "look": "viewer",
+       "kind": "round",
+       "speaks": true
+      }
+     ],
+     "labels": [
+      {
+       "text": "صمت",
+       "x": 0.5,
+       "y": 0.22,
+       "kind": "stamp",
+       "at": "صمتَ"
+      }
+     ],
+     "fx": "none",
+     "photos": []
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "ثم جاءَ الثالثُ من تموزَ، فوقَ مياهِ الخليج.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "right",
+     "src": "draw:gulf-sea",
+     "frame": {
+      "x": 0.5,
+      "y": 0.55,
+      "zoom": 1.5
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "3 تموز 1988",
+       "x": 0.5,
+       "y": 0.2,
+       "kind": "sign",
+       "at": "الثالثُ"
+      }
+     ],
+     "fx": "none",
+     "photos": []
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "السفينةُ الأمريكيةُ فينسنس أسقطتْ طائرةَ ركابٍ إيرانيةً. مئتانِ وتسعونَ مدنيًّا ماتوا.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "in",
+     "src": "draw:gulf-sea",
+     "frame": {
+      "x": 0.5,
+      "y": 0.4,
+      "zoom": 1.8
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "290 مدنيًّا",
+       "x": 0.5,
+       "y": 0.25,
+       "kind": "stamp",
+       "at": "مئتانِ"
+      }
+     ],
+     "fx": "smoke",
+     "photos": [
+      {
+       "wiki": "Iran Air Flight 655",
+       "caption": "الرحلة 655، 1988",
+       "x": 0.5,
+       "y": 0.7,
+       "w": 0.45,
+       "style": "frame",
+       "tint": "natural",
+       "at": "أسقطتْ"
+      }
+     ]
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "بينهم ستةٌ وستونَ طفلًا. كانتْ طائرةَ ركابٍ، لا طائرةَ حرب.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "in",
+     "src": "draw:board",
+     "frame": {
+      "x": 0.5,
+      "y": 0.5,
+      "zoom": 1.2
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "66 طفلًا",
+       "x": 0.5,
+       "y": 0.35,
+       "kind": "chalk",
+       "at": "ستةٌ"
+      }
+     ],
+     "fx": "none",
+     "photos": []
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "مالٌ وسلاحٌ لصدّام، وصمتٌ أمامَ دمِ الأبرياء. ومعَ ذلك، لم تسقطْ إيرانُ.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "out",
+     "src": "draw:study",
+     "frame": {
+      "x": 0.5,
+      "y": 0.6,
+      "zoom": 1.3
+     },
+     "figures": [
+      {
+       "x": 0.5,
+       "y": 0.9,
+       "h": 0.42,
+       "pose": "point",
+       "face": "front",
+       "wear": "glasses",
+       "color": "#2f6f8f",
+       "mood": "determined",
+       "look": "viewer",
+       "kind": "round",
+       "speaks": true
+      }
+     ],
+     "labels": [],
+     "fx": "glow",
+     "photos": []
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "القصةُ كاملةً في حلقةِ: هيهات منّا الذلّة.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "in",
+     "src": "draw:study",
+     "frame": {
+      "x": 0.5,
+      "y": 0.55,
+      "zoom": 1.4
+     },
+     "figures": [
+      {
+       "x": 0.5,
+       "y": 0.9,
+       "h": 0.42,
+       "pose": "pointup",
+       "face": "front",
+       "wear": "glasses",
+       "color": "#2f6f8f",
+       "mood": "determined",
+       "look": "viewer",
+       "kind": "round",
+       "speaks": true
+      }
+     ],
+     "labels": [
+      {
+       "text": "هيهات منّا الذلّة",
+       "x": 0.5,
+       "y": 0.25,
+       "kind": "plaque",
+       "at": "حلقةِ"
+      }
+     ],
+     "fx": "glow",
+     "photos": []
+    }
+   ],
+   "texts": []
+  }
+ ],
+ "hold": 2
+}

@@ -1,0 +1,658 @@
+{
+ "title": "عرش صنعه الأجنبي",
+ "format": "9:16",
+ "lang": "ar",
+ "music": "epic",
+ "grade": "warm",
+ "look": "illustrated",
+ "backdrops": [
+  {
+   "id": "study",
+   "draw": {
+    "kind": "study",
+    "time": "night"
+   }
+  },
+  {
+   "id": "map-iran",
+   "draw": {
+    "kind": "map",
+    "time": "day",
+    "region": "middle-east",
+    "highlight": [
+     {
+      "country": "Iran",
+      "color": "#b3362c"
+     }
+    ]
+   }
+  },
+  {
+   "id": "map-1941",
+   "draw": {
+    "kind": "map",
+    "time": "day",
+    "region": "middle-east",
+    "highlight": [
+     {
+      "country": "Iran",
+      "color": "#c9a227"
+     },
+     {
+      "country": "Russia",
+      "color": "#b3362c"
+     },
+     {
+      "country": "Iraq",
+      "color": "#2c5f8a"
+     }
+    ]
+   }
+  },
+  {
+   "id": "map-exile",
+   "draw": {
+    "kind": "map",
+    "time": "day",
+    "region": "world",
+    "highlight": [
+     {
+      "country": "Iran",
+      "color": "#2f7a4f"
+     },
+     {
+      "country": "Turkey",
+      "color": "#c9a227"
+     },
+     {
+      "country": "Iraq",
+      "color": "#c9a227"
+     },
+     {
+      "country": "France",
+      "color": "#2c5f8a"
+     }
+    ]
+   }
+  },
+  {
+   "id": "warroom",
+   "draw": {
+    "kind": "warroom",
+    "time": "night"
+   }
+  },
+  {
+   "id": "hall",
+   "draw": {
+    "kind": "hall",
+    "time": "day"
+   }
+  },
+  {
+   "id": "office",
+   "draw": {
+    "kind": "office",
+    "time": "day",
+    "style": "western"
+   }
+  },
+  {
+   "id": "chess",
+   "draw": {
+    "kind": "chess",
+    "time": "night"
+   }
+  },
+  {
+   "id": "shah-palace",
+   "draw": {
+    "kind": "custom",
+    "time": "night",
+    "prompt": "Opulent royal palace hall of the Shah of Iran in the 1960s: crystal chandeliers, a gilded throne on steps, Persian carpets, marble columns, tall windows with heavy red velvet curtains, gold mirrors"
+   }
+  },
+  {
+   "id": "cossack-tehran",
+   "draw": {
+    "kind": "custom",
+    "time": "dawn",
+    "prompt": "Old Tehran gate in 1921 at dawn: a tiled Qajar-era city gate with small towers, dusty road, horse-drawn carts, soldiers' rifles stacked by the wall, mountains behind"
+   }
+  },
+  {
+   "id": "goharshad",
+   "draw": {
+    "kind": "custom",
+    "time": "day",
+    "prompt": "The courtyard of the Goharshad mosque in Mashhad: a huge turquoise tiled iwan with a big blue dome, arcades around a courtyard with a pool, pigeons, dramatic shadows"
+   }
+  },
+  {
+   "id": "tehran-1953",
+   "draw": {
+    "kind": "custom",
+    "time": "day",
+    "prompt": "A Tehran avenue in August 1953: 1950s buildings with balconies, an army tank in the middle of the street, scattered papers, an overturned car, smoke rising in the distance"
+   }
+  },
+  {
+   "id": "board",
+   "draw": {
+    "kind": "classroom",
+    "time": "day"
+   }
+  },
+  {
+   "id": "street-1936",
+   "draw": {
+    "kind": "custom",
+    "time": "day",
+    "prompt": "A Tehran street in January 1936: old brick buildings, a lamp post, a policeman's post at the corner, bare trees, cold morning light, empty pavement"
+   }
+  }
+ ],
+ "lines": [
+  {
+   "say": "عرشٌ صنعَه الأجنبي، ثم أسقطَه الأجنبي.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "in",
+     "src": "draw:shah-palace",
+     "frame": {
+      "x": 0.5,
+      "y": 0.6,
+      "zoom": 1.4
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "عرشٌ صنعَه الأجنبي",
+       "x": 0.5,
+       "y": 0.25,
+       "kind": "sign",
+       "at": "صنعَه"
+      }
+     ],
+     "fx": "glow",
+     "photos": []
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "ليلةُ شتاءٍ باردة، وضابطٌ يقودُ رجالَه نحوَ طهرانَ.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "left",
+     "src": "draw:cossack-tehran",
+     "frame": {
+      "x": 0.5,
+      "y": 0.6,
+      "zoom": 1.3
+     },
+     "figures": [
+      {
+       "x": 0.5,
+       "y": 0.9,
+       "h": 0.42,
+       "pose": "walk",
+       "face": "right",
+       "wear": "helmet",
+       "color": "#5a5a3a",
+       "walkTo": 0.6,
+       "at": "ضابطٌ",
+       "mood": "determined",
+       "kind": "round"
+      }
+     ],
+     "labels": [],
+     "fx": "dust",
+     "photos": []
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "اسمُه رضا خان، ضابطٌ في لواءِ القوزاق.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "in",
+     "src": "draw:cossack-tehran",
+     "frame": {
+      "x": 0.5,
+      "y": 0.5,
+      "zoom": 1.8
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "رضا خان",
+       "x": 0.5,
+       "y": 0.3,
+       "kind": "tag",
+       "at": "رضا"
+      }
+     ],
+     "fx": "none",
+     "photos": [
+      {
+       "wiki": "Reza Shah",
+       "caption": "رضا خان، ضابط القوزاق",
+       "x": 0.5,
+       "y": 0.4,
+       "w": 0.45,
+       "style": "frame",
+       "tint": "sepia",
+       "at": "رضا"
+      }
+     ]
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "لواءٌ أنشأه الروس، وأقوى قوةٍ في بلادٍ ضعيفة.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "in",
+     "src": "draw:map-iran",
+     "frame": {
+      "x": 0.5,
+      "y": 0.5,
+      "zoom": 1.8
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "لواء القوزاق",
+       "x": 0.5,
+       "y": 0.35,
+       "kind": "tag",
+       "to": {
+        "x": 0.5,
+        "y": 0.5
+       },
+       "at": "أنشأه"
+      }
+     ],
+     "fx": "none",
+     "photos": []
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "في فبراير، عامَ ألفٍ وتسعِمئةٍ وواحدٍ وعشرين، دخلَ العاصمة.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "right",
+     "src": "draw:cossack-tehran",
+     "frame": {
+      "x": 0.5,
+      "y": 0.6,
+      "zoom": 1.5
+     },
+     "figures": [
+      {
+       "x": 0.5,
+       "y": 0.9,
+       "h": 0.42,
+       "pose": "walk",
+       "face": "right",
+       "wear": "helmet",
+       "color": "#5a5a3a",
+       "walkTo": 0.55,
+       "at": "دخلَ",
+       "mood": "determined",
+       "kind": "round"
+      }
+     ],
+     "labels": [
+      {
+       "text": "1921",
+       "x": 0.5,
+       "y": 0.25,
+       "kind": "stamp",
+       "at": "ألفٍ"
+      }
+     ],
+     "fx": "dust",
+     "photos": []
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "لم يُطلقْ رصاصةً تُذكر. انقلابٌ هادئ.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "out",
+     "src": "draw:warroom",
+     "frame": {
+      "x": 0.5,
+      "y": 0.6,
+      "zoom": 1.4
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "انقلابٌ هادئ",
+       "x": 0.5,
+       "y": 0.3,
+       "kind": "sign",
+       "at": "انقلابٌ"
+      }
+     ],
+     "fx": "none",
+     "photos": []
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "لكنْ لاحظْ هذا التفصيل: خلفَه كانت بريطانيا.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "in",
+     "src": "draw:map-iran",
+     "frame": {
+      "x": 0.5,
+      "y": 0.5,
+      "zoom": 1.6
+     },
+     "figures": [
+      {
+       "x": 0.5,
+       "y": 0.9,
+       "h": 0.4,
+       "pose": "pointup",
+       "face": "front",
+       "wear": "glasses",
+       "color": "#2f6f8f",
+       "at": "لاحظْ",
+       "mood": "surprised",
+       "kind": "round",
+       "speaks": true
+      }
+     ],
+     "labels": [
+      {
+       "text": "بريطانيا خلفَه",
+       "x": 0.5,
+       "y": 0.25,
+       "kind": "note",
+       "at": "بريطانيا"
+      }
+     ],
+     "fx": "none",
+     "photos": []
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "ثم صعدَ الدرجَ سريعًا: وزيرًا للحربية، ثم رئيسًا للوزراء.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "in",
+     "src": "draw:hall",
+     "frame": {
+      "x": 0.5,
+      "y": 0.6,
+      "zoom": 1.4
+     },
+     "figures": [
+      {
+       "x": 0.5,
+       "y": 0.9,
+       "h": 0.42,
+       "pose": "stand",
+       "face": "front",
+       "wear": "cap",
+       "color": "#5a5a3a",
+       "mood": "smug",
+       "kind": "round"
+      }
+     ],
+     "labels": [
+      {
+       "text": "رئيس الوزراء",
+       "x": 0.5,
+       "y": 0.25,
+       "kind": "tag",
+       "at": "رئيسًا"
+      }
+     ],
+     "fx": "none",
+     "photos": []
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "وفي عامِ ألفٍ وتسعِمئةٍ وخمسةٍ وعشرين، أُعلنَ شاهًا.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "in",
+     "src": "draw:shah-palace",
+     "frame": {
+      "x": 0.5,
+      "y": 0.6,
+      "zoom": 1.4
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "1925: الشاه بهلوي",
+       "x": 0.5,
+       "y": 0.25,
+       "kind": "stamp",
+       "at": "شاهًا"
+      }
+     ],
+     "fx": "glow",
+     "photos": []
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "جنديٌّ بلا نسبٍ ملكي، جلسَ على عرشٍ لم يرثْه.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "out",
+     "src": "draw:shah-palace",
+     "frame": {
+      "x": 0.5,
+      "y": 0.7,
+      "zoom": 1.8
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "عرشٌ لم يرثْه",
+       "x": 0.5,
+       "y": 0.3,
+       "kind": "sign",
+       "at": "عرشٍ"
+      }
+     ],
+     "fx": "sparks",
+     "photos": []
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "وفي أغسطسَ عامَ واحدٍ وأربعين، اجتاحتْ بريطانيا والسوفييت إيران.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "in",
+     "src": "draw:map-1941",
+     "frame": {
+      "x": 0.5,
+      "y": 0.5,
+      "zoom": 1.7
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "1941",
+       "x": 0.5,
+       "y": 0.2,
+       "kind": "stamp",
+       "at": "أغسطسَ"
+      }
+     ],
+     "fx": "none",
+     "photos": []
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "وفي سبتمبر أُجبرَ على التنازلِ عن العرش، ونُفيَ إلى جوهانسبرغ.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "left",
+     "src": "draw:map-exile",
+     "frame": {
+      "x": 0.5,
+      "y": 0.5,
+      "zoom": 1.4
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "المنفى: جوهانسبرغ",
+       "x": 0.5,
+       "y": 0.3,
+       "kind": "tag",
+       "at": "جوهانسبرغ"
+      }
+     ],
+     "fx": "none",
+     "photos": []
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "وضعوا مكانَه ابنَه محمد رضا، شابًّا في الحادية والعشرين.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "in",
+     "src": "draw:shah-palace",
+     "frame": {
+      "x": 0.5,
+      "y": 0.6,
+      "zoom": 1.4
+     },
+     "figures": [
+      {
+       "x": 0.5,
+       "y": 0.9,
+       "h": 0.42,
+       "pose": "stand",
+       "face": "front",
+       "wear": "suit",
+       "color": "#3a4a6a",
+       "mood": "worried",
+       "kind": "round"
+      }
+     ],
+     "labels": [
+      {
+       "text": "21 عامًا",
+       "x": 0.5,
+       "y": 0.2,
+       "kind": "stamp",
+       "at": "الحادية"
+      }
+     ],
+     "fx": "none",
+     "photos": []
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "لاحظْ خيطَ الحكاية: عرشٌ صنعَه الأجنبي، وغيّرَه الأجنبي.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "in",
+     "src": "draw:chess",
+     "frame": {
+      "x": 0.5,
+      "y": 0.6,
+      "zoom": 1.5
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "صنعَه الأجنبي",
+       "x": 0.5,
+       "y": 0.3,
+       "kind": "sign",
+       "at": "صنعَه"
+      },
+      {
+       "text": "غيّرَه الأجنبي",
+       "x": 0.5,
+       "y": 0.45,
+       "kind": "sign",
+       "at": "وغيّرَه"
+      }
+     ],
+     "fx": "none",
+     "photos": []
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "فكيفَ سيحكمُ شابٌّ عرشًا لم يصنعْه؟ القصةُ كاملةً في حلقةِ: هيهات منّا الذلّة.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "in",
+     "src": "draw:tehran-1953",
+     "frame": {
+      "x": 0.5,
+      "y": 0.6,
+      "zoom": 1.5
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "هيهات منّا الذلّة",
+       "x": 0.5,
+       "y": 0.3,
+       "kind": "sign",
+       "at": "هيهات"
+      }
+     ],
+     "fx": "smoke",
+     "photos": []
+    }
+   ],
+   "texts": []
+  }
+ ],
+ "hold": 2
+}

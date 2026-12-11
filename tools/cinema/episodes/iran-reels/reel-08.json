@@ -1,0 +1,614 @@
+{
+ "title": "الجمعة السوداء: بلغ السيل الزبى",
+ "format": "9:16",
+ "lang": "ar",
+ "music": "epic",
+ "grade": "warm",
+ "look": "illustrated",
+ "backdrops": [
+  {
+   "id": "map-iran",
+   "draw": {
+    "kind": "map",
+    "time": "day",
+    "region": "middle-east",
+    "highlight": [
+     {
+      "country": "Iran",
+      "color": "#b3362c"
+     }
+    ]
+   }
+  },
+  {
+   "id": "map-karbala",
+   "draw": {
+    "kind": "map",
+    "time": "day",
+    "region": "middle-east",
+    "highlight": [
+     {
+      "country": "Iraq",
+      "color": "#8c2f28"
+     },
+     {
+      "country": "Syria",
+      "color": "#5a5a5a"
+     },
+     {
+      "country": "Saudi Arabia",
+      "color": "#c9a227"
+     }
+    ]
+   }
+  },
+  {
+   "id": "warroom",
+   "draw": {
+    "kind": "warroom",
+    "time": "night"
+   }
+  },
+  {
+   "id": "hall",
+   "draw": {
+    "kind": "hall",
+    "time": "day"
+   }
+  },
+  {
+   "id": "oilfield",
+   "draw": {
+    "kind": "oilfield",
+    "time": "dusk"
+   }
+  },
+  {
+   "id": "oilfield-night",
+   "draw": {
+    "kind": "oilfield",
+    "time": "night"
+   }
+  },
+  {
+   "id": "shah-palace",
+   "draw": {
+    "kind": "custom",
+    "time": "night",
+    "prompt": "Opulent royal palace hall of the Shah of Iran in the 1960s: crystal chandeliers, a gilded throne on steps, Persian carpets, marble columns, tall windows with heavy red velvet curtains, gold mirrors"
+   }
+  },
+  {
+   "id": "feyziyeh",
+   "draw": {
+    "kind": "custom",
+    "time": "day",
+    "prompt": "The courtyard of the Feyziyeh seminary in Qom: two-storey brick arcades with pointed arches around a courtyard, the golden dome and minarets of the shrine behind, pigeons"
+   }
+  },
+  {
+   "id": "najaf",
+   "draw": {
+    "kind": "custom",
+    "time": "dusk",
+    "prompt": "The holy city of Najaf at dusk: the golden dome and two golden minarets of the shrine of Imam Ali rising above old brick houses and narrow alleys, warm lights"
+   }
+  },
+  {
+   "id": "cassette",
+   "draw": {
+    "kind": "custom",
+    "time": "night",
+    "prompt": "A simple room in Tehran at night in 1978: a cassette tape recorder on a carpet, many stacked cassette tapes, an oil lamp, a window with the city outside"
+   }
+  },
+  {
+   "id": "jaleh",
+   "draw": {
+    "kind": "custom",
+    "time": "dusk",
+    "prompt": "Jaleh Square in Tehran on 8 September 1978 at dusk: an empty square with smoke, overturned barricades, army trucks at the edge, scattered shoes and torn papers on the ground"
+   }
+  },
+  {
+   "id": "karbala-camp",
+   "draw": {
+    "kind": "custom",
+    "time": "day",
+    "prompt": "The plain of Karbala in 680 AD: a small camp of simple tents on the left, a huge army camp of many tents and spears far on the right, the Euphrates with palm trees in the distance, dust in the air, harsh sun"
+   }
+  },
+  {
+   "id": "karbala-night",
+   "draw": {
+    "kind": "custom",
+    "time": "night",
+    "prompt": "The camp at Karbala on the night before the battle: a few simple tents lit from inside by lamps, a crescent moon, stars, quiet desert, distant enemy campfires on the horizon"
+   }
+  },
+  {
+   "id": "ashura-tehran",
+   "draw": {
+    "kind": "custom",
+    "time": "day",
+    "prompt": "A wide Tehran avenue in December 1978 filled with countless black and green mourning banners and flags without letters, raised high, the Shahyad (Azadi) tower in the distance, no faces visible"
+   }
+  },
+  {
+   "id": "behesht-zahra",
+   "draw": {
+    "kind": "custom",
+    "time": "day",
+    "prompt": "Behesht-e Zahra cemetery near Tehran: long rows of simple gravestones, red tulips, black mourning flags, cypress trees, a platform with a microphone"
+   }
+  },
+  {
+   "id": "board",
+   "draw": {
+    "kind": "classroom",
+    "time": "day"
+   }
+  }
+ ],
+ "lines": [
+  {
+   "say": "هل تعرفُ كيف تحوّلَ صباحُ جمعةٍ إلى مجزرة؟",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "in",
+     "src": "draw:jaleh",
+     "frame": {
+      "x": 0.5,
+      "y": 0.6,
+      "zoom": 1.3
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "طهران",
+       "x": 0.5,
+       "y": 0.2,
+       "kind": "sign",
+       "at": "صباحُ"
+      }
+     ],
+     "fx": "smoke",
+     "photos": []
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "الثامنُ من أيلول، عامَ ألفٍ وتسعِمئةٍ وثمانيةٍ وسبعين.",
+   "shots": [
+    {
+     "type": "globe",
+     "country": "IR",
+     "dive": true
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "أعلنَ الشاهُ الأحكامَ العُرفية، ومنعَ كلَّ تجمّعٍ في الشوارع.",
+   "shots": [
+    {
+     "type": "document",
+     "date": "1978",
+     "title": "إعلان",
+     "lines": [
+      "الأحكام العرفية",
+      "منع كل تجمّع",
+      "في الشوارع"
+     ],
+     "stamp": "عاجل",
+     "stampAt": "الأحكامَ"
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "فخرجَ المتظاهرون إلى ميدانِ جالة يهتفون ضدَّ الحكم.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "right",
+     "src": "draw:jaleh",
+     "frame": {
+      "x": 0.5,
+      "y": 0.7,
+      "zoom": 1.5
+     },
+     "figures": [
+      {
+       "x": 0.35,
+       "y": 0.9,
+       "h": 0.4,
+       "pose": "cheer",
+       "face": "right",
+       "wear": "none",
+       "color": "#8a6d4b",
+       "at": "فخرجَ",
+       "mood": "determined",
+       "kind": "round"
+      },
+      {
+       "x": 0.62,
+       "y": 0.9,
+       "h": 0.4,
+       "pose": "cheer",
+       "face": "left",
+       "wear": "scarf",
+       "color": "#4b6b8a",
+       "at": "يهتفون",
+       "mood": "angry",
+       "kind": "round"
+      }
+     ],
+     "labels": [
+      {
+       "text": "ميدان جالة",
+       "x": 0.5,
+       "y": 0.2,
+       "kind": "sign",
+       "at": "جالة"
+      }
+     ],
+     "fx": "dust",
+     "photos": []
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "وفجأةً، فتحَ الجنودُ النارَ على الصفوفِ المتزاحمة.",
+   "shots": [
+    {
+     "type": "photo",
+     "wiki": "Black Friday (1978)",
+     "tint": "bw",
+     "motion": "in"
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "سقطَ العشراتُ بحسبِ الإحصاءِ الرسمي... وتحدّثتِ المعارضةُ عن الآلاف.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "out",
+     "src": "draw:jaleh",
+     "frame": {
+      "x": 0.4,
+      "y": 0.75,
+      "zoom": 1.6
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "العشرات: الإحصاء الرسمي",
+       "x": 0.5,
+       "y": 0.25,
+       "kind": "note",
+       "at": "العشراتُ"
+      },
+      {
+       "text": "الآلاف: المعارضة",
+       "x": 0.5,
+       "y": 0.4,
+       "kind": "note",
+       "at": "الآلاف"
+      }
+     ],
+     "fx": "smoke",
+     "photos": []
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "سمّاهُ الإيرانيون: الجمعةَ السوداء. فبلغَ السيلُ الزُّبى.",
+   "shots": [
+    {
+     "type": "newspaper",
+     "masthead": "الصحيفة اليومية",
+     "headline": "الجمعة السوداء في طهران",
+     "sub": "بلغ السيل الزبى",
+     "date": "8 سبتمبر 1978",
+     "highlightAt": "الجمعةَ"
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "لم يعدِ الأمرُ شغبًا عابرًا، كما ظنَّ القصرُ طويلًا.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "out",
+     "src": "draw:shah-palace",
+     "frame": {
+      "x": 0.5,
+      "y": 0.55,
+      "zoom": 1.4
+     },
+     "figures": [
+      {
+       "x": 0.5,
+       "y": 0.9,
+       "h": 0.42,
+       "pose": "shock",
+       "face": "front",
+       "wear": "suit",
+       "color": "#6b5a3a",
+       "mood": "scared",
+       "kind": "round",
+       "beats": [
+        {
+         "at": "ظنَّ",
+         "pose": "shrug",
+         "mood": "smug"
+        }
+       ]
+      }
+     ],
+     "labels": [],
+     "fx": "none",
+     "photos": []
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "وجاءَ صوتُ الإمامِ الخميني قدّسَ سرّه عبرَ الأشرطةِ يدعو إلى الإضراب.",
+   "shots": [
+    {
+     "type": "photo",
+     "wiki": "Ruhollah Khomeini",
+     "tint": "bw",
+     "motion": "in",
+     "focusY": 0.3
+    },
+    {
+     "type": "scene",
+     "at": "عبرَ",
+     "motion": "in",
+     "src": "draw:cassette",
+     "frame": {
+      "x": 0.5,
+      "y": 0.7,
+      "zoom": 1.5
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "الإضراب",
+       "x": 0.5,
+       "y": 0.25,
+       "kind": "stamp",
+       "at": "الإضراب"
+      }
+     ],
+     "fx": "glow",
+     "photos": []
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "فأجابَ عمّالُ النفط، وتوقّفتِ الحقولُ واحدًا بعدَ آخر.",
+   "shots": [
+    {
+     "type": "photo",
+     "query": "oil workers refinery",
+     "motion": "left"
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "كانتْ إيرانُ تُنتجُ نحوَ ستةِ ملايينِ برميلٍ كلَّ يوم.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "in",
+     "src": "draw:oilfield-night",
+     "frame": {
+      "x": 0.5,
+      "y": 0.55,
+      "zoom": 1.4
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "٦ ملايين برميل يوميًا",
+       "x": 0.5,
+       "y": 0.25,
+       "kind": "tag",
+       "at": "ستةِ"
+      }
+     ],
+     "fx": "fire",
+     "photos": []
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "ثم تهاوى الإنتاجُ... حتى كادَ النفطُ يتوقفُ تمامًا.",
+   "shots": [
+    {
+     "type": "globe",
+     "country": "IR"
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "انتبهْ: شريانٌ يغذّي جسدًا كاملًا... ثم يُقطَعُ فجأة.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "in",
+     "src": "draw:map-iran",
+     "frame": {
+      "x": 0.55,
+      "y": 0.5,
+      "zoom": 1.8
+     },
+     "figures": [
+      {
+       "x": 0.3,
+       "y": 0.9,
+       "h": 0.4,
+       "pose": "pointup",
+       "face": "right",
+       "wear": "glasses",
+       "color": "#2f6f8f",
+       "mood": "surprised",
+       "kind": "round",
+       "speaks": true,
+       "beats": [
+        {
+         "at": "يُقطَعُ",
+         "pose": "shock",
+         "mark": "exclaim"
+        }
+       ]
+      }
+     ],
+     "labels": [],
+     "fx": "glow",
+     "photos": []
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "قُطعَ الشريانُ الماليُّ للنظام، ولم يبقَ له إلا القوّة.",
+   "shots": [
+    {
+     "type": "photo",
+     "query": "oil pipeline desert",
+     "motion": "right"
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "ثم أقبلتْ أيامُ مُحرَّم، وكلُّ إيرانيٍّ يعرفُ معناها.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "right",
+     "src": "draw:ashura-tehran",
+     "frame": {
+      "x": 0.5,
+      "y": 0.5,
+      "zoom": 1.3
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "مُحرَّم",
+       "x": 0.5,
+       "y": 0.22,
+       "kind": "sign",
+       "at": "مُحرَّم"
+      }
+     ],
+     "fx": "glow",
+     "photos": []
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "وفي تاسوعاءَ وعاشوراءَ امتلأتِ الشوارعُ بالرايات السوداء.",
+   "shots": [
+    {
+     "type": "photo",
+     "query": "black flags procession crowd",
+     "motion": "in"
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "لماذا يهزّانِ قلبَ كلِّ إيراني؟ لنعدْ ثلاثةَ عشرَ قرنًا إلى كربلاء.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "in",
+     "src": "draw:ashura-tehran",
+     "frame": {
+      "x": 0.5,
+      "y": 0.5,
+      "zoom": 1.2
+     },
+     "figures": [
+      {
+       "x": 0.3,
+       "y": 0.9,
+       "h": 0.4,
+       "pose": "think",
+       "face": "right",
+       "wear": "glasses",
+       "color": "#2f6f8f",
+       "mood": "thinking",
+       "kind": "round",
+       "speaks": true,
+       "beats": [
+        {
+         "at": "لنعدْ",
+         "pose": "point",
+         "mood": "determined"
+        }
+       ]
+      }
+     ],
+     "labels": [],
+     "fx": "glow"
+    },
+    {
+     "type": "globe",
+     "at": "كربلاء",
+     "country": "IQ",
+     "dive": true
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "القصةُ كاملةً في حلقةِ: هيهات منّا الذلّة.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "out",
+     "src": "draw:karbala-camp",
+     "frame": {
+      "x": 0.5,
+      "y": 0.5,
+      "zoom": 1.3
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "هيهات منّا الذلّة",
+       "x": 0.5,
+       "y": 0.3,
+       "kind": "plaque",
+       "at": "هيهات"
+      }
+     ],
+     "fx": "glow",
+     "photos": []
+    }
+   ],
+   "texts": []
+  }
+ ],
+ "hold": 2
+}

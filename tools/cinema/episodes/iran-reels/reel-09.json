@@ -1,0 +1,417 @@
+{
+ "title": "العباس عليه السلام والقربة",
+ "format": "9:16",
+ "lang": "ar",
+ "music": "epic",
+ "grade": "warm",
+ "look": "illustrated",
+ "backdrops": [
+  {
+   "id": "karbala-river",
+   "draw": {
+    "kind": "custom",
+    "time": "dusk",
+    "prompt": "The bank of the Euphrates near Karbala: reeds and palm trees, a pierced leather water skin lying on the sand by the water, a riderless white horse standing, a fallen green banner"
+   }
+  },
+  {
+   "id": "karbala-night",
+   "draw": {
+    "kind": "custom",
+    "time": "night",
+    "prompt": "The camp at Karbala on the night before the battle: a few simple tents lit from inside by lamps, a crescent moon, stars, quiet desert, distant enemy campfires on the horizon"
+   }
+  },
+  {
+   "id": "karbala-burning",
+   "draw": {
+    "kind": "custom",
+    "time": "night",
+    "prompt": "Burning tents in the desert after a battle at night: smoke rising, scattered swords and broken spears in the sand, a fallen banner, a red sky glow"
+   }
+  },
+  {
+   "id": "board",
+   "draw": {
+    "kind": "classroom",
+    "time": "day"
+   }
+  }
+ ],
+ "lines": [
+  {
+   "say": "رجلٌ عطشانُ، ملأ القِربةَ بيدَيه... ولم يشربْ قطرةً.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "in",
+     "src": "draw:karbala-river",
+     "frame": {
+      "x": 0.5,
+      "y": 0.6,
+      "zoom": 1.4
+     },
+     "figures": [
+      {
+       "x": 0.5,
+       "y": 0.9,
+       "h": 0.55,
+       "pose": "stand",
+       "face": "back",
+       "wear": "turban-green",
+       "color": "#3a5a3a",
+       "kind": "noble"
+      }
+     ],
+     "labels": [
+      {
+       "text": "العباس",
+       "x": 0.5,
+       "y": 0.25,
+       "kind": "plaque",
+       "sub": "عليه السلام",
+       "at": "ملأ"
+      }
+     ],
+     "fx": "glow"
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "لماذا فعلَ ذلك؟ الجوابُ عند الفرات، يومَ عاشوراء.",
+   "shots": [
+    {
+     "type": "globe",
+     "country": "IQ",
+     "dive": true
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "بدأتِ المعركةُ، وسقطَ الأصحابُ واحدًا بعد واحد.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "in",
+     "src": "draw:karbala-burning",
+     "frame": {
+      "x": 0.5,
+      "y": 0.6,
+      "zoom": 1.4
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "يومُ عاشوراء",
+       "x": 0.5,
+       "y": 0.3,
+       "kind": "sign",
+       "at": "المعركةُ"
+      }
+     ],
+     "fx": "smoke"
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "شيبٌ وشبّانٌ وقفوا دونَه، ولم يرجعْ منهم أحد.",
+   "shots": [
+    {
+     "type": "photo",
+     "query": "smoke over desert sunset",
+     "motion": "left"
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "وفي المخيّمِ طفلٌ يبكي من العطش، والعباسُ عليه السلام يسمعُ.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "in",
+     "src": "draw:karbala-night",
+     "frame": {
+      "x": 0.5,
+      "y": 0.6,
+      "zoom": 1.5
+     },
+     "figures": [
+      {
+       "x": 0.35,
+       "y": 0.9,
+       "h": 0.4,
+       "pose": "sad",
+       "face": "front",
+       "wear": "none",
+       "color": "#c9a45c",
+       "at": "طفلٌ",
+       "mood": "sad",
+       "look": "down",
+       "kind": "round"
+      },
+      {
+       "x": 0.65,
+       "y": 0.9,
+       "h": 0.6,
+       "pose": "stand",
+       "face": "front",
+       "wear": "turban-green",
+       "color": "#3a5a3a",
+       "at": "والعباسُ",
+       "kind": "noble"
+      }
+     ],
+     "labels": [
+      {
+       "text": "العباس",
+       "x": 0.5,
+       "y": 0.22,
+       "kind": "plaque",
+       "sub": "عليه السلام",
+       "at": "والعباسُ"
+      }
+     ],
+     "fx": "glow"
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "لم ينتظرْ أحدًا. حملَ القِربةَ، وانطلقَ نحو الفرات وحيدًا.",
+   "shots": [
+    {
+     "type": "photo",
+     "query": "river at sunset reeds",
+     "motion": "right"
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "اخترقَ صفوفَ الحراسِ وحيدًا، حتى بلغَ الماءَ أخيرًا.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "in",
+     "src": "draw:karbala-river",
+     "frame": {
+      "x": 0.5,
+      "y": 0.6,
+      "zoom": 1.7
+     },
+     "figures": [],
+     "labels": [],
+     "fx": "sparks"
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "ملأ القِربةَ، ولم يشربْ، وكان عطشانَ مثلَهم.",
+   "shots": [
+    {
+     "type": "photo",
+     "query": "clear river water flowing close up",
+     "motion": "in"
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "هل تعرفُ ماذا يعني هذا؟ الماءُ أمامَه، ولم يذقْه.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "in",
+     "src": "draw:karbala-river",
+     "frame": {
+      "x": 0.55,
+      "y": 0.8,
+      "zoom": 2
+     },
+     "figures": [
+      {
+       "x": 0.5,
+       "y": 0.9,
+       "h": 0.55,
+       "pose": "stand",
+       "face": "front",
+       "wear": "turban-green",
+       "color": "#3a5a3a",
+       "kind": "noble"
+      }
+     ],
+     "labels": [
+      {
+       "text": "لم يشربْ",
+       "x": 0.5,
+       "y": 0.25,
+       "kind": "note",
+       "at": "يذقْه"
+      }
+     ],
+     "fx": "glow"
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "وفي طريقِ العودة، قُطعتْ يمينُه... ثم يسارُه.",
+   "shots": [
+    {
+     "type": "photo",
+     "query": "desert road at dusk",
+     "motion": "out"
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "ضمَّ القِربةَ إلى صدرِه، فأصابَها سهمٌ وسالَ الماء.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "in",
+     "src": "draw:karbala-river",
+     "frame": {
+      "x": 0.5,
+      "y": 0.8,
+      "zoom": 1.9
+     },
+     "figures": [],
+     "labels": [],
+     "fx": "dust"
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "انسكبَ الماءُ على الرمل، وسقطَ العباسُ عليه السلام.",
+   "shots": [
+    {
+     "type": "photo",
+     "query": "water spilling on sand",
+     "motion": "in"
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "وانطفأ آخرُ أملٍ في ماءٍ يصلُ إلى الأطفال.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "in",
+     "src": "draw:karbala-night",
+     "frame": {
+      "x": 0.5,
+      "y": 0.6,
+      "zoom": 1.6
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "العباس",
+       "x": 0.5,
+       "y": 0.3,
+       "kind": "plaque",
+       "sub": "عليه السلام",
+       "at": "آخرُ"
+      }
+     ],
+     "fx": "glow"
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "وتروي كتبُ المقتلِ أنّ الحسينَ عليه السلام قال: الآنَ انكسرَ ظهري.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "in",
+     "src": "draw:karbala-burning",
+     "frame": {
+      "x": 0.5,
+      "y": 0.6,
+      "zoom": 1.5
+     },
+     "figures": [
+      {
+       "x": 0.5,
+       "y": 0.9,
+       "h": 0.6,
+       "pose": "stand",
+       "face": "front",
+       "wear": "turban-black",
+       "color": "#f2f2f2",
+       "kind": "noble"
+      }
+     ],
+     "labels": [
+      {
+       "text": "الإمام الحسين",
+       "x": 0.5,
+       "y": 0.22,
+       "kind": "plaque",
+       "sub": "عليه السلام",
+       "at": "الحسينَ"
+      }
+     ],
+     "fx": "smoke"
+    },
+    {
+     "type": "photo",
+     "at": "انكسرَ",
+     "query": "lone figure silhouette desert dusk",
+     "motion": "out"
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "لكنّ كربلاءَ لم تنتهِ بعد... والأصعبُ لم يأتِ، فابقَ معنا.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "out",
+     "src": "draw:karbala-burning",
+     "frame": {
+      "x": 0.5,
+      "y": 0.7,
+      "zoom": 1.4
+     },
+     "figures": [],
+     "labels": [],
+     "fx": "fire"
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "القصةُ كاملةً، بكلِّ تفاصيلِها، في حلقةِ: هيهات منّا الذلّة.",
+   "shots": [
+    {
+     "type": "globe",
+     "country": "IQ"
+    }
+   ],
+   "texts": [
+    {
+     "text": "هيهات منّا الذلّة",
+     "style": "slam",
+     "at": "هيهات",
+     "until": "end",
+     "color": "gold",
+     "pos": "bottom",
+     "size": "l"
+    }
+   ]
+  }
+ ],
+ "hold": 2
+}

@@ -1,0 +1,598 @@
+{
+ "title": "ثورة على أشرطة الكاسيت",
+ "format": "9:16",
+ "lang": "ar",
+ "music": "epic",
+ "grade": "warm",
+ "look": "illustrated",
+ "backdrops": [
+  {
+   "id": "study",
+   "draw": {
+    "kind": "study",
+    "time": "night"
+   }
+  },
+  {
+   "id": "map-iran-iraq",
+   "draw": {
+    "kind": "map",
+    "time": "day",
+    "region": "middle-east",
+    "highlight": [
+     {
+      "country": "Iran",
+      "color": "#2f7a4f"
+     },
+     {
+      "country": "Iraq",
+      "color": "#b3362c"
+     }
+    ]
+   }
+  },
+  {
+   "id": "map-exile",
+   "draw": {
+    "kind": "map",
+    "time": "day",
+    "region": "world",
+    "highlight": [
+     {
+      "country": "Iran",
+      "color": "#2f7a4f"
+     },
+     {
+      "country": "Turkey",
+      "color": "#c9a227"
+     },
+     {
+      "country": "Iraq",
+      "color": "#c9a227"
+     },
+     {
+      "country": "France",
+      "color": "#2c5f8a"
+     }
+    ]
+   }
+  },
+  {
+   "id": "feyziyeh",
+   "draw": {
+    "kind": "custom",
+    "time": "day",
+    "prompt": "The courtyard of the Feyziyeh seminary in Qom: two-storey brick arcades with pointed arches around a courtyard, the golden dome and minarets of the shrine behind, pigeons"
+   }
+  },
+  {
+   "id": "najaf",
+   "draw": {
+    "kind": "custom",
+    "time": "dusk",
+    "prompt": "The holy city of Najaf at dusk: the golden dome and two golden minarets of the shrine of Imam Ali rising above old brick houses and narrow alleys, warm lights"
+   }
+  },
+  {
+   "id": "neauphle",
+   "draw": {
+    "kind": "custom",
+    "time": "day",
+    "prompt": "A small modest house in the French village of Neauphle-le-Chateau in winter 1978: a garden with an apple tree, a white tent with prayer rugs on the grass, a wooden fence, bare trees, grey sky"
+   }
+  },
+  {
+   "id": "cassette",
+   "draw": {
+    "kind": "custom",
+    "time": "night",
+    "prompt": "A simple room in Tehran at night in 1978: a cassette tape recorder on a carpet, many stacked cassette tapes, an oil lamp, a window with the city outside"
+   }
+  },
+  {
+   "id": "jaleh",
+   "draw": {
+    "kind": "custom",
+    "time": "dusk",
+    "prompt": "Jaleh Square in Tehran on 8 September 1978 at dusk: an empty square with smoke, overturned barricades, army trucks at the edge, scattered shoes and torn papers on the ground"
+   }
+  },
+  {
+   "id": "board",
+   "draw": {
+    "kind": "classroom",
+    "time": "day"
+   }
+  }
+ ],
+ "lines": [
+  {
+   "say": "رجلٌ في قريةٍ فرنسية... وصوتُه يُدوّي في بلدٍ كامل.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "in",
+     "src": "draw:neauphle",
+     "frame": {
+      "x": 0.5,
+      "y": 0.6,
+      "zoom": 1.3
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "نوفل لوشاتو، فرنسا",
+       "x": 0.5,
+       "y": 0.2,
+       "kind": "sign",
+       "at": "قريةٍ"
+      }
+     ],
+     "fx": "none"
+    },
+    {
+     "type": "scene",
+     "at": "يُدوّي",
+     "motion": "left",
+     "src": "draw:cassette",
+     "frame": {
+      "x": 0.5,
+      "y": 0.7,
+      "zoom": 1.3
+     },
+     "figures": [],
+     "labels": [],
+     "fx": "glow"
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "كيف قادَ ثورةً من بيتٍ صغير، بلا جيشٍ ولا قصر؟",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "in",
+     "src": "draw:map-exile",
+     "frame": {
+      "x": 0.55,
+      "y": 0.4,
+      "zoom": 1.5
+     },
+     "figures": [
+      {
+       "x": 0.3,
+       "y": 0.9,
+       "h": 0.4,
+       "pose": "point",
+       "face": "right",
+       "wear": "glasses",
+       "color": "#2f6f8f",
+       "at": "كيف",
+       "mood": "worried",
+       "kind": "round",
+       "speaks": true
+      }
+     ],
+     "labels": [],
+     "fx": "none"
+    },
+    {
+     "type": "scene",
+     "at": "بيتٍ",
+     "motion": "right",
+     "src": "draw:neauphle",
+     "frame": {
+      "x": 0.5,
+      "y": 0.6,
+      "zoom": 1.5
+     },
+     "figures": [],
+     "labels": [],
+     "fx": "none"
+    },
+    {
+     "type": "scene",
+     "at": "بلا",
+     "motion": "out",
+     "src": "draw:neauphle",
+     "frame": {
+      "x": 0.4,
+      "y": 0.7,
+      "zoom": 1.8
+     },
+     "figures": [],
+     "labels": [],
+     "fx": "none"
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "تخيّلْ معي: الجوابُ كانَ شريطَ كاسيت.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "in",
+     "src": "draw:cassette",
+     "frame": {
+      "x": 0.5,
+      "y": 0.75,
+      "zoom": 1.6
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "شريط كاسيت",
+       "x": 0.5,
+       "y": 0.3,
+       "kind": "tag",
+       "to": {
+        "x": 0.5,
+        "y": 0.7
+       },
+       "at": "كاسيت"
+      }
+     ],
+     "fx": "glow"
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "البدايةُ كانت في النجف، حين ماتَ السيدُ مصطفى فجأةً.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "out",
+     "src": "draw:najaf",
+     "frame": {
+      "x": 0.5,
+      "y": 0.5,
+      "zoom": 1.4
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "النجف، ١٩٧٧",
+       "x": 0.5,
+       "y": 0.2,
+       "kind": "sign",
+       "at": "النجف،"
+      }
+     ],
+     "fx": "none"
+    },
+    {
+     "type": "scene",
+     "at": "ماتَ",
+     "motion": "in",
+     "src": "draw:najaf",
+     "frame": {
+      "x": 0.4,
+      "y": 0.8,
+      "zoom": 1.8
+     },
+     "figures": [],
+     "labels": [],
+     "fx": "dust"
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "ابنُ الإمامِ الخميني قدّس سرّه. حزنتْ إيرانُ كلُّها عليه.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "in",
+     "src": "draw:map-iran-iraq",
+     "frame": {
+      "x": 0.6,
+      "y": 0.5,
+      "zoom": 1.7
+     },
+     "figures": [],
+     "labels": [],
+     "fx": "none",
+     "photos": [
+      {
+       "wiki": "Ruhollah Khomeini",
+       "caption": "الإمام الخميني قدّس سرّه",
+       "x": 0.5,
+       "y": 0.4,
+       "w": 0.45,
+       "style": "frame",
+       "tint": "bw",
+       "at": "الخميني"
+      }
+     ]
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "ثم نشرتْ صحيفةٌ مقالًا يشتمُ الإمام، فخرجَ أهلُ قم غاضبين.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "left",
+     "src": "draw:feyziyeh",
+     "frame": {
+      "x": 0.5,
+      "y": 0.6,
+      "zoom": 1.4
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "قم، ١٩٧٨",
+       "x": 0.5,
+       "y": 0.2,
+       "kind": "sign",
+       "at": "قم،"
+      }
+     ],
+     "fx": "none"
+    },
+    {
+     "type": "scene",
+     "at": "غاضبين",
+     "motion": "in",
+     "src": "draw:jaleh",
+     "frame": {
+      "x": 0.5,
+      "y": 0.7,
+      "zoom": 1.3
+     },
+     "figures": [],
+     "labels": [],
+     "fx": "smoke"
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "سقطَ شهداءُ... ودمُهم لم يذهبْ هدرًا.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "out",
+     "src": "draw:jaleh",
+     "frame": {
+      "x": 0.5,
+      "y": 0.8,
+      "zoom": 1.7
+     },
+     "figures": [],
+     "labels": [],
+     "fx": "smoke"
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "أربعونَ بعدَ أربعين، وكلُّ حزنٍ يولدُ غضبًا أكبر.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "in",
+     "src": "draw:board",
+     "frame": {
+      "x": 0.5,
+      "y": 0.5,
+      "zoom": 1
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "حزن ← غضب",
+       "x": 0.5,
+       "y": 0.4,
+       "kind": "chalk",
+       "at": "وكلُّ"
+      }
+     ],
+     "fx": "none"
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "فارتبكَ الشاه، وضغطَ على العراقِ ليُسكتَ هذا الصوت.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "in",
+     "src": "draw:map-iran-iraq",
+     "frame": {
+      "x": 0.55,
+      "y": 0.5,
+      "zoom": 1.7
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "الشاه",
+       "x": 0.45,
+       "y": 0.35,
+       "kind": "tag",
+       "at": "الشاه،"
+      }
+     ],
+     "fx": "none"
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "أجبرَ صدّامُ الإمامَ على مغادرةِ النجف، فرُدَّ عن حدودِ الكويت.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "left",
+     "src": "draw:map-exile",
+     "frame": {
+      "x": 0.55,
+      "y": 0.45,
+      "zoom": 1.6
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "أُغلقتِ الأبواب",
+       "x": 0.5,
+       "y": 0.25,
+       "kind": "stamp",
+       "at": "فرُدَّ"
+      }
+     ],
+     "fx": "none"
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "فاختارَ أنصارُه فرنسا، فالإيرانيون يدخلونها بلا تأشيرة.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "in",
+     "src": "draw:map-exile",
+     "frame": {
+      "x": 0.45,
+      "y": 0.4,
+      "zoom": 1.9
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "فرنسا",
+       "x": 0.4,
+       "y": 0.3,
+       "kind": "tag",
+       "at": "فرنسا،"
+      }
+     ],
+     "fx": "glow"
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "بيتٌ بسيط، وخيمةٌ، وشجرةُ تفاح. وصحفيّو العالمِ يقصدونَه.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "right",
+     "src": "draw:neauphle",
+     "frame": {
+      "x": 0.5,
+      "y": 0.6,
+      "zoom": 1.5
+     },
+     "figures": [],
+     "labels": [],
+     "fx": "none"
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "كلُّ خطبةٍ تُسجَّلُ، وتُرسَلُ بالهاتفِ إلى طهران.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "in",
+     "src": "draw:neauphle",
+     "frame": {
+      "x": 0.5,
+      "y": 0.5,
+      "zoom": 1.4
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "تسجيل",
+       "x": 0.5,
+       "y": 0.25,
+       "kind": "tag",
+       "at": "تُسجَّلُ،"
+      }
+     ],
+     "fx": "sparks"
+    },
+    {
+     "type": "scene",
+     "at": "بالهاتفِ",
+     "motion": "left",
+     "src": "draw:map-exile",
+     "frame": {
+      "x": 0.6,
+      "y": 0.45,
+      "zoom": 1.5
+     },
+     "figures": [],
+     "labels": [],
+     "fx": "glow"
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "هناك تُنسَخُ بالآلاف، فتدخلُ كلَّ مسجدٍ وكلَّ بيت.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "out",
+     "src": "draw:cassette",
+     "frame": {
+      "x": 0.5,
+      "y": 0.7,
+      "zoom": 1.5
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "آلاف الأشرطة",
+       "x": 0.5,
+       "y": 0.3,
+       "kind": "note",
+       "at": "بالآلاف،"
+      }
+     ],
+     "fx": "glow"
+    }
+   ],
+   "texts": []
+  },
+  {
+   "say": "والشاهُ يظنُّ الأمرَ شغبًا عابرًا. القصةُ كاملةً في حلقةِ: هيهات منّا الذلّة.",
+   "shots": [
+    {
+     "type": "scene",
+     "motion": "in",
+     "src": "draw:cassette",
+     "frame": {
+      "x": 0.5,
+      "y": 0.5,
+      "zoom": 1.2
+     },
+     "figures": [],
+     "labels": [
+      {
+       "text": "هيهات منّا الذلّة",
+       "x": 0.5,
+       "y": 0.3,
+       "kind": "plaque",
+       "at": "القصةُ"
+      }
+     ],
+     "fx": "glow"
+    }
+   ],
+   "texts": []
+  }
+ ],
+ "hold": 2
+}
