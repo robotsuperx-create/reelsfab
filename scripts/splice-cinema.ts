@@ -22,7 +22,8 @@ for (const k of ranges.keys()) if (!existsSync(join(dir, `patch${k}.mp4`))) thro
 const { stdout: dur } = await run("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", src]);
 const duration = Number(dur.trim());
 const { stdout: kfOut } = await run("ffprobe", ["-v", "error", "-select_streams", "v:0", "-skip_frame", "nokey", "-show_entries", "frame=pts_time", "-of", "csv=p=0", src], big);
-const keys = kfOut.split(/\s+/).map(Number).filter(n => Number.isFinite(n)).sort((a, b) => a - b);
+const keys = kfOut.split(/[\s,]+/).map(Number).filter(n => Number.isFinite(n)).sort((a, b) => a - b);
+if (keys.length < 2) throw new Error("no keyframes read from the film");
 const before = (t: number) => keys.filter(k => k <= t).pop() ?? 0;
 const after = (t: number) => keys.find(k => k >= t) ?? duration;
 
