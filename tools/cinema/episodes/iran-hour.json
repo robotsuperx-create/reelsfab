@@ -12756,15 +12756,12 @@
       {
        "x": 0.65,
        "y": 0.9,
-       "h": 0.4,
-       "pose": "stand",
-       "face": "left",
+       "h": 0.5,
+       "face": "back",
        "wear": "shemagh",
        "color": "#7a5a3a",
        "at": "أصحابَه",
-       "mood": "sad",
-       "look": "left",
-       "kind": "round"
+       "kind": "noble"
       }
      ],
      "labels": [],
@@ -12829,45 +12826,29 @@
       {
        "x": 0.3,
        "y": 0.9,
-       "h": 0.4,
-       "pose": "stand",
-       "face": "right",
+       "h": 0.5,
+       "face": "back",
        "wear": "shemagh",
        "color": "#7a5a3a",
-       "mood": "determined",
-       "look": "right",
-       "kind": "round",
-       "beats": [
-        {
-         "at": "أحد",
-         "mood": "determined",
-         "head": "shake"
-        }
-       ]
+       "kind": "noble"
       },
       {
        "x": 0.5,
        "y": 0.9,
-       "h": 0.4,
-       "pose": "stand",
-       "face": "right",
+       "h": 0.5,
+       "face": "back",
        "wear": "turban",
        "color": "#4a6a4a",
-       "mood": "determined",
-       "look": "right",
-       "kind": "round"
+       "kind": "noble"
       },
       {
        "x": 0.7,
        "y": 0.9,
-       "h": 0.4,
-       "pose": "stand",
-       "face": "left",
+       "h": 0.5,
+       "face": "back",
        "wear": "scarf",
        "color": "#6a5a3a",
-       "mood": "determined",
-       "look": "left",
-       "kind": "round"
+       "kind": "noble"
       }
      ],
      "labels": [
@@ -13066,15 +13047,12 @@
       {
        "x": 0.75,
        "y": 0.9,
-       "h": 0.38,
-       "pose": "kneel",
-       "face": "left",
+       "h": 0.5,
+       "face": "back",
        "wear": "shemagh",
        "color": "#7a5a3a",
        "at": "واحدًا",
-       "mood": "sad",
-       "look": "down",
-       "kind": "round"
+       "kind": "noble"
       }
      ],
      "labels": [],

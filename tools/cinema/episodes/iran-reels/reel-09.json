@@ -69,7 +69,7 @@
        "x": 0.5,
        "y": 0.25,
        "kind": "plaque",
-       "sub": "عليه السلام",
+       "sub": "عليه الصلاة والسلام",
        "at": "ملأ"
       }
      ],
@@ -141,19 +141,6 @@
      },
      "figures": [
       {
-       "x": 0.35,
-       "y": 0.9,
-       "h": 0.4,
-       "pose": "sad",
-       "face": "front",
-       "wear": "none",
-       "color": "#c9a45c",
-       "at": "طفلٌ",
-       "mood": "sad",
-       "look": "down",
-       "kind": "round"
-      },
-      {
        "x": 0.65,
        "y": 0.9,
        "h": 0.6,
@@ -171,7 +158,7 @@
        "x": 0.5,
        "y": 0.22,
        "kind": "plaque",
-       "sub": "عليه السلام",
+       "sub": "عليه الصلاة والسلام",
        "at": "والعباسُ"
       }
      ],
@@ -319,7 +306,7 @@
        "x": 0.5,
        "y": 0.3,
        "kind": "plaque",
-       "sub": "عليه السلام",
+       "sub": "عليه الصلاة والسلام",
        "at": "آخرُ"
       }
      ],
@@ -358,17 +345,23 @@
        "x": 0.5,
        "y": 0.22,
        "kind": "plaque",
-       "sub": "عليه السلام",
+       "sub": "عليه الصلاة والسلام",
        "at": "الحسينَ"
       }
      ],
      "fx": "smoke"
     },
     {
-     "type": "photo",
+     "type": "scene",
      "at": "انكسرَ",
-     "query": "lone figure silhouette desert dusk",
-     "motion": "out"
+     "src": "draw:karbala-river",
+     "frame": {
+      "x": 0.5,
+      "y": 0.55,
+      "zoom": 1.3
+     },
+     "motion": "out",
+     "fx": "dust"
     }
    ],
    "texts": []
