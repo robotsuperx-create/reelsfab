@@ -211,3 +211,15 @@ describe("archival photos and revered figures in illustrated scenes", () => {
     expect(scriptProblems(s, 5, "logic").some(p => p.includes('"noble" figure never speaks'))).toBe(true);
   });
 });
+
+import { speaksAsTheCountry } from "./cinema/director";
+describe("narrator voice", () => {
+  it("flags lines that speak as the country, not narrator-viewer or quoted speech", () => {
+    expect(speaksAsTheCountry("طائراتٌ جاءتْ لعمليةٍ سريةٍ داخلَ أرضِنا")).toBe("أرضنا");
+    expect(speaksAsTheCountry("سوريا وقفتْ معنا ثماني سنوات")).toBe("معنا");
+    expect(speaksAsTheCountry("وباعتْنا غواصاتِ كيلو")).toBe("وباعتنا");
+    expect(speaksAsTheCountry("علينا أن نعودَ ألفًا وثلاثمئة عام")).toBeNull();
+    expect(speaksAsTheCountry("«هيهاتَ منّا الذلّة»")).toBeNull();
+    expect(speaksAsTheCountry("سوريا وقفتْ معها ثماني سنوات")).toBeNull();
+  });
+});

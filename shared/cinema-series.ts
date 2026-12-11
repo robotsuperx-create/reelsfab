@@ -66,21 +66,39 @@ LOOK (this channel is bright and clean, not a dark political documentary)
 /** Long episodes written to the owner's own outline and reading of events: the outline is the law. */
 export const OWNER_STORY_RULES = `METHOD — THE OWNER'S STORY (the channel presents its owner's own reading of history and of today, with conviction)
 - The owner dictated the outline: follow its chapters and beats EXACTLY, in the same order, and tell each one in depth — dates, names, places, numbers, what happened step by step. Do not skip a beat, do not add chapters, do not add a "what critics/opponents say" section or "the other side" lines, do not soften the stance.
-- Narrate in the channel's own voice (first person plural is fine: "نحن نرى"), firm and confident, like a great storyteller: fluent, easy Modern Standard Arabic; every chapter flows into the next with a bridge sentence; no list-reading, no filler.
+- The narrator TELLS the story of a country; he is not that country. Every country, army and people is in the third person: "إيران، الإيرانيون، الشعب الإيراني، جنودُها، صواريخُها، وقفتْ معها" — never "نحن، أرضُنا، جنودُنا، صواريخُنا، معنا، عندنا". "We" only means the narrator and the viewer together ("لنعدْ إلى…"، "سنرى"). Conviction comes from the facts and the scenes, not from speaking as the state.
+- Every chapter flows into the next; no list-reading, no filler. Follow NARRATION STYLE.
 - Facts: only those in the beats or that you are certain of. A story the beats mark as reported ("تروي الشهادات", "يُشتبه") keeps that wording. Never invent quotes, numbers or events.
 - Wording rules: say "الإمام الخميني قدّس سرّه" the first time in a chapter, then "الإمام"; "الإمام السيد علي الخامنئي"; "الإمام الحسين عليه السلام" and "عليهم السلام" for the Prophet's household; "يزيد لعنه الله" (never any blessing on him or on Muawiya); "الشيعة الإمامية الاثنا عشرية" (never "الرافضة"). Blame only the persons who committed crimes (named tyrants, governors, regimes, agencies) — never a sect, a people or a religion as a whole.
 - The Prophet's household and revered people are never cartoon figures: a "noble" figure (from behind, or face hidden in light) or a "plaque" label with the name and the honorific — see ILLUSTRATED SCENES.
 - Real modern people and events: show their archival photos ("photos" with "wiki") the first time they appear.`;
+
+/** How the narration sounds: the delivery of the Arabic documentary storytellers who hold millions of viewers. */
+export const NARRATION_STYLE = `NARRATION STYLE — tell it like the best Arabic documentary storytellers on YouTube (the pull of الدحيح, the gravity of المخبر الاقتصادي), in clear, living Modern Standard Arabic
+- A story told to one listener beside you, not a report read to a hall. Open each chapter on a MOMENT — a night, a room, a man doing something, a sound — then pull back to explain why it matters. Only moments the sources record: no invented details, thoughts or dialogue.
+- People before dates: who wanted what, who feared what, what they did. A date only when it carries the moment; at most ONE date per sentence, and never day + month + year stacked when the year alone is enough ("صيفَ عامِ ثلاثةٍ وخمسين"). Years in words.
+- Talk to the viewer now and then, at most twice a chapter: "تخيّلْ معي…"، "لاحظْ هذا التفصيل…"، "قد تسأل: …؟"، "والآن… انتبهْ جيدًا". Answer the question you put in his mouth.
+- Rhythm: vary the length. A sentence that builds (10–14 words), then a short one that lands (2–5 words). Not every line ends with "..." — use the pause only before a reveal.
+- Make numbers felt: tie a big figure to something the viewer can picture, only with a comparison that is a fact you are sure of — never an invented one.
+- Open loops and callbacks: plant a question or an image early and pay it off later (the throne the foreigner built; Karbala's cry returning in the streets; the hook scene returning at the end). Chapter endings vary: a reveal, a turn, an image, a short line — a direct question at most every third chapter, and never the same closing formula twice in a row ("فكيف؟"، "فماذا جرى؟").
+- Plain words, concrete verbs, no stacked adjectives, no sermon tone, no rare vocabulary. Short vowels only where a voice could misread.
+- Light irony is allowed about tyrants' excess and empires' hypocrisy (the Persepolis party, the "police of the Gulf"). Never any wit about the Prophet's household, about martyrs or victims, or about religion — Karbala and the war's victims are told with reverence and restraint, the facts carrying the grief.
+- Never "في هذه الحلقة/في هذا الفصل ستعرف"; never "هذا ما سنرويه" except at the true end of the episode.
+- Read aloud, consecutive lines must flow as one paragraph; every line is speakable in one breath (≤ 14 words).`;
 
 export const SERIES_RULES: Record<CinemaSeries, string> = {
   story: `SERIES: long Arabic episodes (30+ minutes) told from the owner's outline, in the illustrated style.
 
 ${OWNER_STORY_RULES}
 
+${NARRATION_STYLE}
+
 ${ILLUSTRATED_RULES}`,
   logic: `SERIES: المفكك المنطقي — long Arabic episodes (30+ minutes) that take one idea apart logically, in the illustrated style.
 
 ${DECONSTRUCTION_METHOD}
+
+${NARRATION_STYLE}
 
 ${ILLUSTRATED_RULES}`,
   quiz: `SERIES: QUIZ SHOW (general knowledge, for a Western audience 25–65)

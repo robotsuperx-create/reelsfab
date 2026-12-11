@@ -77,6 +77,13 @@ NOW THE REAL ONE:
 Return ONLY the JSON script.`;
 }
 
+/** Words where the narrator speaks AS a country or army ("أرضنا، جنودنا، معنا") instead of telling its story. */
+const WE_THE_STATE = /(?:^|[\s«"(])((?:و|ف|ب|ل)?(?:أرض|بلاد|وطن|شعب|جنود|جيش|صواريخ|طائرات|مدن|أطفال|حدود|نفط|أموال|ثورت|دولت|سماء|أمت|شهداء|عمليت|قوات|علماء|حلفاء|سفارت|حكومت|قيادت|اقتصاد|سلاح)نا|(?:و|ف)?(?:معنا|عندنا|ضدنا|حولنا)|(?:و|ف)?(?:تركت|باعت|أعطت|حاصرت|هاجمت|قصفت|ساعدت|دعمت|خذلت)نا|يقصفنا|يحاصرنا|يهاجمنا)(?=$|[\s.،!؟»"):…])/u;
+export function speaksAsTheCountry(say: string) {
+  const plain = say.replace(/[\u064B-\u0652\u0670\u0640]/g, "");
+  return plain.match(WE_THE_STATE)?.[1] ?? null;
+}
+
 /** Problems a revision must fix: cue words that are not in their line, too many words on screen, monotony. */
 export function scriptProblems(s: CinemaScript, seconds: number, series?: CinemaSeries | null) {
   const out: string[] = [];
@@ -104,6 +111,7 @@ export function scriptProblems(s: CinemaScript, seconds: number, series?: Cinema
       }
     }
     if (series && ILLUSTRATED_SERIES.includes(series) && !l.shots.length && i === 0) out.push("line 1 needs a scene");
+    if (series === "story") { const we = speaksAsTheCountry(l.say); if (we) out.push(`line ${i + 1}: "${we}" speaks as the country — the narrator tells its story in the third person (إيران، جنودُها، معها)`); }
     if (series && ILLUSTRATED_SERIES.includes(series) && words.length >= 10 && l.shots.length < 2) out.push(`line ${i + 1} (${words.length} words): give it 2–3 scene shots — this show cuts every 3–4 seconds`);
     for (const t of l.texts) {
       check(t.at, "text at"); check(t.until, "until"); check(t.strikeAt, "strikeAt");
