@@ -68,7 +68,7 @@ ${RETENTION_RULES}
 LONG VIDEOS: a line can open a chapter with "chapter":"<short chapter title>" — the engine shows the chapter card on its first word.
 
 NOW THE REAL ONE:
-- Length: ${talk} seconds of narration (about ${Math.round(talk * (lang === "ar" ? 1.9 : 2.4))} words in total — not more)${series === "quiz" ? `, plus the silent countdowns (the whole video ≈ ${seconds} s)` : ""}.
+- Length: ${talk} seconds of narration (about ${Math.round(talk * (lang === "ar" ? 1.9 : 2.4))} words in total — not more${talk >= 60 ? `, and not less: that is about ${Math.round((talk * (lang === "ar" ? 1.9 : 2.4)) / 10)} lines of 8–12 words — write them all, a short part leaves the film shorter than promised` : ""})${series === "quiz" ? `, plus the silent countdowns (the whole video ≈ ${seconds} s)` : ""}.
 - Format: ${format} (${format === "9:16" ? "vertical reel" : "horizontal YouTube"}).
 - Language: ${lang === "ar" ? "Arabic (Modern Standard)" : "English"}.
 - The owner's idea and angle:
@@ -171,7 +171,10 @@ export async function writeCinemaScript(o: { idea: string; seconds: number; form
     await o.log?.(`› ${problems.length} ملاحظة على السكربت — يصلحها`);
     try {
       const again = parse(await o.ask(system, `${prompt}\n\nYOUR SCRIPT:\n${JSON.stringify(script)}\n\nFIX THESE:\n${problems.slice(0, 12).map(p => `- ${p}`).join("\n")}\n\nReturn the whole corrected JSON.`, "سكربت الريل (مراجعة)"));
-      if (scriptProblems(again, o.seconds, o.series).length <= problems.length) script = again;
+      const words = (x: CinemaScript) => x.lines.reduce((n, l) => n + l.say.split(/\s+/).filter(Boolean).length, 0);
+      const left = scriptProblems(again, o.seconds, o.series).length;
+      // A revision that fixes as much, or that brings a short part up to length at the cost of one or two small notes, wins.
+      if (left <= problems.length || (words(again) > words(script) * 1.15 && left <= problems.length + 2)) script = again;
     } catch { /* keep the first */ }
   }
   return script;
