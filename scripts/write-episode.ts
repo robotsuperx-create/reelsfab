@@ -1,9 +1,11 @@
 /**
  * Writes a long illustrated episode from the owner's outline (chapters, beats, places), chapter by chapter, with
  * the studio's writer, and saves the script plus a readable copy of the narration for review.
+ * Each finished part is saved beside the script (<script>.parts.json), so an interrupted run resumes where it stopped.
  * Usage: tsx scripts/write-episode.ts <outline.json> <script-out.json> [series=story]
  */
 import "dotenv/config";
+import { existsSync } from "node:fs";
 import { readFile, writeFile } from "node:fs/promises";
 import { agentEngines, ask } from "../server/services/code-agent";
 import { writeLongCinema, type Outline } from "../server/services/cinema/director";
@@ -19,11 +21,17 @@ const t0 = Date.now();
 const log = async (l: string) => console.log(`[${Math.round((Date.now() - t0) / 1000)}s] ${l}`);
 const readable = (lines: { say: string; chapter?: string }[]) => lines.map(l => `${l.chapter ? `\n## ${l.chapter}\n\n` : ""}${l.say}`).join("\n");
 const parts: string[] = [];
+const partsFile = scriptFile.replace(/\.json$/, ".parts.json");
+const saved: ({ say: string; chapter?: string }[] | null)[] = existsSync(partsFile) ? JSON.parse(await readFile(partsFile, "utf8")) : [];
+saved.forEach((l, k) => { if (l?.length) parts[k] = `${k === 0 ? `# ${outline.title}\n` : ""}${readable(l)}`; });
 const script = await writeLongCinema({
   idea: `${outline.title}\n\nThe owner's outline below is the law: chapters and beats in this order, told in depth.`,
   seconds, format: "16:9", lang: "ar", series: series as CinemaSeries, outline, log,
   ask: (system, prompt, what) => ask(engine, system, prompt, { id: 0, userId: null, what, refType: "cinema" }),
+  resume: saved as never,
   onPart: async (k, lines) => {
+    saved[k] = lines;
+    await writeFile(partsFile, JSON.stringify(saved), "utf8");
     parts[k] = `${k === 0 ? `# ${outline.title}\n` : ""}${readable(lines)}`;
     await writeFile(scriptFile.replace(/\.json$/, ".md"), parts.filter(Boolean).join("\n"), "utf8");
   },

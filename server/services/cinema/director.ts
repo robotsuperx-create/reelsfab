@@ -190,7 +190,7 @@ export type Outline = { title: string; music?: string; grade?: string; chapters:
  * each chapter as its own script that knows how the previous one ended. Chapters keep each answer small enough to
  * stay precise, and the outline keeps the whole film one argument.
  */
-export async function writeLongCinema(o: { idea: string; seconds: number; format: "9:16" | "16:9"; lang: "ar" | "en"; ask: Ask; log?: (s: string) => Promise<void>; series?: CinemaSeries | null; outline?: Outline; onPart?: (k: number, lines: CinemaScript["lines"]) => Promise<void> }): Promise<CinemaScript> {
+export async function writeLongCinema(o: { idea: string; seconds: number; format: "9:16" | "16:9"; lang: "ar" | "en"; ask: Ask; log?: (s: string) => Promise<void>; series?: CinemaSeries | null; outline?: Outline; onPart?: (k: number, lines: CinemaScript["lines"]) => Promise<void>; resume?: (CinemaScript["lines"] | null | undefined)[] }): Promise<CinemaScript> {
   const system = "You write narrated documentary scripts as JSON for a cinema engine. Answer with JSON only.";
   const minutes = Math.round(o.seconds / 60);
   // The owner's own outline (chapters, beats, places) is used as it is; otherwise the director plans one.
@@ -216,6 +216,9 @@ Plan the places too — the studio paints them in code: "backdrops": about ${Mat
     if (/^[a-z0-9-]{1,40}$/.test(String(b?.id)) && d.success && !backdrops.some(x => x.id === b.id)) backdrops.push({ id: b.id, draw: d.data });
   }
   for (const [k, ch] of outline.chapters.entries()) {
+    // A part already written in an interrupted run is kept as it is.
+    const kept = o.resume?.[k];
+    if (kept?.length) { lines.push(...kept); await o.log?.(`✓ الجزء ${k + 1}/${outline.chapters.length}: ${ch.title} (محفوظ من قبل)`); continue; }
     const secs = Math.max(15, Math.round(ch.seconds || o.seconds / outline.chapters.length));
     const prev = lines.slice(-2).map(l => l.say).join(" ");
     const idea = `${o.idea}
