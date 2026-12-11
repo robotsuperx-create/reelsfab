@@ -574,3 +574,41 @@ export function estimateTiming(say: string): LineTiming {
   });
   return { words: out, seconds: +(t + 0.3).toFixed(2) };
 }
+
+/**
+ * The sound-effect cues of an already compiled plan (its shots and texts carry their own times) — the same cues
+ * compileCinema makes, for finishing a job whose voice timings were not kept.
+ */
+export function cuesOfPlan(page: { shots: Record<string, unknown>[]; texts: Record<string, unknown>[] }): CompiledPlan["cues"] {
+  const cues: CompiledPlan["cues"] = [];
+  const num = (v: unknown) => (typeof v === "number" ? v : null);
+  for (const shot of page.shots) {
+    const start = shot.start as number;
+    cues.push({ t: start, name: shot.transition === "flash" ? "whoosh" : "whoosh-soft", gain: 0.8 });
+    if (shot.type === "globe" && shot.dive) cues.push({ t: start, name: "swell", gain: 0.7, dur: 3.2 });
+    if (num(shot.arcsAt) != null) cues.push({ t: shot.arcsAt as number, name: "riser", gain: 0.55, dur: 2 });
+    if (num(shot.pulseAt) != null) cues.push({ t: shot.pulseAt as number, name: "impact", gain: 0.9 });
+    if (num(shot.cracksAt) != null) cues.push({ t: shot.cracksAt as number, name: "impact", gain: 0.8 });
+    if (num(shot.shatterAt) != null) cues.push({ t: shot.shatterAt as number, name: "glitch", gain: 0.8 }, { t: (shot.shatterAt as number) + 0.02, name: "impact", gain: 1.2 });
+    if (num(shot.fillAt) != null) cues.push({ t: (shot.fillAt as number) - 1.6, name: "swell", gain: 0.6, dur: 1.6 }, { t: shot.fillAt as number, name: "shimmer", gain: 0.8 });
+    if (shot.type === "launch") cues.push({ t: start + 0.2, name: "riser", gain: 0.8, dur: 2.2 });
+    if (shot.type === "newspaper") cues.push({ t: start + 0.85, name: "impact", gain: 0.9 });
+    if (num(shot.highlightAt) != null) cues.push({ t: shot.highlightAt as number, name: "whoosh-soft", gain: 0.5 });
+    if (num(shot.stampAt) != null) cues.push({ t: (shot.stampAt as number) + 0.12, name: "impact", gain: 1.2 });
+    if (num(shot.redactAt) != null) cues.push({ t: shot.redactAt as number, name: "glitch", gain: 0.5 });
+    for (const ev of (shot.events as { at: number }[] | undefined) ?? []) cues.push({ t: ev.at, name: "pop", gain: 0.7 });
+    for (const b of (shot.bars as { at: number }[] | undefined) ?? []) cues.push({ t: b.at, name: "whoosh-soft", gain: 0.45 });
+    if (shot.type === "scene") {
+      for (const p of ((shot.photos ?? []) as { at: number }[])) cues.push({ t: p.at, name: "whoosh-soft", gain: 0.5 });
+      for (const l of ((shot.labels ?? []) as { at: number; kind: string; text: string }[])) cues.push(l.kind === "chalk" ? { t: l.at, name: "chalk", gain: 0.55, dur: chalkSeconds(l.text) } : { t: l.at, name: l.kind === "stamp" ? "impact" : "pop", gain: l.kind === "stamp" ? 0.9 : 0.45 });
+      for (const f of ((shot.figures ?? []) as { at: number; pose: string; sayAt?: number }[])) {
+        if (f.at > start + 0.05) cues.push({ t: f.at, name: "whoosh-soft", gain: 0.4 });
+        if (f.pose === "shock") cues.push({ t: f.at + 0.15, name: "hit", gain: 0.6 });
+        if (f.sayAt != null) cues.push({ t: f.sayAt, name: "pop", gain: 0.35 });
+      }
+    }
+    if (shot.type === "line") cues.push({ t: start + 0.3, name: "riser", gain: 0.45, dur: Math.max(1, ((shot.endAt as number) ?? start + 2) - start - 0.3) });
+  }
+  for (const x of page.texts) if (x.style === "kicker" && /^\d\d — /.test(String(x.text))) cues.push({ t: +((x.at as number) - 0.05).toFixed(3), name: "whoosh", gain: 0.6 });
+  return cues.sort((a, b) => a.t - b.t);
+}

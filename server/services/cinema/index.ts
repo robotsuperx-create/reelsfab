@@ -8,10 +8,10 @@
 import { execFile, spawn } from "node:child_process";
 import { createHash } from "node:crypto";
 import { existsSync } from "node:fs";
-import { copyFile, mkdir, readdir, readFile, rename, unlink, writeFile } from "node:fs/promises";
+import { copyFile, mkdir, readdir, readFile, rename, rm, unlink, writeFile } from "node:fs/promises";
 import { basename, join, resolve } from "node:path";
 import { promisify } from "node:util";
-import { BACKDROP_STYLE, CINEMA_SIZE, cinemaScriptSchema, compileCinema, estimateTiming, sceneBackdropsUsed, timingsFromHeard, type CinemaScript, type LineTiming } from "../../../shared/cinema";
+import { BACKDROP_STYLE, CINEMA_SIZE, cinemaScriptSchema, compileCinema, cuesOfPlan, estimateTiming, sceneBackdropsUsed, timingsFromHeard, type CinemaScript, type LineTiming } from "../../../shared/cinema";
 import type { CodeAgentEngine } from "../../../shared/code-video";
 import { outputDir } from "../../output";
 import { storageDownload, storageKeyFromUrl } from "../../storage";
@@ -483,21 +483,46 @@ async function resolveNeeds(plan: ReturnType<typeof compileCinema>, dir: string,
 async function mix(dir: string, files: string[], starts: number[], cues: Cue[], duration: number, mood: string) {
   const { wav } = await designSoundtrack({ durationSec: duration, cues, mood: (mood as never) ?? "epic", seed: 1979 });
   await writeFile(join(dir, "bed.wav"), wav);
-  const inputs: string[] = [];
-  const parts: string[] = [];
-  files.forEach((f, i) => {
-    inputs.push("-i", f);
-    const ms = Math.round(starts[i] * 1000);
-    parts.push(`[${i}:a]aformat=sample_fmts=fltp:sample_rates=48000:channel_layouts=stereo,adelay=${ms}|${ms},apad=whole_dur=${duration}[v${i}]`);
-  });
-  inputs.push("-i", join(dir, "bed.wav"));
-  const b = files.length;
-  parts.push(`${files.map((_, i) => `[v${i}]`).join("")}amix=inputs=${files.length}:normalize=0,highpass=f=70,acompressor=threshold=0.12:ratio=3:attack=5:release=120,volume=1.35[voice]`);
-  parts.push(`[voice]asplit=2[vo][key]`);
-  parts.push(`[${b}:a]aformat=sample_fmts=fltp:sample_rates=48000:channel_layouts=stereo,volume=0.75[bed]`);
-  parts.push(`[bed][key]sidechaincompress=threshold=0.04:ratio=6:attack=20:release=350[ducked]`);
-  parts.push(`[vo][ducked]amix=inputs=2:normalize=0,atrim=0:${duration},loudnorm=I=-14:TP=-2:LRA=9,aresample=48000,alimiter=limit=0.72:level=0[out]`);
-  await run("ffmpeg", ["-y", "-v", "error", ...inputs, "-filter_complex", parts.join(";"), "-map", "[out]", "-ar", "48000", join(dir, "mix.wav")], { maxBuffer: 16 * 1024 * 1024 });
+  const voice = await voiceTrack(dir, files, starts, duration);
+  const parts = [
+    `[0:a]aformat=sample_fmts=fltp:sample_rates=48000:channel_layouts=stereo,highpass=f=70,acompressor=threshold=0.12:ratio=3:attack=5:release=120,volume=1.35[voice]`,
+    `[voice]asplit=2[vo][key]`,
+    `[1:a]aformat=sample_fmts=fltp:sample_rates=48000:channel_layouts=stereo,volume=0.75[bed]`,
+    `[bed][key]sidechaincompress=threshold=0.04:ratio=6:attack=20:release=350[ducked]`,
+    `[vo][ducked]amix=inputs=2:normalize=0,atrim=0:${duration},loudnorm=I=-14:TP=-2:LRA=9,aresample=48000,alimiter=limit=0.72:level=0[out]`,
+  ];
+  await run("ffmpeg", ["-y", "-v", "error", "-i", voice, "-i", join(dir, "bed.wav"), "-filter_complex", parts.join(";"), "-map", "[out]", "-ar", "48000", join(dir, "mix.wav")], { maxBuffer: 16 * 1024 * 1024 });
+}
+
+/**
+ * The narration as one track: each line placed at its start. A long episode has hundreds of lines — one ffmpeg call
+ * with all of them overflows the Windows command line — so they are laid in groups, then the groups are summed.
+ */
+export async function voiceTrack(dir: string, files: string[], starts: number[], duration: number) {
+  const group = 60;
+  const groups: string[] = [];
+  for (let g = 0; g * group < files.length; g++) {
+    const part = files.slice(g * group, (g + 1) * group);
+    const inputs: string[] = [];
+    const parts: string[] = [];
+    part.forEach((f, k) => {
+      inputs.push("-i", f);
+      const ms = Math.round(starts[g * group + k] * 1000);
+      parts.push(`[${k}:a]aformat=sample_fmts=fltp:sample_rates=48000:channel_layouts=stereo,adelay=${ms}|${ms},apad=whole_dur=${duration}[v${k}]`);
+    });
+    parts.push(`${part.map((_, k) => `[v${k}]`).join("")}amix=inputs=${part.length}:normalize=0[out]`);
+    const script = join(dir, `voice${g}.txt`);
+    await writeFile(script, parts.join(";\n"));
+    const out = join(dir, `voice${g}.wav`);
+    await run("ffmpeg", ["-y", "-v", "error", ...inputs, "-filter_complex_script", script, "-map", "[out]", "-c:a", "pcm_f32le", "-ar", "48000", out], { maxBuffer: 16 * 1024 * 1024 });
+    groups.push(out);
+  }
+  if (groups.length === 1) return groups[0];
+  const inputs = groups.flatMap(f => ["-i", f]);
+  const out = join(dir, "voice.wav");
+  await run("ffmpeg", ["-y", "-v", "error", ...inputs, "-filter_complex", `${groups.map((_, k) => `[${k}:a]`).join("")}amix=inputs=${groups.length}:normalize=0[out]`, "-map", "[out]", "-c:a", "pcm_f32le", "-ar", "48000", out], { maxBuffer: 16 * 1024 * 1024 });
+  for (const f of groups) await unlink(f).catch(() => undefined);
+  return out;
 }
 
 /* ------------------------------------------------------------------ the job */
@@ -674,7 +699,7 @@ async function finishJob(job: CinemaJob, o: { dir: string; script: CinemaScript;
     }
   }
   // Keep only the finished reel: the silent picture and the stems are big and can be made again.
-  for (const f of ["silent.mp4", "mix.wav", "bed.wav"]) await unlink(join(dir, f)).catch(() => undefined);
+  for (const f of ["silent.mp4", "mix.wav", "bed.wav", "voice.wav", "voice0.wav"]) await unlink(join(dir, f)).catch(() => undefined);
   job.video = `/api/output/cinema/${job.id}/final.mp4`;
   job.poster = `/api/output/cinema/${job.id}/poster.jpg`;
   job.status = "done";
@@ -686,6 +711,62 @@ async function finishJob(job: CinemaJob, o: { dir: string; script: CinemaScript;
  * Finishes a job whose video was made but whose last stage (check + package) was cut off, e.g. the computer slept:
  * line starts come from the job, or from the voice files when an older job did not keep them.
  */
+/** Where the sound starts and stops inside a voice clip (its lead-in and tail silences). */
+export async function clipBounds(file: string) {
+  const r = await run("ffmpeg", ["-hide_banner", "-nostats", "-i", file, "-af", "silencedetect=noise=-45dB:d=0.03", "-f", "null", "-"], { maxBuffer: 4 * 1024 * 1024 }).catch(e => ({ stdout: "", stderr: String((e as { stderr?: string }).stderr ?? "") }));
+  const { stdout } = await run("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", file]);
+  const dur = Number(stdout.trim()) || 0;
+  const starts = [...r.stderr.matchAll(/silence_start: ([\d.]+)/g)].map(m => +m[1]);
+  const ends = [...r.stderr.matchAll(/silence_end: ([\d.]+)/g)].map(m => +m[1]);
+  const lead = starts[0] !== undefined && starts[0] < 0.02 && ends[0] !== undefined ? ends[0] : 0;
+  const tailStart = starts.length && starts[starts.length - 1] > dur - 1.5 && (ends.length < starts.length || ends[ends.length - 1] >= dur - 0.12) ? starts[starts.length - 1] : dur;
+  return { lead, spoken: tailStart, dur };
+}
+
+/**
+ * Finishes a job that was recorded but failed while mixing (the voice word timings were not kept): each line's start
+ * is found again from the subtitles in plan.json (anchored line by line, so no drift), the cues from the plan's own
+ * times, then mix, final file, credits and the usual check + package.
+ */
+export async function resumeCinemaMix(id: string, userId: number | null = null) {
+  const job = await getCinemaJob(id);
+  if (!job?.script) throw new Error("لا سكربت لهذا الفيديو");
+  const dir = jobDir(id);
+  if (!existsSync(join(dir, "silent.mp4"))) throw new Error("لا تسجيل صامت لهذا الفيديو");
+  const script = cinemaScriptSchema.parse(job.script);
+  const page = JSON.parse(await readFile(join(dir, "plan.json"), "utf8")) as { shots: Record<string, unknown>[]; texts: Record<string, unknown>[]; subs?: { a: number }[]; duration: number };
+  const files = script.lines.map((_, i) => join(dir, `line${i}.mp3`));
+  const subs = (page.subs ?? []).map(x => x.a).sort((a, b) => a - b);
+  const lineStarts: number[] = [];
+  let t = 0.35, prevSpoken = 0;
+  for (let i = 0; i < files.length; i++) {
+    const b = await clipBounds(files[i]);
+    const est = i === 0 ? t : lineStarts[i - 1] + prevSpoken + (script.lines[i].pause ?? 0.3);
+    // The subtitle that opens this line starts where its first word does.
+    let best = -1, gap = 1e9;
+    for (const a of subs) { if (a < est + b.lead - 0.6) continue; if (a > est + b.lead + 1.2) break; const g = Math.abs(a - (est + b.lead)); if (g < gap) { gap = g; best = a; } }
+    lineStarts.push(+(best >= 0 ? best - b.lead : est).toFixed(3));
+    prevSpoken = b.spoken;
+  }
+  job.status = "mixing";
+  await say(job, "› يُكمل المزج من التسجيل المحفوظ…");
+  await mix(dir, files, lineStarts, cuesOfPlan(page) as Cue[], page.duration, script.music);
+  const final = join(dir, "final.mp4");
+  await run("ffmpeg", ["-y", "-v", "error", "-i", join(dir, "silent.mp4"), "-i", join(dir, "mix.wav"), "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-c:a", "aac", "-b:a", "256k", "-shortest", "-movflags", "+faststart", final]);
+  await run("ffmpeg", ["-y", "-v", "error", "-ss", String(Math.min(2.5, page.duration / 3)), "-i", final, "-frames:v", "1", "-q:v", "3", join(dir, "poster.jpg")]);
+  // Credits of the pictures, gathered again (the library keeps them, so nothing is fetched twice).
+  const again = prepareDrawnBackdrops(compileCinema(script, script.lines.map(l => estimateTiming(l.say))));
+  const tmp = join(dir, "credits-tmp");
+  const credits = await resolveNeeds(again, tmp, userId, l => say(job, l)).catch(() => [] as string[]);
+  await rm(tmp, { recursive: true, force: true }).catch(() => undefined);
+  if (credits.length) await writeFile(join(dir, "credits.txt"), [...new Set(credits)].join("\n"));
+  await writeRights(dir, { voice: script.voice || (script.lang === "en" ? "en-US-AndrewNeural" : "ar-SA-HamedNeural"), credits: [...new Set(credits)], libs: ["three.js (MIT)", "postprocessing (Zlib)", "topojson-client (ISC)", ...Object.keys(CINEMA_LIBS).filter(k => !/three|postprocessing|topojson|countries/.test(k))] });
+  job.lineStarts = lineStarts;
+  job.error = undefined;
+  await finishJob(job, { dir, script, shots: page.shots, duration: page.duration, lineStarts, voiceFiles: files, credits, userId, engine: await engineFor(job) });
+  return job;
+}
+
 export async function resumeCinemaReview(id: string, userId: number | null = null) {
   const job = await getCinemaJob(id);
   if (!job?.script) throw new Error("لا سكربت لهذا الفيديو");
