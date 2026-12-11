@@ -525,6 +525,29 @@ function study(spec, T) {
   desk(W * 0.3, fy + 70 * U, W * 0.36, T);
   lampDesk(W * 0.34, fy + 70 * U, T);
 }
+/** A big empty blackboard filling the frame — the narrator writes dates, names and equations on it in chalk. */
+function classroom(spec, T) {
+  const fy = room(0, "#c9b896", "#7a5232", T, { panel: "#6e4528" });
+  const x = W * 0.06, y = H * 0.07, w = W * 0.88, h = fy - H * 0.07 + 40 * U;
+  rect(x - 22 * U, y - 22 * U, w + 44 * U, h + 44 * U, tone("#7a4b2a", T), 5);
+  hatch(box(x - 22 * U, y - 22 * U, w + 44 * U, h + 44 * U), 60, 6, 0.18);
+  rect(x, y, w, h, "#24332b", 3);
+  // Old lessons wiped with a cloth: faint swirls of dust that make the slate feel used.
+  ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
+  for (let k = 0; k < 9; k++) {
+    const cx = x + R() * w, cy = y + R() * h, rw = (120 + R() * 260) * U;
+    const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, rw);
+    g.addColorStop(0, "rgba(220,228,215,.09)"); g.addColorStop(1, "rgba(220,228,215,0)");
+    ctx.fillStyle = g; ctx.fillRect(cx - rw, cy - rw, rw * 2, rw * 2);
+  }
+  ctx.strokeStyle = "rgba(225,232,220,.07)"; ctx.lineWidth = 30 * U; ctx.lineCap = "round";
+  for (let k = 0; k < 5; k++) { const yy = y + R() * h; ctx.beginPath(); ctx.moveTo(x + R() * w * 0.3, yy); ctx.bezierCurveTo(x + w * 0.4, yy - 60 * U, x + w * 0.6, yy + 60 * U, x + w * (0.7 + R() * 0.3), yy + (R() - 0.5) * 80 * U); ctx.stroke(); }
+  ctx.restore();
+  // The chalk tray with sticks and a felt eraser.
+  rect(x - 10 * U, y + h, w + 20 * U, 26 * U, tone("#8a5a34", T), 4);
+  for (let k = 0; k < 3; k++) rect(x + w * (0.2 + k * 0.05), y + h - 9 * U, 46 * U, 10 * U, ["#f4f1e8", "#f2e6a0", "#f4f1e8"][k], 1.5);
+  rect(x + w * 0.72, y + h - 26 * U, 120 * U, 30 * U, tone("#6e4528", T), 3); rect(x + w * 0.72, y + h - 8 * U, 120 * U, 12 * U, "#8f8a80", 2);
+}
 function lab(spec, T) {
   const fy = room(0, "#cfd6cf", "#8a8f86", T, {});
   chalkboard(W * 0.18, H * 0.08, W * 0.64, H * 0.36, T, "logic");
@@ -688,7 +711,7 @@ let lastError = null;
 export const lastPaintError = () => lastError;
 
 /* ------------------------------------------------------------------ entry */
-export const BACKDROP_KINDS = ["city", "street", "desert", "mountains", "sea", "port", "oilfield", "camp", "market", "office", "warroom", "hall", "courtroom", "study", "lab", "chess", "scales", "crossroads", "map", "custom"];
+export const BACKDROP_KINDS = ["city", "street", "desert", "mountains", "sea", "port", "oilfield", "camp", "market", "office", "warroom", "hall", "courtroom", "study", "lab", "classroom", "chess", "scales", "crossroads", "map", "custom"];
 /**
  * Paints one backdrop into a new canvas of w×h. `geo` carries the world's countries and their names for maps.
  */
@@ -699,7 +722,7 @@ export function paintBackdrop(spec, w, h, geo = {}) {
   W = canvas.width; H = canvas.height; U = Math.min(W, H) / 1080;
   R = rng(spec.seed ?? hashOf(JSON.stringify(spec)));
   const T = timeOf(spec);
-  const kinds = { city, street, desert, mountains, sea: s => sea(s, T, false), port: s => sea(s, T, true), oilfield, camp, market, office, warroom, hall, courtroom, study, lab, chess, scales, crossroads, custom };
+  const kinds = { city, street, desert, mountains, sea: s => sea(s, T, false), port: s => sea(s, T, true), oilfield, camp, market, office, warroom, hall, courtroom, study, lab, classroom, chess, scales, crossroads, custom };
   lastError = null;
   if (spec.kind === "map") map(spec, T, geo);
   else (kinds[spec.kind] || city)(spec, T);

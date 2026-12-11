@@ -630,6 +630,7 @@ function drawLabel(ctx, l, n, s, t) {
   const e = t - l.at, kind = l.kind || "tag";
   const k = kind === "stamp" ? lerp(2.2, 1, out3(e / 0.22)) : e < 0.4 ? back(e / 0.4) : 1;
   if (kind === "plaque") return drawPlaque(ctx, l, t);
+  if (kind === "chalk") return drawChalk(ctx, l, t);
   const fs = (kind === "sign" ? 54 : kind === "stamp" ? 62 : kind === "note" ? 42 : 38) * U;
   ctx.save();
   ctx.font = `700 ${fs}px ${HAND}`;
@@ -673,6 +674,39 @@ function drawLabel(ctx, l, n, s, t) {
   ctx.textAlign = "center"; ctx.textBaseline = "middle";
   ctx.fillText(l.text, 0, fs * 0.05);
   ctx.restore();
+}
+
+/** Chalk on the blackboard: the words appear stroke by stroke from the right, in rough white chalk, with the
+ * stick moving along the writing edge — the same pace as the scratching sound (chalkSeconds in shared/cinema.ts). */
+function drawChalk(ctx, l, t) {
+  const dur = Math.min(2.6, 0.35 + [...l.text].length * 0.075), q = clamp((t - l.at) / dur);
+  const fs = 84 * U;
+  ctx.save();
+  ctx.font = `700 ${fs}px ${HAND}`; ctx.direction = "rtl"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  const tw = ctx.measureText(l.text).width;
+  const x = clamp(l.x * W, tw / 2 + 40 * U, W - tw / 2 - 40 * U), y = clamp(l.y * H, fs, H - fs);
+  // Arabic is written right to left: reveal from the right edge.
+  const edge = x + tw / 2 - tw * q;
+  ctx.beginPath(); ctx.rect(edge - 4 * U, y - fs, tw + 60 * U, fs * 2); ctx.clip();
+  // Chalk grain: the same word laid several times with a tiny offset and low alpha, then a dusty halo.
+  ctx.shadowColor = "rgba(240,244,235,.35)"; ctx.shadowBlur = 6 * U;
+  for (let k = 0; k < 4; k++) {
+    ctx.fillStyle = `rgba(242,245,236,${k ? 0.28 : 0.82})`;
+    ctx.fillText(l.text, x + Math.sin(k * 2.1) * 1.6 * U, y + Math.cos(k * 1.7) * 1.4 * U);
+  }
+  ctx.shadowBlur = 0;
+  // Specks of board showing through the strokes (board colour, so outside the letters they vanish).
+  const fr = v => v - Math.floor(v);
+  ctx.fillStyle = "rgba(36,51,43,.7)";
+  for (let k = 0; k < Math.round(tw / U * 0.6); k++) ctx.fillRect(x - tw / 2 + fr(Math.sin(k * 12.9898) * 43758.5) * tw, y - fs * 0.45 + fr(Math.sin(k * 78.233) * 12345.7) * fs * 0.9, 2.6 * U, 2.6 * U);
+  ctx.restore();
+  // The stick itself while writing.
+  if (q > 0 && q < 1) {
+    ctx.save(); ctx.translate(edge, y + fs * 0.1 + Math.sin(t * 40) * 6 * U); ctx.rotate(-0.6);
+    ctx.fillStyle = "#f4f1e8"; ctx.strokeStyle = "rgba(0,0,0,.35)"; ctx.lineWidth = 2 * U;
+    ctx.fillRect(-8 * U, -46 * U, 16 * U, 46 * U); ctx.strokeRect(-8 * U, -46 * U, 16 * U, 46 * U);
+    ctx.restore();
+  }
 }
 
 /** A revered person shown without any picture: a dignified framed plaque with the name and the honorific beneath. */

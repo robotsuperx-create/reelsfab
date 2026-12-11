@@ -339,6 +339,14 @@ async function archivalPhoto(want: { wiki?: string; query?: string }, dir: strin
       if (r?.asset) return { ...(await assetToFile(r.asset.url, dir, name)), credit: r.credit };
     } catch (e) { await log(`› صورة ويكيبيديا «${want.wiki}»: ${e instanceof Error ? e.message.slice(0, 100) : e}`); }
   }
+  // A real place, crowd or object without a Wikipedia article: a free Pexels/Pixabay photograph first.
+  if (want.query) {
+    try {
+      const found = await searchStockPhotos(want.query, 1, "landscape");
+      const item = found.items[0];
+      if (item) { const imp = await importStockPhoto(item, { query: want.query, userId }); return { ...(await assetToFile(imp.asset.url, dir, name)), credit: item.credit }; }
+    } catch (e) { await log(`› صورة مجانية «${want.query}»: ${e instanceof Error ? e.message.slice(0, 80) : e}`); }
+  }
   const q = want.query ?? want.wiki;
   if (q) {
     try {

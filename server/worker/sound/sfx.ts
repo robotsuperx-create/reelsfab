@@ -4,7 +4,7 @@
  */
 import { Biquad, SR, fmBell, mono, pluck, reverb, rng, stereo, type Stereo } from "./dsp";
 
-export const SFX_NAMES = ["whoosh", "whoosh-soft", "zoom", "impact", "hit", "pop", "tick", "blip", "ding", "chime", "riser", "swell", "shimmer", "sparkle", "count", "glitch"] as const;
+export const SFX_NAMES = ["whoosh", "whoosh-soft", "zoom", "impact", "hit", "pop", "tick", "blip", "ding", "chime", "riser", "swell", "shimmer", "sparkle", "count", "glitch", "chalk"] as const;
 export type SfxName = (typeof SFX_NAMES)[number];
 
 export type Sfx = { buf: Stereo; lead: number };
@@ -64,6 +64,26 @@ export function makeSfx(name: SfxName, seed: number, v = 0, dur = 1): Sfx {
       const b = noiseSweep(0.75, r, 260 + v * 60, 3200, 0.9, hump(0.42));
       reverb(b, 0.35);
       return { buf: b, lead: 0.32 };
+    }
+    case "chalk": {
+      // Chalk writing: short scratchy strokes (band-passed grit with a squeak), gaps between letters, for `dur` s.
+      const len = Math.max(0.3, Math.min(4, dur));
+      const out = stereo(len), n = out.l.length;
+      const bp = new Biquad("bp", 3200, 2.2), hp = new Biquad("hp", 1400);
+      let i = 0;
+      while (i < n) {
+        const stroke = Math.floor((0.06 + r() * 0.12) * SR), gap = Math.floor((0.02 + r() * 0.07) * SR);
+        const f = 2600 + r() * 1800, pan = (r() - 0.5) * 0.3;
+        bp.set(f, 2.2);
+        for (let k = 0; k < stroke && i + k < n; k++) {
+          const p = k / stroke, env = Math.sin(Math.PI * p) ** 0.6 * (0.55 + 0.45 * Math.sin(k / SR * 2 * Math.PI * (38 + r() * 6)));
+          const v = hp.run(bp.run(r() * 2 - 1)) * env * 0.5;
+          out.l[i + k] += v * (1 - pan); out.r[i + k] += v * (1 + pan);
+        }
+        i += stroke + gap;
+      }
+      reverb(out, 0.12);
+      return { buf: out, lead: 0 };
     }
     case "whoosh-soft": {
       const b = noiseSweep(0.6, r, 200, 1400, 0.7, hump(0.45, 2.2, 2.8), 0.3, -0.3);

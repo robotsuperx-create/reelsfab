@@ -11,7 +11,9 @@ export type CinemaFormat = (typeof CINEMA_FORMATS)[number];
 export const CINEMA_SIZE: Record<CinemaFormat, { w: number; h: number }> = { "9:16": { w: 1080, h: 1920 }, "16:9": { w: 1920, h: 1080 } };
 export const CINEMA_SHOTS = ["globe", "photo", "assemble", "launch", "flag", "dark", "newspaper", "document", "timeline", "bars", "line", "quiz", "scene"] as const;
 /** Places the studio paints in code (tools/cinema/runtime/backdrops.js). */
-export const BACKDROP_KINDS = ["city", "street", "desert", "mountains", "sea", "port", "oilfield", "camp", "market", "office", "warroom", "hall", "courtroom", "study", "lab", "chess", "scales", "crossroads", "map", "custom"] as const;
+/** How long chalk takes to write a label on the board (the runtime reveals it at the same pace). */
+export const chalkSeconds = (text: string) => Math.min(2.6, 0.35 + [...text].length * 0.075);
+export const BACKDROP_KINDS = ["city", "street", "desert", "mountains", "sea", "port", "oilfield", "camp", "market", "office", "warroom", "hall", "courtroom", "study", "lab", "classroom", "chess", "scales", "crossroads", "map", "custom"] as const;
 export const MAP_REGIONS = ["middle-east", "mena", "gulf", "levant", "yemen", "red-sea", "iran", "arabia", "north-africa", "europe", "world", "hormuz"] as const;
 export const drawSpecSchema = z.object({
   kind: z.enum(BACKDROP_KINDS),
@@ -163,7 +165,7 @@ const shotSchema = z.object({
     text: z.string().trim().max(40),
     x: z.number().min(0).max(1),
     y: z.number().min(0).max(1),
-    kind: z.enum(["sign", "tag", "note", "stamp", "plaque"]).default("tag"),
+    kind: z.enum(["sign", "tag", "note", "stamp", "plaque", "chalk"]).default("tag"),
     /** plaque: the honorific under the name (e.g. "عليه الصلاة والسلام"). */
     sub: z.string().trim().max(40).optional(),
     to: z.object({ x: z.number().min(0).max(1), y: z.number().min(0).max(1) }).optional(),
@@ -438,7 +440,7 @@ export function compileCinema(script: CinemaScript, timings: LineTiming[], opts?
       }
       if (s.type === "scene") {
         for (const p of ((shot.photos ?? []) as { at: number }[])) cues.push({ t: p.at, name: "whoosh-soft", gain: 0.5 });
-        for (const l of (shot.labels as { at: number; kind: string }[])) cues.push({ t: l.at, name: l.kind === "stamp" ? "impact" : "pop", gain: l.kind === "stamp" ? 0.9 : 0.45 });
+        for (const l of (shot.labels as { at: number; kind: string; text: string }[])) cues.push(l.kind === "chalk" ? { t: l.at, name: "chalk", gain: 0.55, dur: chalkSeconds(l.text) } : { t: l.at, name: l.kind === "stamp" ? "impact" : "pop", gain: l.kind === "stamp" ? 0.9 : 0.45 });
         for (const f of (shot.figures as { at: number; pose: string; sayAt?: number }[])) {
           if (f.at > start + 0.05) cues.push({ t: f.at, name: "whoosh-soft", gain: 0.4 });
           if (f.pose === "shock") cues.push({ t: f.at + 0.15, name: "hit", gain: 0.6 });
