@@ -492,6 +492,9 @@ async function mix(dir: string, files: string[], starts: number[], cues: Cue[], 
     `[vo][ducked]amix=inputs=2:normalize=0,atrim=0:${duration},loudnorm=I=-14:TP=-2:LRA=9,aresample=48000,alimiter=limit=0.72:level=0[out]`,
   ];
   await run("ffmpeg", ["-y", "-v", "error", "-i", voice, "-i", join(dir, "bed.wav"), "-filter_complex", parts.join(";"), "-map", "[out]", "-ar", "48000", join(dir, "mix.wav")], { maxBuffer: 16 * 1024 * 1024 });
+  // An hour of uncompressed sound is gigabytes: the parts go as soon as the mix exists.
+  await unlink(voice).catch(() => undefined);
+  await unlink(join(dir, "bed.wav")).catch(() => undefined);
 }
 
 /**
@@ -500,28 +503,31 @@ async function mix(dir: string, files: string[], starts: number[], cues: Cue[], 
  */
 export async function voiceTrack(dir: string, files: string[], starts: number[], duration: number) {
   const group = 60;
-  const groups: string[] = [];
+  const groups: { file: string; at: number }[] = [];
   for (let g = 0; g * group < files.length; g++) {
     const part = files.slice(g * group, (g + 1) * group);
+    const at = starts[g * group];
     const inputs: string[] = [];
     const parts: string[] = [];
     part.forEach((f, k) => {
       inputs.push("-i", f);
-      const ms = Math.round(starts[g * group + k] * 1000);
-      parts.push(`[${k}:a]aformat=sample_fmts=fltp:sample_rates=48000:channel_layouts=stereo,adelay=${ms}|${ms},apad=whole_dur=${duration}[v${k}]`);
+      // Each group spans only its own stretch of the film (a full-length track per group filled the disk).
+      const ms = Math.round((starts[g * group + k] - at) * 1000);
+      parts.push(`[${k}:a]aformat=sample_fmts=fltp:sample_rates=48000:channel_layouts=stereo,adelay=${ms}|${ms}[v${k}]`);
     });
-    parts.push(`${part.map((_, k) => `[v${k}]`).join("")}amix=inputs=${part.length}:normalize=0[out]`);
+    parts.push(`${part.map((_, k) => `[v${k}]`).join("")}amix=inputs=${part.length}:normalize=0:duration=longest[out]`);
     // 60 lines keep the command near 12 KB, well under Windows' 32 KB (and no filter-script option, whose
     // spelling differs between ffmpeg 6 and 7+).
     const out = join(dir, `voice${g}.wav`);
-    await run("ffmpeg", ["-y", "-v", "error", ...inputs, "-filter_complex", parts.join(";"), "-map", "[out]", "-c:a", "pcm_f32le", "-ar", "48000", out], { maxBuffer: 16 * 1024 * 1024 });
-    groups.push(out);
+    await run("ffmpeg", ["-y", "-v", "error", ...inputs, "-filter_complex", parts.join(";"), "-map", "[out]", "-c:a", "pcm_s16le", "-ar", "48000", out], { maxBuffer: 16 * 1024 * 1024 });
+    groups.push({ file: out, at });
   }
-  if (groups.length === 1) return groups[0];
-  const inputs = groups.flatMap(f => ["-i", f]);
   const out = join(dir, "voice.wav");
-  await run("ffmpeg", ["-y", "-v", "error", ...inputs, "-filter_complex", `${groups.map((_, k) => `[${k}:a]`).join("")}amix=inputs=${groups.length}:normalize=0[out]`, "-map", "[out]", "-c:a", "pcm_f32le", "-ar", "48000", out], { maxBuffer: 16 * 1024 * 1024 });
-  for (const f of groups) await unlink(f).catch(() => undefined);
+  const inputs = groups.flatMap(x => ["-i", x.file]);
+  const parts = groups.map((x, k) => { const ms = Math.round(x.at * 1000); return `[${k}:a]adelay=${ms}|${ms}[g${k}]`; });
+  parts.push(`${groups.map((_, k) => `[g${k}]`).join("")}amix=inputs=${groups.length}:normalize=0:duration=longest,apad=whole_dur=${duration},atrim=0:${duration}[out]`);
+  await run("ffmpeg", ["-y", "-v", "error", ...inputs, "-filter_complex", parts.join(";"), "-map", "[out]", "-c:a", "pcm_s16le", "-ar", "48000", out], { maxBuffer: 16 * 1024 * 1024 });
+  for (const x of groups) await unlink(x.file).catch(() => undefined);
   return out;
 }
 
