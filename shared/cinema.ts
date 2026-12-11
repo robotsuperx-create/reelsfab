@@ -50,7 +50,7 @@ export const FIGURE_POSES = ["stand", "talk", "explain", "point", "pointup", "th
 export const FIGURE_MOODS = ["neutral", "happy", "laugh", "angry", "sad", "worried", "surprised", "scared", "smug", "confused", "thinking", "determined", "wink"] as const;
 export const FIGURE_MARKS = ["sweat", "anger", "question", "exclaim", "idea", "hearts", "stars", "sparkle", "tears", "zzz"] as const;
 export const FIGURE_LOOKS = ["viewer", "left", "right", "up", "down"] as const;
-export const FIGURE_WEAR = ["none", "shemagh", "ghutra", "turban", "helmet", "cap", "suit", "glasses", "scarf"] as const;
+export const FIGURE_WEAR = ["none", "shemagh", "ghutra", "turban", "helmet", "cap", "suit", "glasses", "scarf", "turban-black", "turban-green"] as const;
 export const SCENE_FX = ["none", "smoke", "fire", "dust", "rain", "glow", "sparks", "snow"] as const;
 export const CINEMA_TEXT_STYLES = ["slam", "show", "kicker", "counter", "stamp", "caption"] as const;
 export const CINEMA_MUSIC = ["epic", "tense", "calm", "upbeat", "tech", "playful"] as const;
@@ -131,7 +131,7 @@ const shotSchema = z.object({
     y: z.number().min(0).max(1).default(0.9),
     h: z.number().min(0.08).max(0.9).default(0.42),
     pose: z.enum(FIGURE_POSES).default("stand"),
-    face: z.enum(["left", "right", "front"]).default("front"),
+    face: z.enum(["left", "right", "front", "back"]).default("front"),
     wear: z.enum(FIGURE_WEAR).default("none"),
     color: z.string().trim().max(9).optional(),
     say: z.string().trim().max(60).optional(),
@@ -141,6 +141,11 @@ const shotSchema = z.object({
     mood: z.enum(FIGURE_MOODS).optional(),
     look: z.enum(FIGURE_LOOKS).optional(),
     mark: z.enum(FIGURE_MARKS).optional(),
+    /**
+     * "noble": a revered person (the Prophet's household, saints): never a round cartoon — a tall robed figure with a
+     * turban and cloak, seen from behind (face "back") or from the front with the face hidden in white light.
+     */
+    kind: z.enum(["round", "noble"]).default("round"),
     /** The narrator speaks through this character: its mouth moves on the line's words. */
     speaks: z.boolean().optional(),
     /** Acting on words: the character changes pose, face, gaze or nods/shakes its head when that word is said. */
@@ -163,6 +168,25 @@ const shotSchema = z.object({
     at: word,
   })).max(4).optional(),
   fx: z.enum(SCENE_FX).optional(),
+  /**
+   * Archival photographs placed inside the drawn scene like documents: a real photo from Wikipedia/Wikimedia Commons
+   * (free licences only, credited) in a paper frame, pinned to a board or as a polaroid, dropping in on its word.
+   */
+  photos: z.array(z.object({
+    /** English Wikipedia article whose lead picture is wanted (e.g. "Ruhollah Khomeini", "1953 Iranian coup d'état"). */
+    wiki: z.string().trim().max(120).optional(),
+    /** Free-photo search words when no article fits. */
+    query: z.string().trim().max(80).optional(),
+    /** Hand-written caption under the photo (Arabic), e.g. "طهران، 1 فبراير 1979". */
+    caption: z.string().trim().max(60).optional(),
+    x: z.number().min(0).max(1).default(0.5),
+    y: z.number().min(0).max(1).default(0.4),
+    /** Width as a share of the frame. */
+    w: z.number().min(0.12).max(0.8).default(0.34),
+    style: z.enum(["frame", "pinned", "polaroid", "board"]).default("frame"),
+    tint: z.enum(["sepia", "bw", "natural"]).default("natural"),
+    at: word,
+  })).max(3).optional(),
 });
 const textSchema = z.object({
   text: z.string().trim().max(100).default(""),
@@ -248,7 +272,7 @@ export type CompiledPlan = {
   /** Short Arabic country names for maps painted in code. */
   countryNames?: Record<string, string>;
   /** Shots whose pictures/countries the server must resolve (index into shots). */
-  needs: { shot: number; src?: string; wiki?: string; query?: string; cutout?: boolean; country?: string; arcsFrom?: string[]; highlight?: { country: string; color: string }[]; barCountries?: string[] }[];
+  needs: { shot: number; src?: string; photos?: { wiki?: string; query?: string }[]; wiki?: string; query?: string; cutout?: boolean; country?: string; arcsFrom?: string[]; highlight?: { country: string; color: string }[]; barCountries?: string[] }[];
 };
 
 /**
@@ -368,6 +392,7 @@ export function compileCinema(script: CinemaScript, timings: LineTiming[], opts?
           };
         });
         shot.labels = (s.labels ?? []).map((l, n) => ({ ...l, at: l.at ? at(i, l.at, start + 0.5 + n * 0.35) : start + 0.5 + n * 0.35 }));
+        if (s.photos?.length) shot.photos = s.photos.map((p, n) => ({ ...p, at: p.at ? at(i, p.at, start + 0.3 + n * 0.5) : start + 0.3 + n * 0.5 }));
       }
       if (s.points?.length) { shot.points = s.points; shot.endAt = s.endAt ? at(i, s.endAt, lineEnds[i]) : lineEnds[i]; }
       for (const k of ["prefix", "suffix", "decimals", "note"] as const) if (s[k] !== undefined) shot[k] = s[k];
@@ -381,7 +406,8 @@ export function compileCinema(script: CinemaScript, timings: LineTiming[], opts?
         const b = script.backdrops?.find(x => x.id === id);
         shot.bgId = id;
         shot.draw = b?.draw ?? { kind: "study", time: "day" };
-      } else if (s.type === "scene") shot.need = { src: s.src };
+        if (s.photos?.length) shot.need = { photos: s.photos.map(p => ({ wiki: p.wiki, query: p.query })) };
+      } else if (s.type === "scene") shot.need = { src: s.src, ...(s.photos?.length ? { photos: s.photos.map(p => ({ wiki: p.wiki, query: p.query })) } : {}) };
       if (s.type === "bars" && s.bars?.some(b => b.country)) shot.need = { barCountries: s.bars.map(b => b.country ?? "") };
       shots.push(shot);
       cues.push({ t: start, name: shot.transition === "flash" ? "whoosh" : "whoosh-soft", gain: 0.8 });
@@ -409,6 +435,7 @@ export function compileCinema(script: CinemaScript, timings: LineTiming[], opts?
         cues.push({ t: shot.revealAt as number, name: "ding", gain: 1.1 }, { t: (shot.revealAt as number) + 0.02, name: "shimmer", gain: 0.7 });
       }
       if (s.type === "scene") {
+        for (const p of ((shot.photos ?? []) as { at: number }[])) cues.push({ t: p.at, name: "whoosh-soft", gain: 0.5 });
         for (const l of (shot.labels as { at: number; kind: string }[])) cues.push({ t: l.at, name: l.kind === "stamp" ? "impact" : "pop", gain: l.kind === "stamp" ? 0.9 : 0.45 });
         for (const f of (shot.figures as { at: number; pose: string; sayAt?: number }[])) {
           if (f.at > start + 0.05) cues.push({ t: f.at, name: "whoosh-soft", gain: 0.4 });

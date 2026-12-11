@@ -17,6 +17,8 @@ const seen = new Map<string, string>();
 for (const n of plan.needs) {
   const s = plan.shots[n.shot] as Record<string, unknown>;
   if (s.type === "scene" && n.src) { if (!seen.has(n.src)) seen.set(n.src, `/a/${n.src.replace(/^bg:/, "")}`); s.img = seen.get(n.src); k++; }
+  // Preview only: an archival photo's "wiki" names a file in <dir>/a/ (the real run fetches it from Wikipedia).
+  if (s.type === "scene" && n.photos) (s.photos as { img?: string; wiki?: string; query?: string }[]).forEach(ph => { ph.img = `/a/${ph.wiki ?? ph.query}`; });
 }
 const { needs: _n, cues: _c, lineStarts: _l, ...page } = plan;
 await mkdir(dir, { recursive: true });

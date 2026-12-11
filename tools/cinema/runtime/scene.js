@@ -306,6 +306,7 @@ function mark(ctx, kind, hx, hy, u, t, fwd, ink) {
 }
 function drawFigure(ctx, f, s, t, idx) {
   if (t < f.at - 0.01) return;
+  if (f.kind === "noble") { drawNoble(ctx, f, s, t, idx); return null; }
   const e = t - f.at;
   const { cur, prev, k } = stateAt(f, t);
   const size = f.h * H, u = size / 100;
@@ -442,6 +443,153 @@ function drawFigure(ctx, f, s, t, idx) {
   return { x, top: y + (top - 26 * u) * pop, u };
 }
 
+/* ------------------------------------------------------------------ revered people: never a cartoon */
+/**
+ * A tall robed figure with turban and cloak, in real proportions, drawn with dignity: from behind, or from the front
+ * with the face hidden in white light. A soft halo behind, the cloak's hem moving in the wind. No features ever.
+ */
+function drawNoble(ctx, f, s, t, idx) {
+  const e = t - f.at;
+  const size = f.h * H, u = size / 100;
+  const x = figureX(f, s, t) * W, y = f.y * H;
+  const front = f.face !== "back";
+  const robe = f.color || "#2c3a2e";
+  const fold = mixHex(robe, "#000000", 0.4);
+  const sway = Math.sin(t * 1.6 + idx) * 1.2 * u;
+  const breath = Math.sin(t * 1.3 + idx) * 0.35 * u;
+  const turban = f.wear === "turban" ? "#f1ece0" : f.wear === "turban-green" ? "#2f6b3a" : "#1d1b19";
+  ctx.save();
+  ctx.globalAlpha *= clamp(e / 0.6);
+  ctx.translate(x, y);
+  ctx.lineJoin = "round"; ctx.lineCap = "round";
+  // Light behind the figure, and its shadow on the ground.
+  const halo = ctx.createRadialGradient(0, -86 * u, 3 * u, 0, -86 * u, 34 * u);
+  halo.addColorStop(0, "rgba(255,247,214,.9)"); halo.addColorStop(0.4, "rgba(255,226,150,.35)"); halo.addColorStop(1, "rgba(255,220,140,0)");
+  ctx.fillStyle = halo; ctx.beginPath(); ctx.arc(0, -86 * u, 34 * u, 0, 6.283); ctx.fill();
+  ctx.fillStyle = "rgba(0,0,0,.28)"; ctx.beginPath(); ctx.ellipse(0, 0, 17 * u, 3 * u, 0, 0, 6.283); ctx.fill();
+  const ink = (w = 2.2) => { ctx.strokeStyle = INK; ctx.lineWidth = w * u; ctx.stroke(); };
+  // The thobe beneath (visible down the front opening and at the hem).
+  ctx.fillStyle = "#ece3cf";
+  ctx.beginPath(); ctx.moveTo(-7 * u, -76 * u); ctx.lineTo(7 * u, -76 * u); ctx.lineTo(10 * u + sway * 0.3, -0.5 * u); ctx.lineTo(-10 * u + sway * 0.3, -0.5 * u); ctx.closePath(); ctx.fill(); ink(1.8);
+  // The cloak: square shoulders, falling straight with a slight flare, the hem moving in the wind.
+  const cloak = new Path2D();
+  cloak.moveTo(-6 * u, -80 * u - breath);
+  cloak.quadraticCurveTo(-13 * u, -80 * u - breath, -15.5 * u, -75 * u);
+  cloak.quadraticCurveTo(-17 * u, -40 * u, -15.5 * u + sway, -1 * u);
+  if (front) { cloak.lineTo(-5.5 * u + sway, -1.5 * u); cloak.lineTo(-4.5 * u, -74 * u); cloak.lineTo(4.5 * u, -74 * u); cloak.lineTo(5.5 * u + sway, -1.5 * u); }
+  cloak.lineTo(15.5 * u + sway, -1 * u);
+  cloak.quadraticCurveTo(17 * u, -40 * u, 15.5 * u, -75 * u);
+  cloak.quadraticCurveTo(13 * u, -80 * u - breath, 6 * u, -80 * u - breath);
+  cloak.closePath();
+  ctx.fillStyle = robe; ctx.fill(cloak);
+  // Long folds, and the shaded side hatched, inside the cloak only.
+  ctx.save(); ctx.clip(cloak);
+  ctx.strokeStyle = fold; ctx.lineWidth = 1.3 * u;
+  for (const fx of front ? [-12, -8.5, 8.5, 12] : [-10, -4, 3, 9]) { ctx.beginPath(); ctx.moveTo(fx * 0.9 * u, -70 * u); ctx.quadraticCurveTo((fx + 0.8) * u + sway * 0.4, -36 * u, fx * 1.05 * u + sway, -3 * u); ctx.stroke(); }
+  ctx.strokeStyle = "rgba(0,0,0,.3)"; ctx.lineWidth = 0.8 * u;
+  for (let k = -90; k < 8; k += 3) { ctx.beginPath(); ctx.moveTo(6 * u, k * u); ctx.lineTo(21 * u, (k + 9) * u); ctx.stroke(); }
+  ctx.restore();
+  ctx.strokeStyle = INK; ctx.lineWidth = 2.4 * u; ctx.stroke(cloak);
+  if (front) {
+    // Sleeves along the sides; hands resting, one on the hilt of a sword at the belt.
+    ctx.fillStyle = robe;
+    for (const sd of [-1, 1]) { ctx.beginPath(); ctx.moveTo(sd * 13 * u, -74 * u); ctx.quadraticCurveTo(sd * 16 * u, -58 * u, sd * 12.5 * u, -44 * u); ctx.lineTo(sd * 8.5 * u, -45 * u); ctx.quadraticCurveTo(sd * 11 * u, -60 * u, sd * 9 * u, -73 * u); ctx.closePath(); ctx.fill(); ink(1.8); }
+    ctx.fillStyle = "#c9a27a";
+    for (const sd of [-1, 1]) { ctx.beginPath(); ctx.ellipse(sd * 10.5 * u, -43 * u, 2.4 * u, 2.8 * u, 0, 0, 6.283); ctx.fill(); ink(1.4); }
+    ctx.strokeStyle = "#7a5a2a"; ctx.lineWidth = 2 * u; ctx.beginPath(); ctx.moveTo(-6 * u, -46 * u); ctx.lineTo(6 * u, -46 * u); ctx.stroke();
+  } else {
+    ctx.fillStyle = robe;
+    for (const sd of [-1, 1]) { ctx.beginPath(); ctx.moveTo(sd * 14 * u, -74 * u); ctx.quadraticCurveTo(sd * 17 * u, -58 * u, sd * 13.5 * u, -44 * u); ctx.lineTo(sd * 10 * u, -46 * u); ctx.closePath(); ctx.fill(); ink(1.6); }
+  }
+  // The head and its turban, small and upright; when seen from behind only the turban and the cloth falling down the back.
+  const hy = -87 * u - breath;
+  if (front) {
+    ctx.fillStyle = "#fffaf0"; ctx.beginPath(); ctx.ellipse(0, hy, 5.6 * u, 6.6 * u, 0, 0, 6.283); ctx.fill();
+  } else {
+    ctx.fillStyle = turban; ctx.beginPath(); ctx.moveTo(-3 * u, hy + 2 * u); ctx.quadraticCurveTo(-3.5 * u + sway * 0.3, hy + 10 * u, -2 * u + sway * 0.5, hy + 17 * u); ctx.lineTo(2 * u + sway * 0.5, hy + 17 * u); ctx.quadraticCurveTo(3 * u, hy + 9 * u, 3 * u, hy + 2 * u); ctx.closePath(); ctx.fill(); ink(1.4);
+    ctx.fillStyle = "#3a3029"; ctx.beginPath(); ctx.ellipse(0, hy + 1 * u, 5.6 * u, 6 * u, 0, 0, 6.283); ctx.fill(); ink(1.8);
+  }
+  ctx.fillStyle = turban;
+  ctx.beginPath(); ctx.ellipse(0, hy - 5 * u, 7.4 * u, 5 * u, 0, 0, 6.283); ctx.fill(); ink(2);
+  ctx.strokeStyle = turban === "#1d1b19" ? "#57514a" : "#a99f8c"; ctx.lineWidth = 0.9 * u;
+  for (const k of [-1.8, 0, 1.8]) { ctx.beginPath(); ctx.ellipse(0, hy - 5 * u + k * u, 7 * u, 1.6 * u, 0.12 * k, Math.PI * 1.08, Math.PI * 1.92, true); ctx.stroke(); }
+  if (front) {
+    // The face is never shown: white light covers it and spills over.
+    const glow = ctx.createRadialGradient(0, hy + 0.5 * u, 0.5 * u, 0, hy + 0.5 * u, 12 * u);
+    glow.addColorStop(0, "rgba(255,255,255,1)"); glow.addColorStop(0.5, "rgba(255,255,252,.97)"); glow.addColorStop(1, "rgba(255,250,225,0)");
+    ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(0, hy + 0.5 * u, 12 * u, 0, 6.283); ctx.fill();
+  }
+  ctx.restore();
+}
+function mixHex(a, b, k) {
+  const pa = parseInt(a.slice(1), 16), pb = parseInt(b.slice(1), 16);
+  const ch = sh => Math.round(lerp((pa >> sh) & 255, (pb >> sh) & 255, k));
+  return `rgb(${ch(16)},${ch(8)},${ch(0)})`;
+}
+
+/* ------------------------------------------------------------------ archival photos in the scene */
+const PHOTO_ROT = { frame: [-2, 1.6, -1.1], pinned: [-4, 3, -2.5], polaroid: [-6, 5, -3.5], board: [0, 0, 0] };
+function drawPhoto(ctx, p, n, t) {
+  if (!p.image || t < p.at) return;
+  const e = t - p.at, q = out3(e / 0.5);
+  const iw = p.image.naturalWidth || p.image.width, ih = p.image.naturalHeight || p.image.height;
+  let w = (p.w || 0.34) * W, h = (w * ih) / iw;
+  if (h > H * 0.62) { h = H * 0.62; w = (h * iw) / ih; }
+  const style = p.style || "frame";
+  const bd = (style === "board" ? 0.06 : 0.045) * w, bottom = style === "polaroid" ? 0.2 * w : bd;
+  const fw = w + bd * 2, fh = h + bd + bottom;
+  const x = clamp((p.x ?? 0.5) * W, fw / 2 + 10 * U, W - fw / 2 - 10 * U), y = clamp((p.y ?? 0.4) * H, fh / 2 + 10 * U, H - fh / 2 - 10 * U);
+  const rot = PHOTO_ROT[style][n % 3] * D;
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(lerp(rot * 3, rot, q));
+  const k = lerp(1.22, 1, q);
+  ctx.scale(k, k);
+  ctx.globalAlpha *= clamp(e / 0.2);
+  ctx.shadowColor = "rgba(0,0,0,.45)"; ctx.shadowBlur = 26 * U; ctx.shadowOffsetY = 12 * U * q;
+  ctx.fillStyle = style === "board" ? "#5b3b22" : style === "polaroid" ? "#fbfaf5" : PAPER;
+  ctx.fillRect(-fw / 2, -fh / 2, fw, fh);
+  ctx.shadowColor = "transparent";
+  ctx.strokeStyle = INK; ctx.lineWidth = 3 * U; ctx.strokeRect(-fw / 2, -fh / 2, fw, fh);
+  if (style === "board") { ctx.strokeStyle = "rgba(255,220,170,.25)"; ctx.lineWidth = 2 * U; ctx.strokeRect(-fw / 2 + bd * 0.35, -fh / 2 + bd * 0.35, fw - bd * 0.7, fh - bd * 0.7); }
+  // The picture, slowly pushed in, toned like an old print.
+  ctx.save();
+  ctx.beginPath(); ctx.rect(-w / 2, -fh / 2 + bd, w, h); ctx.clip();
+  ctx.filter = p.tint === "sepia" ? "sepia(.75) contrast(1.05) brightness(.96)" : p.tint === "bw" ? "grayscale(1) contrast(1.1)" : "saturate(.85) contrast(1.03)";
+  const z = 1 + Math.min(0.06, e * 0.008);
+  ctx.drawImage(p.image, -w / 2 * z, -fh / 2 + bd - (h * (z - 1)) / 2, w * z, h * z);
+  ctx.filter = "none";
+  // Paper grain and a soft vignette over the print.
+  const vg = ctx.createRadialGradient(0, -fh / 2 + bd + h / 2, Math.min(w, h) * 0.3, 0, -fh / 2 + bd + h / 2, Math.max(w, h) * 0.75);
+  vg.addColorStop(0, "rgba(0,0,0,0)"); vg.addColorStop(1, "rgba(40,25,10,.35)");
+  ctx.fillStyle = vg; ctx.fillRect(-w / 2, -fh / 2 + bd, w, h);
+  ctx.restore();
+  ctx.strokeStyle = "rgba(0,0,0,.5)"; ctx.lineWidth = 1.5 * U; ctx.strokeRect(-w / 2, -fh / 2 + bd, w, h);
+  if (style === "frame") {
+    // Two strips of tape on the corners.
+    ctx.fillStyle = "rgba(240,228,190,.75)";
+    for (const sx of [-1, 1]) { ctx.save(); ctx.translate(sx * (fw / 2 - 6 * U), -fh / 2 + 4 * U); ctx.rotate(sx * 0.7); ctx.fillRect(-34 * U, -10 * U, 68 * U, 20 * U); ctx.restore(); }
+  } else if (style === "pinned") {
+    ctx.fillStyle = "#c1121f"; ctx.strokeStyle = INK; ctx.lineWidth = 2 * U;
+    ctx.beginPath(); ctx.arc(0, -fh / 2 + bd * 0.5, 9 * U, 0, 6.283); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "rgba(255,255,255,.6)"; ctx.beginPath(); ctx.arc(-3 * U, -fh / 2 + bd * 0.5 - 3 * U, 3 * U, 0, 6.283); ctx.fill();
+  }
+  if (p.caption) {
+    const fs = Math.max(26 * U, Math.min(44 * U, w * 0.07));
+    ctx.font = `700 ${fs}px ${HAND}`; ctx.direction = "rtl"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    if (style === "polaroid") { ctx.fillStyle = INK; ctx.fillText(p.caption, 0, fh / 2 - bottom / 2); }
+    else {
+      const tw = ctx.measureText(p.caption).width + fs;
+      ctx.fillStyle = "#fffdf6"; ctx.strokeStyle = INK; ctx.lineWidth = 2.5 * U;
+      ctx.save(); ctx.rotate(-1.5 * D);
+      rounded(ctx, -tw / 2, fh / 2 - fs * 0.2, tw, fs * 1.5, 6 * U); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = INK; ctx.fillText(p.caption, 0, fh / 2 + fs * 0.55);
+      ctx.restore();
+    }
+  }
+  ctx.restore();
+}
+
 /* ------------------------------------------------------------------ hand lettering: bubbles and signs */
 function wrapText(ctx, text, max) {
   const words = text.split(/\s+/), lines = [];
@@ -539,6 +687,7 @@ export function drawScene(ctx, s, t, alpha = 1) {
   g.addColorStop(0, "rgba(0,0,0,0)"); g.addColorStop(1, "rgba(0,0,0,.22)");
   ctx.fillStyle = g; ctx.fillRect(0, H * 0.62, W, H * 0.38);
   drawAir(ctx, s, t);
+  (s.photos || []).forEach((p, n) => drawPhoto(ctx, p, n, t));
   const heads = (s.figures || []).map((f, i) => drawFigure(ctx, f, s, t, i));
   (s.labels || []).forEach((l, n) => drawLabel(ctx, l, n, s, t));
   (s.figures || []).forEach((f, i) => { if (heads[i]) drawBubble(ctx, f, heads[i], t, s); });

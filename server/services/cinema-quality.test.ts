@@ -191,3 +191,23 @@ describe("paint room (places drawn in code)", () => {
     await expect(paintCustomBackdrops({ backdrops: [{ id: "c", draw: { kind: "custom", time: "day", prompt: "a bridge" } }] }, null, () => {})).rejects.toThrow(/لا كاتب/);
   });
 });
+
+describe("archival photos and revered figures in illustrated scenes", () => {
+  it("compiles photos with their words and asks the server for them; keeps noble figures still", async () => {
+    const { cinemaScriptSchema, compileCinema, estimateTiming } = await import("../../shared/cinema");
+    const { scriptProblems } = await import("./cinema/director");
+    const s = cinemaScriptSchema.parse({
+      title: "t", format: "16:9", look: "illustrated",
+      backdrops: [{ id: "st", draw: { kind: "study" } }],
+      lines: [{ say: "عاد الإمام إلى طهران واستقبله الملايين في الشوارع.", shots: [{ type: "scene", src: "draw:st",
+        photos: [{ wiki: "Ruhollah Khomeini", caption: "طهران 1979", at: "الملايين" }, { query: "Tehran 1979 crowd" }],
+        figures: [{ kind: "noble", x: 0.5, face: "back", say: "لا" }] }] }],
+    });
+    const plan = compileCinema(s, s.lines.map(l => estimateTiming(l.say)));
+    const shot = plan.shots[0] as { photos: { at: number; wiki?: string }[] };
+    expect(shot.photos).toHaveLength(2);
+    expect(shot.photos[0].at).toBeGreaterThan(shot.photos[1].at);
+    expect(plan.needs[0].photos).toEqual([{ wiki: "Ruhollah Khomeini", query: undefined }, { wiki: undefined, query: "Tehran 1979 crowd" }]);
+    expect(scriptProblems(s, 5, "logic").some(p => p.includes('"noble" figure never speaks'))).toBe(true);
+  });
+});

@@ -331,6 +331,25 @@ export async function sceneBackground(src: string, dir: string, cache: Map<strin
   return rel;
 }
 
+/** One archival photo for a scene: the Wikipedia article's free lead picture, else a free stock/Openverse photo. */
+async function archivalPhoto(want: { wiki?: string; query?: string }, dir: string, name: string, userId: number | null, log: (s: string) => Promise<void>) {
+  if (want.wiki) {
+    try {
+      const r = await importWikiImage(want.wiki, userId);
+      if (r?.asset) return { ...(await assetToFile(r.asset.url, dir, name)), credit: r.credit };
+    } catch (e) { await log(`› صورة ويكيبيديا «${want.wiki}»: ${e instanceof Error ? e.message.slice(0, 100) : e}`); }
+  }
+  const q = want.query ?? want.wiki;
+  if (q) {
+    try {
+      const ov = await openverseImage(q, "landscape", dir, name);
+      if (ov) return { file: ov.file, rel: ov.rel, credit: ov.credit };
+    } catch (e) { await log(`› Openverse «${q}»: ${e instanceof Error ? e.message.slice(0, 80) : e}`); }
+  }
+  await log(`› لا صورة أرشيفية لـ «${want.wiki ?? want.query ?? "?"}» — المشهد بدونها`);
+  return null;
+}
+
 async function resolveNeeds(plan: ReturnType<typeof compileCinema>, dir: string, userId: number | null, log: (s: string) => Promise<void>, briefs?: (shot: number) => PhotoBrief, look?: AskImages, bgKey?: string) {
   await mkdir(join(dir, "a"), { recursive: true });
   const credits: string[] = [];
@@ -339,13 +358,23 @@ async function resolveNeeds(plan: ReturnType<typeof compileCinema>, dir: string,
     const shot = plan.shots[n.shot];
     const type = shot.type as string;
     if (type === "scene") {
-      try {
-        if (!n.src) throw new Error("لا خلفية");
-        shot.img = await sceneBackground(n.src, dir, bgs, bgKey);
-      } catch (e) {
-        shot.type = "dark";
-        await log(`› خلفية المشهد ${n.shot + 1}: ${e instanceof Error ? e.message.slice(0, 100) : e} — مشهد داكن بدله`);
+      if (!shot.draw) {
+        try {
+          if (!n.src) throw new Error("لا خلفية");
+          shot.img = await sceneBackground(n.src, dir, bgs, bgKey);
+        } catch (e) {
+          shot.type = "dark";
+          await log(`› خلفية المشهد ${n.shot + 1}: ${e instanceof Error ? e.message.slice(0, 100) : e} — مشهد داكن بدله`);
+          continue;
+        }
       }
+      // Archival photos placed in the scene: Wikipedia's free lead picture, else a free photo search; credited.
+      const photos = (shot.photos ?? []) as { img?: string }[];
+      for (const [k, want] of (n.photos ?? []).entries()) {
+        const got = await archivalPhoto(want, dir, `s${n.shot}p${k}`, userId, log);
+        if (got) { photos[k].img = got.rel; credits.push(got.credit); }
+      }
+      shot.photos = photos.filter(p => p.img);
       continue;
     }
     if (n.barCountries) {

@@ -95,6 +95,8 @@ export function scriptProblems(s: CinemaScript, seconds: number, series?: Cinema
       check(sh.at, "shot at"); check(sh.arcsAt, "arcsAt"); check(sh.pulseAt, "pulseAt"); check(sh.cracksAt, "cracksAt"); check(sh.shatterAt, "shatterAt"); check(sh.fillAt, "fillAt");
       for (const f of sh.figures ?? []) { check(f.at, "figure at"); check(f.sayAt, "sayAt"); for (const b of f.beats ?? []) check(b.at, "beat at"); }
       for (const lb of sh.labels ?? []) check(lb.at, "label at");
+      for (const ph of sh.photos ?? []) { check(ph.at, "photo at"); if (!ph.wiki && !ph.query) out.push(`line ${i + 1}: a photo needs "wiki" (an English Wikipedia article title)`); }
+      for (const f of sh.figures ?? []) if (f.kind === "noble" && (f.say || f.beats?.length || f.speaks)) out.push(`line ${i + 1}: a "noble" figure never speaks, says or acts — keep it still and dignified`);
       if (series === "logic") {
         if (sh.type !== "scene") out.push(`line ${i + 1}: this show uses only "scene" shots (got "${sh.type}")`);
         else if (!sh.src?.startsWith("draw:")) out.push(`line ${i + 1}: a scene's "src" is "draw:<backdrop id>" (places are painted in code)`);

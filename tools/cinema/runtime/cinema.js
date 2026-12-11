@@ -464,6 +464,9 @@ for (const s of shots) {
   if (s.type === "scene" && !s.draw) {
     try { s.image = await loadImg(s.img); } catch { s.type = "dark"; }
   }
+  if (s.type === "scene" && s.photos?.length) {
+    for (const p of s.photos) { try { p.image = await loadImg(p.img); } catch { p.image = null; } }
+  }
   if (s.type === "bars" || s.type === "line") buildChart(s);
   if (s.type === "quiz") buildQuiz(s);
   if (s.type === "flag") {
