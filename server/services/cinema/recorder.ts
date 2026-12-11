@@ -63,7 +63,7 @@ export async function serveCinema(dir: string): Promise<{ url: string; server: S
   return { url: `http://127.0.0.1:${typeof addr === "object" && addr ? addr.port : 0}/`, server };
 }
 
-export type RecordOptions = { dir: string; width: number; height: number; fps?: number; stills?: number[]; out?: string; onProgress?: (done: number, total: number) => void };
+export type RecordOptions = { dir: string; width: number; height: number; fps?: number; stills?: number[]; out?: string; from?: number; to?: number; onProgress?: (done: number, total: number) => void };
 
 /** Records the plan in `dir` to `out` (silent H.264), or writes stills/t<sec>.jpg when `stills` is given. */
 export async function recordCinema(o: RecordOptions): Promise<{ frames: number; errors: string[]; duration: number }> {
@@ -71,13 +71,17 @@ export async function recordCinema(o: RecordOptions): Promise<{ frames: number; 
   const browser = await launchBrowser(["--ignore-gpu-blocklist", "--enable-webgl", "--use-angle=" + (process.platform === "win32" ? "d3d11" : "swiftshader")]);
   const errors: string[] = [];
   try {
-    const page = await browser.newPage({ viewport: { width: o.width, height: o.height }, deviceScaleFactor: 1 });
-    page.on("pageerror", e => errors.push(String(e.message ?? e).slice(0, 300)));
-    page.on("console", m => { if (m.type() === "error") errors.push(m.text().slice(0, 300)); });
-    await page.goto(url, { waitUntil: "load", timeout: 120_000 });
-    await page.waitForFunction(() => (window as unknown as { READY?: boolean }).READY === true, null, { timeout: 180_000 }).catch(() => undefined);
-    const ready = await page.evaluate(() => (window as unknown as { READY?: boolean }).READY === true);
-    if (!ready) throw new Error(`الصفحة لم تجهز: ${errors.slice(0, 3).join(" | ") || "بلا خطأ ظاهر"}`);
+    const open = async () => {
+      const p = await browser.newPage({ viewport: { width: o.width, height: o.height }, deviceScaleFactor: 1 });
+      p.on("pageerror", e => errors.push(String(e.message ?? e).slice(0, 300)));
+      p.on("console", m => { if (m.type() === "error") errors.push(m.text().slice(0, 300)); });
+      await p.goto(url, { waitUntil: "load", timeout: 120_000 });
+      await p.waitForFunction(() => (window as unknown as { READY?: boolean }).READY === true, null, { timeout: 180_000 }).catch(() => undefined);
+      const ready = await p.evaluate(() => (window as unknown as { READY?: boolean }).READY === true);
+      if (!ready) throw new Error(`الصفحة لم تجهز: ${errors.slice(0, 3).join(" | ") || "بلا خطأ ظاهر"}`);
+      return p;
+    };
+    let page = await open();
     const duration = await page.evaluate(() => (window as unknown as { DURATION: number }).DURATION);
     const shot = () => page.screenshot({ type: "jpeg", quality: 94 });
     const seek = (t: number) => page.evaluate(t => (window as unknown as { renderAt: (t: number) => boolean }).renderAt(t), t);
@@ -90,7 +94,10 @@ export async function recordCinema(o: RecordOptions): Promise<{ frames: number; 
       return { frames: o.stills.length, errors, duration };
     }
     const fps = o.fps ?? 30;
-    const frames = Math.round(duration * fps);
+    // A range records only [from, to) — to patch a stretch of a long film without recording it all again.
+    const first = Math.max(0, Math.round((o.from ?? 0) * fps));
+    const last = Math.min(Math.round(duration * fps), Math.round((o.to ?? duration) * fps));
+    const frames = last - first;
     const out = o.out ?? join(o.dir, "silent.mp4");
     const ff = spawn("ffmpeg", ["-y", "-v", "error", "-f", "image2pipe", "-framerate", String(fps), "-c:v", "mjpeg", "-i", "-", "-c:v", "libx264", "-preset", "medium", "-crf", "20", "-maxrate", "16M", "-bufsize", "32M", "-pix_fmt", "yuv420p", "-r", String(fps), "-movflags", "+faststart", out], { stdio: ["pipe", "ignore", "pipe"] });
     let ffErr = "";
@@ -101,7 +108,10 @@ export async function recordCinema(o: RecordOptions): Promise<{ frames: number; 
     ff.stdin.on("error", () => undefined);
     for (let i = 0; i < frames; i++) {
       if (exited !== null) throw new Error(`ffmpeg توقف عند الإطار ${i}: ${ffErr.slice(0, 300) || exited}`);
-      await seek(i / fps);
+      // A fresh page every 5 minutes of film: after hours of seeking, WebGL loses its context (globes went white,
+      // photos grey in a one-hour episode).
+      if (i > 0 && i % (fps * 300) === 0) { await page.close().catch(() => undefined); page = await open(); }
+      await seek((first + i) / fps);
       const buf = await shot();
       if (!ff.stdin.write(buf)) {
         // Wait for ffmpeg to take more, but never forever: a dead encoder must surface as an error.
