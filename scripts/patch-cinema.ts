@@ -4,6 +4,7 @@
  */
 import "dotenv/config";
 import { execFile } from "node:child_process";
+import { existsSync } from "node:fs";
 import { readFile, rename, unlink } from "node:fs/promises";
 import { join } from "node:path";
 import { promisify } from "node:util";
@@ -14,10 +15,12 @@ const run = promisify(execFile);
 const [id, spec] = process.argv.slice(2);
 const dir = join(outputDir(), "cinema", id);
 const plan = JSON.parse(await readFile(join(dir, "plan.json"), "utf8")) as { w: number; h: number };
-const ranges = spec.split(",").map(r => r.split("-").map(Number) as [number, number]);
+const ranges = (spec.includes("-") ? spec : await readFile(spec, "utf8")).trim().split(",").map(r => r.split("-").map(Number) as [number, number]);
 const patches: string[] = [];
 for (const [k, [a, b]] of ranges.entries()) {
   const out = join(dir, `patch${k}.mp4`);
+  // Patches already recorded by an interrupted run are kept.
+  if (existsSync(out) && !process.env.REPATCH) { console.log(`= patch ${k}: kept`); patches.push(out); continue; }
   const r = await recordCinema({ dir, width: plan.w, height: plan.h, fps: 30, from: a, to: b, out });
   console.log(`✓ patch ${k}: ${a}–${b} s (${r.frames} frames)`);
   patches.push(out);
@@ -30,7 +33,7 @@ ranges.forEach(([a, b], k) => {
   last = `v${k}`;
 });
 const tmp = join(dir, "final.patched.mp4");
-await run("ffmpeg", ["-y", "-v", "error", "-i", join(dir, "final.mp4"), ...patches.flatMap(p => ["-i", p]), "-filter_complex", parts.join(";"), "-map", `[${last}]`, "-map", "0:a", "-c:v", "libx264", "-preset", "medium", "-crf", "20", "-pix_fmt", "yuv420p", "-c:a", "copy", "-movflags", "+faststart", tmp], { maxBuffer: 16 * 1024 * 1024 });
+await run("ffmpeg", ["-y", "-v", "error", "-i", join(dir, "final.mp4"), ...patches.flatMap(p => ["-i", p]), "-filter_complex", parts.join(";"), "-map", `[${last}]`, "-map", "0:a", "-c:v", "libx264", "-preset", "veryfast", "-crf", "19", "-pix_fmt", "yuv420p", "-c:a", "copy", "-movflags", "+faststart", tmp], { maxBuffer: 16 * 1024 * 1024 });
 await rename(tmp, join(dir, "final.mp4"));
 for (const p of patches) await unlink(p).catch(() => undefined);
 console.log(`✓ patched ${ranges.length} stretches → ${join(dir, "final.mp4")}`);
