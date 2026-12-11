@@ -693,7 +693,10 @@ function kit(T) {
 function custom(spec, T) {
   const saved = { W, H, U };
   ctx.save();
-  ctx.scale(W / 1920, H / 1080);
+  // Places are painted on a 1920×1080 page; a vertical reel shows its centre, never a squeezed copy.
+  const k = Math.max(W / 1920, H / 1080);
+  ctx.translate((W - 1920 * k) / 2, (H - 1080 * k) / 2);
+  ctx.scale(k, k);
   W = 1920; H = 1080; U = 1;
   try {
     // eslint-disable-next-line no-new-func
