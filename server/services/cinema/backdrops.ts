@@ -23,7 +23,11 @@ export function prepareDrawnBackdrops<P extends { shots: Record<string, unknown>
     const d = s.draw;
     if (!d || d.kind !== "map") continue;
     maps = true;
-    (d as Record<string, unknown>).highlight = (d.highlight ?? []).flatMap(h => {
+    // Shots that share one place share its draw object: convert it once.
+    if ((d as Record<string, unknown>).prepared) continue;
+    (d as Record<string, unknown>).prepared = true;
+    (d as Record<string, unknown>).highlight = (d.highlight ?? []).flatMap((h): { id: string; color?: string }[] => {
+      if (!h.country) return [];
       const c = countryInfo(h.country);
       return c ? [{ id: c.id, color: h.color }] : [];
     });
