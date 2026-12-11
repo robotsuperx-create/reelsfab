@@ -15,7 +15,7 @@ const run = promisify(execFile);
 const [id, spec] = process.argv.slice(2);
 const dir = join(outputDir(), "cinema", id);
 const plan = JSON.parse(await readFile(join(dir, "plan.json"), "utf8")) as { w: number; h: number };
-const ranges = (spec.includes("-") ? spec : await readFile(spec, "utf8")).trim().split(",").map(r => r.split("-").map(Number) as [number, number]);
+const ranges = (existsSync(spec) ? await readFile(spec, "utf8") : spec).trim().split(",").map(r => r.split("-").map(Number) as [number, number]);
 const patches: string[] = [];
 for (const [k, [a, b]] of ranges.entries()) {
   const out = join(dir, `patch${k}.mp4`);
