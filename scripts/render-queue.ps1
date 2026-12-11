@@ -4,6 +4,12 @@ param([string]$Dir, [string]$Filter = "reel-*.json", [string]$Series = "story", 
 Set-Location (Split-Path $PSScriptRoot -Parent)
 # Started detached (WMI, Task Scheduler) a process may lack the user's PATH, where Python and ffmpeg live.
 $env:Path = [Environment]::GetEnvironmentVariable("Path", "Machine") + ";" + [Environment]::GetEnvironmentVariable("Path", "User")
+# ...and the profile folders: Python's user packages (edge-tts) live under APPDATA, Playwright's browsers under LOCALAPPDATA.
+$env:APPDATA = [Environment]::GetFolderPath("ApplicationData")
+$env:LOCALAPPDATA = [Environment]::GetFolderPath("LocalApplicationData")
+$env:USERPROFILE = [Environment]::GetFolderPath("UserProfile")
+foreach ($k in [Environment]::GetEnvironmentVariables("User").Keys) { if ($k -ne "Path") { Set-Item "env:$k" ([Environment]::GetEnvironmentVariable($k, "User")) } }
+if (-not $env:TEMP) { $env:TEMP = Join-Path $env:LOCALAPPDATA "Temp"; $env:TMP = $env:TEMP }
 if ($WaitPid) { while (Get-Process -Id $WaitPid -ErrorAction SilentlyContinue) { Start-Sleep 30 } }
 $log = "output\render-queue.log"
 foreach ($f in Get-ChildItem $Dir -Filter $Filter | Sort-Object Name) {
