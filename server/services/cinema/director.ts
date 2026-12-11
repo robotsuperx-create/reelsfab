@@ -5,7 +5,7 @@
  */
 import { CINEMA_MUSIC, cinemaScriptSchema, drawSpecSchema, findWord, type CinemaScript } from "../../../shared/cinema";
 import { extractJsonObject } from "../../../shared/code-craft/storyboard";
-import { ILLUSTRATED_SERIES, RETENTION_RULES, SERIES_RULES, type CinemaSeries } from "../../../shared/cinema-series";
+import { ILLUSTRATED_SERIES, MAX_EPISODE_SECONDS, RETENTION_RULES, SERIES_RULES, type CinemaSeries } from "../../../shared/cinema-series";
 
 export const CINEMA_BRIEF = `You are the director, writer and motion designer of short narrated documentary reels for a channel that speaks with the owner's own voice and viewpoint. You write the narration AND choose, for every sentence, the shot that carries it and the words that hit the screen. A tested cinema engine renders it at top-channel quality: you never write code, only the JSON script.
 
@@ -184,6 +184,27 @@ export async function writeCinemaScript(o: { idea: string; seconds: number; form
 
 type Backdrop = NonNullable<CinemaScript["backdrops"]>[number];
 export type Outline = { title: string; music?: string; grade?: string; chapters: { title: string; seconds: number; beats: string[] }[]; backdrops?: Backdrop[] };
+
+/**
+ * A long outline becomes several episodes of at most MAX_EPISODE_SECONDS: chapters stay whole and in order. From the
+ * second episode on, the first chapter opens with a short recap; every episode but the last ends on the hook to the next.
+ */
+export function splitOutline(outline: Outline, max = MAX_EPISODE_SECONDS): Outline[] {
+  const groups: Outline["chapters"][] = [[]];
+  let t = 0;
+  for (const ch of outline.chapters) {
+    if (t > 0 && t + ch.seconds > max) { groups.push([]); t = 0; }
+    groups[groups.length - 1].push(ch);
+    t += ch.seconds;
+  }
+  if (groups.length === 1) return [outline];
+  return groups.map((chapters, k) => {
+    const first = k === 0 ? chapters : [{ ...chapters[0], beats: [`EPISODE ${k + 1} of ${groups.length}: open with a 15-second recap of the previous episode (one or two lines), then go on.`, ...chapters[0].beats] }, ...chapters.slice(1)];
+    const last = first.length - 1;
+    const withEnd = k < groups.length - 1 ? first.map((c, i) => (i === last ? { ...c, beats: [...c.beats, `End of episode ${k + 1}: close on a hook to the next episode («${groups[k + 1][0].title}»), never on «the end».`] } : c)) : first;
+    return { ...outline, title: `${outline.title} — الحلقة ${k + 1}`, chapters: withEnd };
+  });
+}
 
 /**
  * A long video is written like a documentary: an outline first (hook, chapters with their beats and figures), then

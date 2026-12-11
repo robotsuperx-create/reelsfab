@@ -2,6 +2,9 @@
  * Series formats for horizontal YouTube / Facebook videos (2–6 min, English first): each one is a fixed structure the
  * director follows, so every episode of a channel feels like the same show and the director only brings the content.
  */
+/** Owner's rule (11 Dec 2026): a long story is never one video — it is cut into episodes of at most 20 minutes. */
+export const MAX_EPISODE_SECONDS = 1200;
+
 export const CINEMA_SERIES = ["quiz", "whatif", "company", "logic", "story"] as const;
 /** Series drawn in the illustrated style (code-painted places, characters, maps, archival photos). */
 export const ILLUSTRATED_SERIES: readonly CinemaSeries[] = ["logic", "story"];
@@ -11,8 +14,8 @@ export const CINEMA_SERIES_INFO: Record<CinemaSeries, { label: string; hint: str
   quiz: { label: "مسابقة", hint: "10–12 سؤالاً بعدّاد وكشف الجواب", music: "upbeat", seconds: 180, voice: "kokoro:am_michael" },
   whatif: { label: "ماذا لو؟", hint: "سيناريو علمي خطوة بخطوة بالأرقام", music: "tense", seconds: 180, voice: "kokoro:am_michael" },
   company: { label: "قصة شركة / تاريخ", hint: "صعود وسقوط بالخرائط والخط الزمني", music: "calm", seconds: 180, voice: "kokoro:am_michael" },
-  logic: { label: "المفكك المنطقي", hint: "يفكك الفكرة منطقيًا بالرسم المصوّر — 30 دقيقة فأكثر", music: "calm", seconds: 1800, voice: "ar-SA-HamedNeural" },
-  story: { label: "حكاية بمخطط القناة", hint: "يتبع مخطط صاحب القناة فصلًا فصلًا بالرسم المصوّر والخرائط وصور الأرشيف", music: "calm", seconds: 1800, voice: "ar-SA-HamedNeural" },
+  logic: { label: "المفكك المنطقي", hint: "يفكك الفكرة منطقيًا بالرسم المصوّر — حلقات من 20 دقيقة", music: "calm", seconds: 1200, voice: "ar-SA-HamedNeural" },
+  story: { label: "حكاية بمخطط القناة", hint: "يتبع مخطط صاحب القناة فصلًا فصلًا بالرسم المصوّر والخرائط وصور الأرشيف", music: "calm", seconds: 1200, voice: "ar-SA-HamedNeural" },
 };
 
 /** How "المفكك المنطقي" thinks: every idea is taken apart, tested and judged — the method is the show. */
@@ -88,14 +91,14 @@ export const NARRATION_STYLE = `NARRATION STYLE — tell it like the best Arabic
 - Read aloud, consecutive lines must flow as one paragraph; every line is speakable in one breath (≤ 14 words).`;
 
 export const SERIES_RULES: Record<CinemaSeries, string> = {
-  story: `SERIES: long Arabic episodes (30+ minutes) told from the owner's outline, in the illustrated style.
+  story: `SERIES: Arabic episodes of up to 20 minutes told from the owner's outline, in the illustrated style.
 
 ${OWNER_STORY_RULES}
 
 ${NARRATION_STYLE}
 
 ${ILLUSTRATED_RULES}`,
-  logic: `SERIES: المفكك المنطقي — long Arabic episodes (30+ minutes) that take one idea apart logically, in the illustrated style.
+  logic: `SERIES: المفكك المنطقي — Arabic episodes of up to 20 minutes that take one idea apart logically, in the illustrated style.
 
 ${DECONSTRUCTION_METHOD}
 

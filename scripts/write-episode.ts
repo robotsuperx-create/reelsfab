@@ -2,21 +2,23 @@
  * Writes a long illustrated episode from the owner's outline (chapters, beats, places), chapter by chapter, with
  * the studio's writer, and saves the script plus a readable copy of the narration for review.
  * Each finished part is saved beside the script (<script>.parts.json), so an interrupted run resumes where it stopped.
+ * An outline longer than 20 minutes is written as several episodes (<script>-1.json, -2.json, …), never one long video.
  * Usage: tsx scripts/write-episode.ts <outline.json> <script-out.json> [series=story]
  */
 import "dotenv/config";
 import { existsSync } from "node:fs";
 import { readFile, writeFile } from "node:fs/promises";
 import { agentEngines, ask } from "../server/services/code-agent";
-import { writeLongCinema, type Outline } from "../server/services/cinema/director";
+import { splitOutline, writeLongCinema, type Outline } from "../server/services/cinema/director";
 import type { CinemaSeries } from "../shared/cinema-series";
 
 const [outFile, scriptFile, series = "story"] = process.argv.slice(2);
 const outline = JSON.parse((await readFile(outFile, "utf8")).replace(/^﻿/, "")) as Outline;
-const seconds = outline.chapters.reduce((a, c) => a + c.seconds, 0);
 const e = await agentEngines();
 const engine = e.claudeCode ? "claude-code" : e.api ? "api" : null;
 if (!engine) throw new Error("no writer: sign in to Claude Code or add the Anthropic key in the Integrations page");
+async function writeOne(outline: Outline, scriptFile: string) {
+const seconds = outline.chapters.reduce((a, c) => a + c.seconds, 0);
 const t0 = Date.now();
 const log = async (l: string) => console.log(`[${Math.round((Date.now() - t0) / 1000)}s] ${l}`);
 const readable = (lines: { say: string; chapter?: string }[]) => lines.map(l => `${l.chapter ? `\n## ${l.chapter}\n\n` : ""}${l.say}`).join("\n");
@@ -39,4 +41,12 @@ const script = await writeLongCinema({
 await writeFile(scriptFile, JSON.stringify(script, null, 1), "utf8");
 const words = script.lines.reduce((a, l) => a + l.say.split(/\s+/).length, 0);
 console.log(`✓ ${script.lines.length} lines, ${words} words (~${Math.round(words / 2.3 / 60)} min), ${script.backdrops?.length ?? 0} backdrops → ${scriptFile}`);
+}
+
+const episodes = splitOutline(outline);
+for (const [k, ep] of episodes.entries()) {
+  const file = episodes.length > 1 ? scriptFile.replace(/\.json$/, `-${k + 1}.json`) : scriptFile;
+  console.log(`… ${ep.title} → ${file}`);
+  await writeOne(ep, file);
+}
 process.exit(0);

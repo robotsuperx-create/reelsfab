@@ -223,3 +223,18 @@ describe("narrator voice", () => {
     expect(speaksAsTheCountry("سوريا وقفتْ معها ثماني سنوات")).toBeNull();
   });
 });
+
+import { splitOutline } from "./cinema/director";
+describe("episode length rule", () => {
+  it("cuts a long outline into episodes of at most 20 minutes, chapters whole and in order", () => {
+    const chapters = Array.from({ length: 10 }, (_, i) => ({ title: `c${i}`, seconds: 400, beats: [`b${i}`] }));
+    const eps = splitOutline({ title: "قصة", chapters });
+    expect(eps.length).toBe(4);
+    for (const ep of eps) expect(ep.chapters.reduce((a, c) => a + c.seconds, 0)).toBeLessThanOrEqual(1200);
+    expect(eps.flatMap(e => e.chapters.map(c => c.title))).toEqual(chapters.map(c => c.title));
+    expect(eps[1].title).toBe("قصة — الحلقة 2");
+    expect(eps[1].chapters[0].beats[0]).toMatch(/recap/);
+    expect(eps[0].chapters.at(-1)!.beats.at(-1)).toMatch(/hook to the next episode/);
+    expect(splitOutline({ title: "قصيرة", chapters: chapters.slice(0, 2) })).toHaveLength(1);
+  });
+});
