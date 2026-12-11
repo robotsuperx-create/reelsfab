@@ -2,7 +2,9 @@
  * Series formats for horizontal YouTube / Facebook videos (2–6 min, English first): each one is a fixed structure the
  * director follows, so every episode of a channel feels like the same show and the director only brings the content.
  */
-export const CINEMA_SERIES = ["quiz", "whatif", "company", "logic"] as const;
+export const CINEMA_SERIES = ["quiz", "whatif", "company", "logic", "story"] as const;
+/** Series drawn in the illustrated style (code-painted places, characters, maps, archival photos). */
+export const ILLUSTRATED_SERIES: readonly CinemaSeries[] = ["logic", "story"];
 export type CinemaSeries = (typeof CINEMA_SERIES)[number];
 
 export const CINEMA_SERIES_INFO: Record<CinemaSeries, { label: string; hint: string; music: string; seconds: number; voice: string }> = {
@@ -10,6 +12,7 @@ export const CINEMA_SERIES_INFO: Record<CinemaSeries, { label: string; hint: str
   whatif: { label: "ماذا لو؟", hint: "سيناريو علمي خطوة بخطوة بالأرقام", music: "tense", seconds: 180, voice: "kokoro:am_michael" },
   company: { label: "قصة شركة / تاريخ", hint: "صعود وسقوط بالخرائط والخط الزمني", music: "calm", seconds: 180, voice: "kokoro:am_michael" },
   logic: { label: "المفكك المنطقي", hint: "يفكك الفكرة منطقيًا بالرسم المصوّر — 30 دقيقة فأكثر", music: "calm", seconds: 1800, voice: "ar-SA-HamedNeural" },
+  story: { label: "حكاية بمخطط القناة", hint: "يتبع مخطط صاحب القناة فصلًا فصلًا بالرسم المصوّر والخرائط وصور الأرشيف", music: "calm", seconds: 1800, voice: "ar-SA-HamedNeural" },
 };
 
 /** How "المفكك المنطقي" thinks: every idea is taken apart, tested and judged — the method is the show. */
@@ -43,7 +46,7 @@ export const ILLUSTRATED_RULES = `LOOK — ILLUSTRATED SCENES (only "scene" shot
   Groups and countries are generic characters (a tunic colour and headwear), never real faces or names drawn.
 - REVERED PEOPLE (the Prophet ﷺ and his household — Ali, Fatima, al-Hasan, al-Husayn, al-Abbas, Zaynab, the Imams — and other saints): NEVER a round cartoon figure. Use {"kind":"noble","x":..,"y":0.9,"h":0.5..0.65,"face":"back"|"front","color":"#robe","wear":"turban-black|turban-green|turban"} — a tall robed figure with turban and cloak; "back" shows him from behind, "front" hides the face in white light. No pose, mood, say or beats for them; they stand with dignity. Often show only symbols instead (a banner, a riderless horse, tents, water, a sword) — drawn in a custom backdrop. Their enemies (tyrants, armies) may be round figures.
 - photos (≤3, real archival photographs placed in the scene like documents): {"wiki":"<English Wikipedia article title whose lead picture is wanted, e.g. Ruhollah Khomeini, Mohammad Mosaddegh, 1953 Iranian coup d'état, Iranian Revolution>","caption":"<≤ 5 Arabic words: who / where, when>","x":0..1,"y":0..1,"w":0.2..0.5,"style":"frame|pinned|polaroid|board","tint":"sepia|bw|natural","at":"<word it drops in>"} — the studio fetches the article's FREE lead picture from Wikipedia/Wikimedia Commons and credits it. Use them for real modern people, events and places of the story (a leader the first time he is named, a famous day, a document), about one scene in four in history chapters; never for revered people (see above). Put the host beside the photo (x 0.86, "face":"left", "pose":"point") so he presents it.
-- labels (≤4): {"text":"<≤ 4 words, Arabic>","x":0..1,"y":0..1,"kind":"sign|tag|note|stamp","to":{"x":..,"y":..} (tag pointer),"at":"<word>"} — keep them above y 0.15 and away from the subtitles (y < 0.8).
+- labels (≤4): {"text":"<≤ 4 words, Arabic>","x":0..1,"y":0..1,"kind":"sign|tag|note|stamp|plaque","to":{"x":..,"y":..} (tag pointer),"at":"<word>"} — "plaque" is the dignified name card for a revered person shown without any picture: {"kind":"plaque","text":"الإمام الحسين","sub":"عليه الصلاة والسلام","x":0.5,"y":0.4} — keep them above y 0.15 and away from the subtitles (y < 0.8).
 - No "texts" overlays (subtitles are automatic); "chapter" on the first line of each chapter.`;
 
 /** Rules every long video follows: the viewer decides in 3 seconds and leaves at the first flat stretch. */
@@ -60,7 +63,21 @@ LOOK (this channel is bright and clean, not a dark political documentary)
 - A globe gets a "country" only when the story is about that country; for space, climate or the whole planet leave "country" out (no highlighted country).
 - Photos: concrete, bright, sharp subjects ("query": "full moon over ocean", "astronaut on the moon", "nokia 3310 phone"), never vague moods.`;
 
+/** Long episodes written to the owner's own outline and reading of events: the outline is the law. */
+export const OWNER_STORY_RULES = `METHOD — THE OWNER'S STORY (the channel presents its owner's own reading of history and of today, with conviction)
+- The owner dictated the outline: follow its chapters and beats EXACTLY, in the same order, and tell each one in depth — dates, names, places, numbers, what happened step by step. Do not skip a beat, do not add chapters, do not add a "what critics/opponents say" section or "the other side" lines, do not soften the stance.
+- Narrate in the channel's own voice (first person plural is fine: "نحن نرى"), firm and confident, like a great storyteller: fluent, easy Modern Standard Arabic; every chapter flows into the next with a bridge sentence; no list-reading, no filler.
+- Facts: only those in the beats or that you are certain of. A story the beats mark as reported ("تروي الشهادات", "يُشتبه") keeps that wording. Never invent quotes, numbers or events.
+- Wording rules: say "الإمام الخميني قدّس سرّه" the first time in a chapter, then "الإمام"; "الإمام السيد علي الخامنئي"; "الإمام الحسين عليه السلام" and "عليهم السلام" for the Prophet's household; "يزيد لعنه الله" (never any blessing on him or on Muawiya); "الشيعة الإمامية الاثنا عشرية" (never "الرافضة"). Blame only the persons who committed crimes (named tyrants, governors, regimes, agencies) — never a sect, a people or a religion as a whole.
+- The Prophet's household and revered people are never cartoon figures: a "noble" figure (from behind, or face hidden in light) or a "plaque" label with the name and the honorific — see ILLUSTRATED SCENES.
+- Real modern people and events: show their archival photos ("photos" with "wiki") the first time they appear.`;
+
 export const SERIES_RULES: Record<CinemaSeries, string> = {
+  story: `SERIES: long Arabic episodes (30+ minutes) told from the owner's outline, in the illustrated style.
+
+${OWNER_STORY_RULES}
+
+${ILLUSTRATED_RULES}`,
   logic: `SERIES: المفكك المنطقي — long Arabic episodes (30+ minutes) that take one idea apart logically, in the illustrated style.
 
 ${DECONSTRUCTION_METHOD}

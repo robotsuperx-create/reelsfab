@@ -22,7 +22,7 @@ import { importStockPhoto, searchStockPhotos } from "../stock";
 import { recordCinema, CINEMA_LIBS } from "./recorder";
 import { prepareDrawnBackdrops } from "./backdrops";
 import { paintCustomBackdrops } from "./painter";
-import type { CinemaSeries } from "../../../shared/cinema-series";
+import { ILLUSTRATED_SERIES, type CinemaSeries } from "../../../shared/cinema-series";
 import { agentEngines, ask } from "../code-agent";
 import { transcribeLocal } from "../video-understanding";
 import { factCheck, type FactReport } from "./factcheck";
@@ -551,7 +551,7 @@ async function runJob(job: CinemaJob, userId: number | null, write?: (job: Cinem
     job.status = "painting";
     job.script = await paintCustomBackdrops(job.script, engine ? (system, prompt, what, images) => ask(engine, system, prompt, { id: 0, userId, what, refType: "cinema" }, images) : null, l => say(job, l));
   }
-  const script = cinemaScriptSchema.parse({ ...job.script, format: job.options.format, voice: job.options.voice || job.script.voice, music: job.options.music || job.script.music, ...(job.options.series === "logic" ? { look: "illustrated" } : job.options.series ? { look: "clean" } : {}) });
+  const script = cinemaScriptSchema.parse({ ...job.script, format: job.options.format, voice: job.options.voice || job.script.voice, music: job.options.music || job.script.music, ...(job.options.series && ILLUSTRATED_SERIES.includes(job.options.series) ? { look: "illustrated" } : job.options.series ? { look: "clean" } : {}) });
   job.script = script;
   // An illustrated episode waits for its painted backdrops before spending time on the voice and the frames.
   const used = sceneBackdropsUsed(script);

@@ -5,7 +5,7 @@
  */
 import { CINEMA_MUSIC, cinemaScriptSchema, drawSpecSchema, findWord, type CinemaScript } from "../../../shared/cinema";
 import { extractJsonObject } from "../../../shared/code-craft/storyboard";
-import { RETENTION_RULES, SERIES_RULES, type CinemaSeries } from "../../../shared/cinema-series";
+import { ILLUSTRATED_SERIES, RETENTION_RULES, SERIES_RULES, type CinemaSeries } from "../../../shared/cinema-series";
 
 export const CINEMA_BRIEF = `You are the director, writer and motion designer of short narrated documentary reels for a channel that speaks with the owner's own voice and viewpoint. You write the narration AND choose, for every sentence, the shot that carries it and the words that hit the screen. A tested cinema engine renders it at top-channel quality: you never write code, only the JSON script.
 
@@ -97,14 +97,14 @@ export function scriptProblems(s: CinemaScript, seconds: number, series?: Cinema
       for (const lb of sh.labels ?? []) check(lb.at, "label at");
       for (const ph of sh.photos ?? []) { check(ph.at, "photo at"); if (!ph.wiki && !ph.query) out.push(`line ${i + 1}: a photo needs "wiki" (an English Wikipedia article title)`); }
       for (const f of sh.figures ?? []) if (f.kind === "noble" && (f.say || f.beats?.length || f.speaks)) out.push(`line ${i + 1}: a "noble" figure never speaks, says or acts — keep it still and dignified`);
-      if (series === "logic") {
+      if (series && ILLUSTRATED_SERIES.includes(series)) {
         if (sh.type !== "scene") out.push(`line ${i + 1}: this show uses only "scene" shots (got "${sh.type}")`);
         else if (!sh.src?.startsWith("draw:")) out.push(`line ${i + 1}: a scene's "src" is "draw:<backdrop id>" (places are painted in code)`);
         else if (s.backdrops && !s.backdrops.some(b => b.id === sh.src!.slice(5) && b.draw)) out.push(`line ${i + 1}: backdrop "${sh.src.slice(5)}" is not in "backdrops" with its "draw" — add it there`);
       }
     }
-    if (series === "logic" && !l.shots.length && i === 0) out.push("line 1 needs a scene");
-    if (series === "logic" && words.length >= 10 && l.shots.length < 2) out.push(`line ${i + 1} (${words.length} words): give it 2–3 scene shots — this show cuts every 3–4 seconds`);
+    if (series && ILLUSTRATED_SERIES.includes(series) && !l.shots.length && i === 0) out.push("line 1 needs a scene");
+    if (series && ILLUSTRATED_SERIES.includes(series) && words.length >= 10 && l.shots.length < 2) out.push(`line ${i + 1} (${words.length} words): give it 2–3 scene shots — this show cuts every 3–4 seconds`);
     for (const t of l.texts) {
       check(t.at, "text at"); check(t.until, "until"); check(t.strikeAt, "strikeAt");
       if (t.text.split(/\s+/).filter(Boolean).length > 5) out.push(`line ${i + 1}: text "${t.text}" has more than 5 words`);
@@ -171,17 +171,18 @@ export async function writeCinemaScript(o: { idea: string; seconds: number; form
 /* ------------------------------------------------------------------ long videos (YouTube, 3–12 min) */
 
 type Backdrop = NonNullable<CinemaScript["backdrops"]>[number];
-type Outline = { title: string; music?: string; grade?: string; chapters: { title: string; seconds: number; beats: string[] }[]; backdrops?: Backdrop[] };
+export type Outline = { title: string; music?: string; grade?: string; chapters: { title: string; seconds: number; beats: string[] }[]; backdrops?: Backdrop[] };
 
 /**
  * A long video is written like a documentary: an outline first (hook, chapters with their beats and figures), then
  * each chapter as its own script that knows how the previous one ended. Chapters keep each answer small enough to
  * stay precise, and the outline keeps the whole film one argument.
  */
-export async function writeLongCinema(o: { idea: string; seconds: number; format: "9:16" | "16:9"; lang: "ar" | "en"; ask: Ask; log?: (s: string) => Promise<void>; series?: CinemaSeries | null }): Promise<CinemaScript> {
+export async function writeLongCinema(o: { idea: string; seconds: number; format: "9:16" | "16:9"; lang: "ar" | "en"; ask: Ask; log?: (s: string) => Promise<void>; series?: CinemaSeries | null; outline?: Outline; onPart?: (k: number, lines: CinemaScript["lines"]) => Promise<void> }): Promise<CinemaScript> {
   const system = "You write narrated documentary scripts as JSON for a cinema engine. Answer with JSON only.";
   const minutes = Math.round(o.seconds / 60);
-  const raw = await o.ask(system, `Plan a ${minutes}-minute narrated ${o.lang === "ar" ? "Arabic" : "English"} documentary for YouTube (${o.format}) from this brief:
+  // The owner's own outline (chapters, beats, places) is used as it is; otherwise the director plans one.
+  const raw = o.outline ? JSON.stringify(o.outline) : await o.ask(system, `Plan a ${minutes}-minute narrated ${o.lang === "ar" ? "Arabic" : "English"} documentary for YouTube (${o.format}) from this brief:
 """${o.idea}"""
 ${o.series ? `${SERIES_RULES[o.series]}
 
@@ -224,11 +225,12 @@ ${backdrops.map(b => `${b.id}: ${JSON.stringify(b.draw)}`).join("\n")}` : ""}`;
     }
     if (k > 0 && part.lines[0] && !part.lines[0].chapter) part.lines[0].chapter = ch.title.slice(0, 60);
     lines.push(...part.lines);
+    await o.onPart?.(k, part.lines);
     for (const b of part.backdrops ?? []) if (b.draw && !backdrops.some(x => x.id === b.id)) backdrops.push(b);
     await o.log?.(`✓ الجزء ${k + 1}/${outline.chapters.length}: ${ch.title} (${part.lines.length} جملة)`);
   }
   const music = (CINEMA_MUSIC as readonly string[]).includes(String(outline.music)) ? outline.music : "calm";
   const grade = outline.grade === "cold" ? "cold" : "warm";
-  const illustrated = o.series === "logic";
+  const illustrated = !!o.series && ILLUSTRATED_SERIES.includes(o.series);
   return cinemaScriptSchema.parse({ title: String(outline.title || "Untitled").slice(0, 160), format: o.format, lang: o.lang, music, grade, ...(illustrated ? { look: "illustrated", backdrops: backdrops.slice(0, 300) } : {}), lines: lines.slice(0, 600), hold: 2 });
 }

@@ -163,7 +163,9 @@ const shotSchema = z.object({
     text: z.string().trim().max(40),
     x: z.number().min(0).max(1),
     y: z.number().min(0).max(1),
-    kind: z.enum(["sign", "tag", "note", "stamp"]).default("tag"),
+    kind: z.enum(["sign", "tag", "note", "stamp", "plaque"]).default("tag"),
+    /** plaque: the honorific under the name (e.g. "عليه الصلاة والسلام"). */
+    sub: z.string().trim().max(40).optional(),
     to: z.object({ x: z.number().min(0).max(1), y: z.number().min(0).max(1) }).optional(),
     at: word,
   })).max(4).optional(),

@@ -629,6 +629,7 @@ function drawLabel(ctx, l, n, s, t) {
   if (t < l.at) return;
   const e = t - l.at, kind = l.kind || "tag";
   const k = kind === "stamp" ? lerp(2.2, 1, out3(e / 0.22)) : e < 0.4 ? back(e / 0.4) : 1;
+  if (kind === "plaque") return drawPlaque(ctx, l, t);
   const fs = (kind === "sign" ? 54 : kind === "stamp" ? 62 : kind === "note" ? 42 : 38) * U;
   ctx.save();
   ctx.font = `700 ${fs}px ${HAND}`;
@@ -671,6 +672,44 @@ function drawLabel(ctx, l, n, s, t) {
   }
   ctx.textAlign = "center"; ctx.textBaseline = "middle";
   ctx.fillText(l.text, 0, fs * 0.05);
+  ctx.restore();
+}
+
+/** A revered person shown without any picture: a dignified framed plaque with the name and the honorific beneath. */
+function drawPlaque(ctx, l, t) {
+  const e = t - l.at, q = out3(e / 0.7);
+  const fs = 78 * U, ss = 40 * U;
+  ctx.save();
+  ctx.font = `700 ${fs}px ${HAND}`; ctx.direction = "rtl";
+  const tw = Math.max(ctx.measureText(l.text).width, (ctx.font = `600 ${ss}px ${HAND}`, ctx.measureText(l.sub || "").width));
+  const bw = tw + 150 * U, bh = (l.sub ? 250 : 180) * U;
+  const x = clamp(l.x * W, bw / 2 + 20 * U, W - bw / 2 - 20 * U), y = clamp(l.y * H, bh / 2 + 20 * U, H - bh / 2 - 20 * U);
+  ctx.translate(x, y);
+  ctx.globalAlpha *= clamp(e / 0.5);
+  ctx.scale(lerp(0.92, 1, q), lerp(0.92, 1, q));
+  // Light behind the plaque.
+  const glow = ctx.createRadialGradient(0, 0, bh * 0.2, 0, 0, bw * 0.75);
+  glow.addColorStop(0, "rgba(255,236,170,.55)"); glow.addColorStop(1, "rgba(255,236,170,0)");
+  ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(0, 0, bw * 0.75, 0, 6.283); ctx.fill();
+  ctx.shadowColor = "rgba(0,0,0,.5)"; ctx.shadowBlur = 30 * U; ctx.shadowOffsetY = 10 * U;
+  const bg = ctx.createLinearGradient(0, -bh / 2, 0, bh / 2);
+  bg.addColorStop(0, "#1f4a33"); bg.addColorStop(1, "#123222");
+  ctx.fillStyle = bg; rounded(ctx, -bw / 2, -bh / 2, bw, bh, 18 * U); ctx.fill();
+  ctx.shadowColor = "transparent";
+  ctx.strokeStyle = "#d9b45a"; ctx.lineWidth = 6 * U; rounded(ctx, -bw / 2, -bh / 2, bw, bh, 18 * U); ctx.stroke();
+  ctx.lineWidth = 2 * U; rounded(ctx, -bw / 2 + 14 * U, -bh / 2 + 14 * U, bw - 28 * U, bh - 28 * U, 12 * U); ctx.stroke();
+  // Small gold diamonds at the corners.
+  ctx.fillStyle = "#d9b45a";
+  for (const [sx, sy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { ctx.save(); ctx.translate(sx * (bw / 2 - 14 * U), sy * (bh / 2 - 14 * U)); ctx.rotate(Math.PI / 4); ctx.fillRect(-7 * U, -7 * U, 14 * U, 14 * U); ctx.restore(); }
+  ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.font = `700 ${fs}px ${HAND}`; ctx.fillStyle = "#f6e7b8";
+  ctx.fillText(l.text, 0, l.sub ? -bh * 0.13 : 0);
+  if (l.sub) {
+    ctx.strokeStyle = "rgba(217,180,90,.7)"; ctx.lineWidth = 2 * U;
+    ctx.beginPath(); ctx.moveTo(-tw * 0.35, bh * 0.08); ctx.lineTo(tw * 0.35, bh * 0.08); ctx.stroke();
+    ctx.font = `600 ${ss}px ${HAND}`; ctx.fillStyle = "#e9d49a";
+    ctx.fillText(l.sub, 0, bh * 0.26);
+  }
   ctx.restore();
 }
 
