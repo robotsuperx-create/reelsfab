@@ -148,18 +148,71 @@ describe("logic series", () => {
       title: "t", format: "16:9", look: "illustrated", backdrops: [{ id: "court-room", draw: { kind: "courtroom" } }],
       lines: [
         { say: "هل كل ما نسمعه صحيح أم أن هناك ما لا يقال لنا عادة في هذه القصة؟", shots: [{ type: "scene", src: "draw:court-room", figures: [{ x: 0.5, beats: [{ at: "صحيح", mood: "confused" }] }] }] },
-        { say: "لنفكك الفكرة.", shots: [{ type: "photo", query: "x" }, { type: "scene", src: "draw:lab-table" }] },
+        { say: "لنفكك الفكرة.", shots: [{ type: "launch" }, { type: "scene", src: "draw:lab-table" }] },
       ],
     });
     expect(sceneBackdropsUsed(s)).toEqual([]);
     const p = scriptProblems(s, 10, "logic");
-    expect(p.some(x => x.includes('only "scene" shots'))).toBe(true);
+    expect(p.some(x => x.includes('"launch" is not used in this show'))).toBe(true);
     expect(p.some(x => x.includes('"lab-table" is not in "backdrops"'))).toBe(true);
     const { compileCinema, estimateTiming } = await import("../../shared/cinema");
     const plan = compileCinema(s, s.lines.map(l => estimateTiming(l.say)));
     expect(plan.shots[0].draw).toMatchObject({ kind: "courtroom", time: "day" });
-    expect(plan.needs.length).toBe(1);
+    expect(plan.needs.length).toBe(0);
     expect(p.some(x => x.includes("give it 2–3 scene shots"))).toBe(true);
+  });
+});
+
+describe("the teacher's lesson, living maps, variety and the voice's vowels", () => {
+  it("holds the board until its last line is written and read, and drops a shot that would only flash", async () => {
+    const { cinemaScriptSchema, compileCinema, estimateTiming, boardReadSeconds } = await import("../../shared/cinema");
+    const s = cinemaScriptSchema.parse({
+      title: "t", format: "16:9", look: "illustrated",
+      backdrops: [{ id: "board", draw: { kind: "classroom" } }, { id: "city", draw: { kind: "city" } }, { id: "desert", draw: { kind: "desert" } }],
+      lines: [
+        { say: "ما معنى التخصيب؟ لنشرحه على السبورة.", shots: [{ type: "scene", src: "draw:board", lesson: true }], board: [{ text: "تخصيب اليورانيوم", kind: "title", at: "التخصيب؟" }] },
+        { say: "القنبلة تحتاج تسعين في المئة.", board: [{ text: "القنبلة: 90%", kind: "box", at: "القنبلة" }], shots: [] },
+        { say: "ثم نذهب إلى طهران.", shots: [{ type: "scene", src: "draw:city" }, { type: "scene", src: "draw:desert", at: "طهران." }] },
+      ],
+    });
+    const plan = compileCinema(s, s.lines.map(l => estimateTiming(l.say)));
+    const lesson = plan.shots[0] as { lesson?: boolean; board: { text: string; at: number; dur: number }[]; end: number };
+    expect(lesson.lesson).toBe(true);
+    expect(lesson.board.map(b => b.text)).toEqual(["تخصيب اليورانيوم", "القنبلة: 90%"]);
+    const last = lesson.board[1];
+    expect(lesson.end).toBeGreaterThanOrEqual(+(last.at + last.dur + boardReadSeconds(last.text)).toFixed(2));
+    expect(plan.cues.filter(c => c.name === "chalk").length).toBe(2);
+  });
+  it("flags board lines without a lesson, places used too often and unknown cities", async () => {
+    const { cinemaScriptSchema } = await import("../../shared/cinema");
+    const { scriptProblems } = await import("./cinema/director");
+    const s = cinemaScriptSchema.parse({
+      title: "t", format: "16:9", look: "illustrated",
+      backdrops: [{ id: "hall", draw: { kind: "hall" } }, { id: "m", draw: { kind: "map", region: "iran", cities: [{ name: "Natanz" }, { name: "Xyzzyville" }] } }],
+      lines: [
+        { say: "القاعة الأولى.", shots: [{ type: "scene", src: "draw:hall" }], board: [{ text: "خطأ", at: "القاعة" }] },
+        { say: "القاعة مرة أخرى.", shots: [{ type: "scene", src: "draw:hall" }, { type: "scene", src: "draw:hall" }, { type: "scene", src: "draw:hall" }] },
+      ],
+    });
+    const p = scriptProblems(s, 4, "story");
+    expect(p.some(x => x.includes("need a lesson on screen"))).toBe(true);
+    expect(p.some(x => x.includes('"hall" is used 4 times'))).toBe(true);
+    expect(p.some(x => x.includes('"Xyzzyville" is unknown'))).toBe(true);
+    expect(p.some(x => x.includes('"Natanz" is unknown'))).toBe(false);
+  });
+  it("places map cities and arrows from real coordinates", async () => {
+    const { prepareDrawnBackdrops } = await import("./cinema/backdrops");
+    const plan = prepareDrawnBackdrops({ shots: [{ type: "scene", draw: { kind: "map", region: "iran", cities: [{ name: "Tehran", ar: "طهران" }, { name: "Nowhere" }], arrows: [{ from: "Israel", to: "Natanz" }] } }] as Record<string, unknown>[] });
+    const d = plan.shots[0].draw as { cities: { ar: string; lat: number; lon: number }[]; arrows: { from: number[]; to: number[] }[] };
+    expect(d.cities).toHaveLength(1);
+    expect(d.cities[0].lat).toBeCloseTo(35.69, 1);
+    expect(d.arrows[0].to[1]).toBeCloseTo(33.51, 1);
+  });
+  it("reads the vowelled twin with the pronunciation list on top", async () => {
+    const { voiceText } = await import("./cinema/pronounce");
+    expect(voiceText({ say: "وصل مصدق." })).toBe("وصل مُصَدِّق.");
+    expect(voiceText({ say: "وصل مصدق.", speak: "وَصَلَ مُصَدِّقٌ." })).toBe("وَصَلَ مُصَدِّق.");
+    expect(voiceText({ say: "والخميني في النجف" })).toBe("والخُمَيْنِي في النَّجَف");
   });
 });
 

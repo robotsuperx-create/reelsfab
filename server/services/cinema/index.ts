@@ -20,6 +20,7 @@ import { countryInfo } from "../code-maps";
 import { importWikiImage } from "../code-media";
 import { importStockPhoto, searchStockPhotos } from "../stock";
 import { recordCinema, CINEMA_LIBS } from "./recorder";
+import { voiceText } from "./pronounce";
 import { prepareDrawnBackdrops } from "./backdrops";
 import { paintCustomBackdrops } from "./painter";
 import { ILLUSTRATED_SERIES, type CinemaSeries } from "../../../shared/cinema-series";
@@ -124,7 +125,7 @@ function scaledEstimate(say: string, seconds: number): LineTiming {
  * the moment it is actually said (cues need word times).
  */
 async function kokoroLines(script: CinemaScript, dir: string, voice: string) {
-  const out = await runPy("kokoro_tts.py", { voice, speed: 1.0, lines: script.lines.map(l => l.say), out: dir }, 60 * 60_000);
+  const out = await runPy("kokoro_tts.py", { voice, speed: 1.0, lines: script.lines.map(l => voiceText(l)), out: dir }, 60 * 60_000);
   const secs = JSON.parse(out) as { seconds: number }[];
   const files: string[] = [];
   const timings: LineTiming[] = [];
@@ -161,7 +162,7 @@ async function voiceLines(script: CinemaScript, dir: string): Promise<{ timings:
       p.on("error", rej);
       p.on("close", c => (c === 0 ? res(o) : rej(new Error(e.slice(-400) || `tts ${c}`))));
       p.stdin.on("error", () => { /* reported by "error"/"close" */ });
-      p.stdin.end(Buffer.from(JSON.stringify({ voice: script.voice || (script.lang === "en" ? "en-US-AndrewNeural" : "ar-SA-HamedNeural"), rate: "+2%", pitch: "-5Hz", lines: script.lines.map(l => l.say), out: dir }), "utf8"));
+      p.stdin.end(Buffer.from(JSON.stringify({ voice: script.voice || (script.lang === "en" ? "en-US-AndrewNeural" : "ar-SA-HamedNeural"), rate: "+2%", pitch: "-5Hz", lines: script.lines.map(l => voiceText(l)), out: dir }), "utf8"));
     });
     const words = JSON.parse(out) as { words: { w: string; s: number; d: number }[] }[];
     const timings: LineTiming[] = [];

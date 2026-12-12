@@ -13,6 +13,11 @@ export const CINEMA_SHOTS = ["globe", "photo", "assemble", "launch", "flag", "da
 /** Places the studio paints in code (tools/cinema/runtime/backdrops.js). */
 /** How long chalk takes to write a label on the board (the runtime reveals it at the same pace). */
 export const chalkSeconds = (text: string) => Math.min(2.6, 0.35 + [...text].length * 0.075);
+/** The teacher's lesson on the board: what he can write, how long a line takes to write, and to read. */
+export const BOARD_ITEMS = ["title", "line", "num", "arrow", "box", "strike"] as const;
+export const boardWriteSeconds = (text: string) => Math.min(4.2, 0.5 + [...text].length * 0.09);
+/** Reading time after a line is written: about 2.5 words a second, never under two seconds. */
+export const boardReadSeconds = (text: string) => Math.max(2, text.trim().split(/\s+/).length * 0.4 + 1);
 export const BACKDROP_KINDS = ["city", "street", "desert", "mountains", "sea", "port", "oilfield", "camp", "market", "office", "warroom", "hall", "courtroom", "study", "lab", "classroom", "chess", "scales", "crossroads", "map", "custom"] as const;
 export const MAP_REGIONS = ["middle-east", "mena", "gulf", "levant", "yemen", "red-sea", "iran", "arabia", "north-africa", "europe", "world", "hormuz"] as const;
 export const drawSpecSchema = z.object({
@@ -30,6 +35,10 @@ export const drawSpecSchema = z.object({
   region: z.enum(MAP_REGIONS).optional(),
   bbox: z.array(z.number()).length(4).optional(),
   highlight: z.array(z.object({ country: z.string().trim().max(60), color: z.string().regex(/^#[0-9a-f]{6}$/i).optional() })).max(12).optional(),
+  /** map: cities and sites by their English names (the studio places them from its gazetteer), lettered in Arabic. */
+  cities: z.array(z.object({ name: z.string().trim().max(60), ar: z.string().trim().max(30).optional(), lat: z.number().min(-90).max(90).optional(), lon: z.number().min(-180).max(180).optional() })).max(8).optional(),
+  /** map: movements drawn across it when the shot opens (a strike, a march, a supply line), city or country to city or country. */
+  arrows: z.array(z.object({ from: z.string().trim().max(60), to: z.string().trim().max(60), color: z.string().regex(/^#[0-9a-f]{6}$/i).optional() })).max(6).optional(),
   labels: z.boolean().optional(),
   seed: z.number().int().optional(),
   /** custom: what the place looks like (English), for the studio's painter, which writes the drawing code. */
@@ -75,6 +84,12 @@ const word = z.string().trim().max(60).optional();
 const shotSchema = z.object({
   type: z.enum(CINEMA_SHOTS),
   at: word,
+  /**
+   * scene on a "classroom" backdrop: the teacher's lesson. A man seen from behind stands at the blackboard and writes
+   * in chalk what the narration explains, line by line ("board" items on this line and the following lines); the
+   * board stays until every line has been written and read.
+   */
+  lesson: z.boolean().optional(),
   transition: z.enum(["flash", "fade", "cut", "dissolve"]).optional(),
   // globe
   country: z.string().trim().max(60).optional(),
@@ -228,11 +243,21 @@ export const cinemaScriptSchema = z.object({
   subtitles: z.boolean().optional(),
   lines: z.array(z.object({
     say: z.string().trim().min(1).max(400),
+    /** The same words fully vowelled (every harakah, case endings included) for the voice; the screen shows "say". */
+    speak: z.string().trim().max(900).optional(),
     /** Opens a new chapter of a long video: a chapter card shows this title on the line's first word. */
     chapter: z.string().trim().max(60).optional(),
     pause: z.number().min(0).max(2).optional(),
     shots: z.array(shotSchema).max(3).default([]),
     texts: z.array(textSchema).max(6).default([]),
+    /** Lines the teacher writes on the board of the current lesson shot, each starting on its word. */
+    board: z.array(z.object({
+      text: z.string().trim().min(1).max(60),
+      kind: z.enum(BOARD_ITEMS).default("line"),
+      /** strike: which earlier board line (0-based) gets crossed out. */
+      target: z.number().int().min(0).max(9).optional(),
+      at: word,
+    })).max(4).optional(),
   })).min(1).max(1200),
   hold: z.number().min(0).max(4).default(1.3),
 });
@@ -320,6 +345,7 @@ export function compileCinema(script: CinemaScript, timings: LineTiming[], opts?
   const needs: CompiledPlan["needs"] = [];
   let chapterNo = 1;
   let quizNo = 0;
+  let lesson: Record<string, unknown> | null = null;
   const quizTotal = script.lines.filter(l => l.shots.some(s => s.type === "quiz")).length;
   script.lines.forEach((line, i) => {
     const ls = lineStarts[i];
@@ -380,6 +406,7 @@ export function compileCinema(script: CinemaScript, timings: LineTiming[], opts?
       if (s.type === "scene") {
         shot.transition = s.transition ?? "dissolve";
         shot.frame = s.frame ?? { x: 0.5, y: 0.5, zoom: 1 };
+        if (s.lesson) { shot.lesson = true; shot.board = []; shot.frame = { x: 0.5, y: 0.5, zoom: 1 }; }
         if (s.fx) shot.fx = s.fx;
         // Characters and signs: each may enter on its own word; a speech bubble opens on its word.
         const end = i + 1 < lineStarts.length ? lineStarts[i + 1] + 1 : start + 60;
@@ -450,6 +477,24 @@ export function compileCinema(script: CinemaScript, timings: LineTiming[], opts?
       }
       if (s.type === "line") cues.push({ t: start + 0.3, name: "riser", gain: 0.45, dur: Math.max(1, ((shot.endAt as number) ?? start + 2) - start - 0.3) });
     });
+    // The teacher's lesson: a lesson shot stays the board of the lines after it until another shot replaces it, and
+    // each line's board items are written on the words they answer.
+    if (line.shots.length) {
+      const last = shots[shots.length - 1];
+      lesson = last && last.lesson ? last : null;
+    }
+    if (lesson && line.board?.length) {
+      const items = lesson.board as { text: string; kind: string; at: number; dur: number; target?: number }[];
+      let t0 = Math.max(ls, lesson.start as number);
+      for (const b of line.board) {
+        if (items.length >= 8) break;
+        const a = Math.max(b.at ? at(i, b.at, t0 + 0.2) : t0 + 0.2, items.length ? items[items.length - 1].at + items[items.length - 1].dur + 0.25 : 0);
+        const dur = b.kind === "strike" ? 0.6 : +boardWriteSeconds(b.text).toFixed(2);
+        items.push({ text: b.text, kind: b.kind, at: +a.toFixed(3), dur, ...(b.target != null ? { target: b.target } : {}) });
+        cues.push({ t: +a.toFixed(3), name: "chalk", gain: 0.55, dur });
+        t0 = a + dur;
+      }
+    }
     // A chapter card sits on a picture; over a document, newspaper, chart, timeline or quiz card it would collide
     // with the card's own heading, so there the chapter only marks the video's chapters list.
     const firstShot = line.shots[0]?.type;
@@ -479,6 +524,25 @@ export function compileCinema(script: CinemaScript, timings: LineTiming[], opts?
   // Shots run back to back: each until the next one starts.
   shots.sort((a, b) => (a.start as number) - (b.start as number));
   if (shots.length) shots[0].start = 0;
+  // A lesson stays on screen until its last line is written and read; the next shot waits for it, and one that would
+  // only flash between the board and the shot after it is dropped.
+  for (let k = 0; k < shots.length; k++) {
+    const items = shots[k].board as { text: string; at: number; dur: number }[] | undefined;
+    if (!shots[k].lesson || !items?.length) continue;
+    const last = items[items.length - 1];
+    const hold = +Math.min(duration - 0.25, Math.max(...items.map(b => b.at + b.dur)) + boardReadSeconds(last.text) + 1).toFixed(3);
+    const moveCut = (from: number, to: number | null) => {
+      const c = cues.findIndex(x => x.t === from && (x.name === "whoosh" || x.name === "whoosh-soft"));
+      if (c < 0) return;
+      if (to == null) cues.splice(c, 1);
+      else cues[c] = { ...cues[c], t: to };
+    };
+    while (k + 1 < shots.length && (shots[k + 1].start as number) < hold) {
+      const after = shots[k + 2], from = shots[k + 1].start as number;
+      if (after && (after.start as number) < hold + 1.5) { shots.splice(k + 1, 1); moveCut(from, null); }
+      else { shots[k + 1].start = hold; moveCut(from, hold); break; }
+    }
+  }
   shots.forEach((s, k) => { s.end = k + 1 < shots.length ? shots[k + 1].start : duration; });
   if (!shots.length) shots.push({ type: "dark", start: 0, end: duration });
   // Items cued on words late in a line must still be readable before the shot cuts away: bars and timeline nodes
@@ -507,7 +571,7 @@ export function compileCinema(script: CinemaScript, timings: LineTiming[], opts?
         let e = k;
         while (e + 1 < ws.length && e - k < 7 && !(e - k >= 3 && /[.،,؛:!?؟…]$/.test(ws[e].w))) e++;
         const a = lineStarts[i] + ws[k].s, b = lineStarts[i] + ws[e].s + ws[e].d + 0.12;
-        subs!.push({ a: +a.toFixed(3), b: +b.toFixed(3), text: ws.slice(k, e + 1).map(x => x.w).join(" ") });
+        subs!.push({ a: +a.toFixed(3), b: +b.toFixed(3), text: ws.slice(k, e + 1).map(x => x.w).join(" ").replace(/[\u064B-\u0650\u0652]/g, "") });
         k = e + 1;
       }
     });
@@ -602,6 +666,7 @@ export function cuesOfPlan(page: { shots: Record<string, unknown>[]; texts: Reco
     if (shot.type === "scene") {
       for (const p of ((shot.photos ?? []) as { at: number }[])) cues.push({ t: p.at, name: "whoosh-soft", gain: 0.5 });
       for (const l of ((shot.labels ?? []) as { at: number; kind: string; text: string }[])) cues.push(l.kind === "chalk" ? { t: l.at, name: "chalk", gain: 0.55, dur: chalkSeconds(l.text) } : { t: l.at, name: l.kind === "stamp" ? "impact" : "pop", gain: l.kind === "stamp" ? 0.9 : 0.45 });
+      for (const b of ((shot.board ?? []) as { at: number; dur: number }[])) cues.push({ t: b.at, name: "chalk", gain: 0.55, dur: b.dur });
       for (const f of ((shot.figures ?? []) as { at: number; pose: string; sayAt?: number }[])) {
         if (f.at > start + 0.05) cues.push({ t: f.at, name: "whoosh-soft", gain: 0.4 });
         if (f.pose === "shock") cues.push({ t: f.at + 0.15, name: "hit", gain: 0.6 });

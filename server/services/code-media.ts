@@ -121,7 +121,17 @@ export async function importWikiImage(title: string, userId: number | null) {
   const props = "prop=pageimages|info&inprop=url&piprop=thumbnail|original&pithumbsize=1200&redirects=1&format=json&formatversion=2";
   const first = (j: Record<string, unknown> | null) => ((j?.query as { pages?: Page[] } | undefined)?.pages ?? []).find(p => !p.missing && p.thumbnail) ?? null;
   let page = first(await get(`https://en.wikipedia.org/w/api.php?action=query&${props}&titles=${encodeURIComponent(title)}`));
-  if (!page) page = first(await get(`https://en.wikipedia.org/w/api.php?action=query&${props}&generator=search&gsrlimit=1&gsrsearch=${encodeURIComponent(title)}`));
+  // The article has no free lead picture or another title: the best search results that have one, then the free files
+  // on Wikimedia Commons, then the Persian and Arabic Wikipedias (people of the region often have a picture there only).
+  if (!page) page = first(await get(`https://en.wikipedia.org/w/api.php?action=query&${props}&generator=search&gsrlimit=5&gsrsearch=${encodeURIComponent(title)}`));
+  if (!page) {
+    type File = { title?: string; imageinfo?: { thumburl?: string; thumbwidth?: number; thumbheight?: number; url?: string; descriptionurl?: string; mime?: string }[] };
+    const j = await get(`https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrnamespace=6&gsrlimit=8&gsrsearch=${encodeURIComponent(title)}&prop=imageinfo&iiprop=url|mime&iiurlwidth=1200&format=json&formatversion=2`);
+    const f = ((j?.query as { pages?: File[] } | undefined)?.pages ?? []).find(x => /image\/(jpeg|png|webp)/.test(x.imageinfo?.[0]?.mime ?? "") && x.imageinfo?.[0]?.thumburl);
+    const ii = f?.imageinfo?.[0];
+    if (f && ii?.thumburl) page = { title: f.title?.replace(/^File:/, "").replace(/\.[a-z]+$/i, ""), fullurl: ii.descriptionurl, thumbnail: { source: ii.thumburl, width: ii.thumbwidth ?? 0, height: ii.thumbheight ?? 0 } };
+  }
+  for (const lang of ["fa", "ar"]) if (!page) page = first(await get(`https://${lang}.wikipedia.org/w/api.php?action=query&${props}&generator=search&gsrlimit=3&gsrsearch=${encodeURIComponent(title)}`));
   const src = page?.thumbnail?.source;
   if (!src) return null;
   const orig = page?.original;

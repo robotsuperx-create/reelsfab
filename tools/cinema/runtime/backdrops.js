@@ -603,14 +603,33 @@ const REGIONS = {
   "north-africa": [-18, 15, 37, 38], europe: [-12, 34, 42, 71], world: [-170, -58, 190, 84], "hormuz": [52, 24, 60, 28.5],
 };
 export const MAP_REGIONS = Object.keys(REGIONS);
-function map(spec, T, geo) {
+/** The map's projection on a w×h picture: Mercator fitted to the region with a margin. [lon, lat] → [x, y]. */
+export function mapProjection(spec, w, h) {
   const [lo0, la0, lo1, la1] = Array.isArray(spec.bbox) && spec.bbox.length === 4 ? spec.bbox : REGIONS[spec.region] || REGIONS["middle-east"];
-  // Mercator, fitted to the frame with a margin; the paper fills the whole picture.
   const merc = la => Math.log(Math.tan(Math.PI / 4 + (la * Math.PI) / 360));
   const mx0 = lo0, mx1 = lo1, my0 = merc(la0), my1 = merc(la1);
-  const sx = (W * 0.86) / (mx1 - mx0), sy = (H * 0.8) / (((my1 - my0) * 180) / Math.PI);
-  const s = Math.min(sx, sy), cx = W / 2, cy = H * 0.5, mlo = (mx0 + mx1) / 2, mla = (my0 + my1) / 2;
-  const P = ([lo, la]) => [cx + (lo - mlo) * s, cy - ((merc(Math.max(-85, Math.min(85, la))) - mla) * 180) / Math.PI * s];
+  const sx = (w * 0.86) / (mx1 - mx0), sy = (h * 0.8) / (((my1 - my0) * 180) / Math.PI);
+  const s = Math.min(sx, sy), cx = w / 2, cy = h * 0.5, mlo = (mx0 + mx1) / 2, mla = (my0 + my1) / 2;
+  return ([lo, la]) => [cx + (lo - mlo) * s, cy - ((merc(Math.max(-85, Math.min(85, la))) - mla) * 180) / Math.PI * s];
+}
+/** Centre of a ring (area-weighted), and whether a point lies inside it. */
+function ringCentroid(pts) {
+  let a = 0, x = 0, y = 0;
+  for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+    const f = pts[j][0] * pts[i][1] - pts[i][0] * pts[j][1];
+    a += f; x += (pts[j][0] + pts[i][0]) * f; y += (pts[j][1] + pts[i][1]) * f;
+  }
+  return Math.abs(a) < 1e-6 ? null : { x: x / (3 * a), y: y / (3 * a), area: Math.abs(a / 2) };
+}
+function insideRing(pts, x, y) {
+  let c = false;
+  for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) if ((pts[i][1] > y) !== (pts[j][1] > y) && x < ((pts[j][0] - pts[i][0]) * (y - pts[i][1])) / (pts[j][1] - pts[i][1]) + pts[i][0]) c = !c;
+  return c;
+}
+function map(spec, T, geo) {
+  const P = mapProjection(spec, W, H);
+  // Where the story's cities will be pinned: country names keep clear of them.
+  const cityPts = (spec.cities || []).filter(c => c.lat != null).map(c => P([c.lon, c.lat]));
   ctx.fillStyle = "#e9dcc0"; ctx.fillRect(0, 0, W, H);
   ctx.fillStyle = "#a9c7c0"; ctx.fillRect(W * 0.03, H * 0.04, W * 0.94, H * 0.92);
   for (let i = 0; i < 120; i++) { const x = W * 0.03 + R() * W * 0.94, y = H * 0.04 + R() * H * 0.92; ctx.strokeStyle = "rgba(40,90,100,.25)"; ctx.lineWidth = 1.4 * U; ctx.beginPath(); ctx.moveTo(x, y); ctx.quadraticCurveTo(x + 12 * U, y - 4 * U, x + 24 * U, y); ctx.stroke(); }
@@ -633,13 +652,28 @@ function map(spec, T, geo) {
     ctx.fill("evenodd");
     ctx.strokeStyle = INK; ctx.lineWidth = (h ? 3.2 : 2) * U; ctx.lineJoin = "round"; ctx.stroke();
     if (h) { ctx.save(); ctx.clip("evenodd"); hatch(box(0, 0, W, H), 35, 10, 0.22); ctx.restore(); }
-    // Label point: the biggest ring's centre, inside the frame.
-    // Label point: the middle of the biggest ring's part that is inside the paper.
+    // Label point: the centre of the country's biggest body, inside its own border and on the paper (the middle of a
+    // bounding box can fall in a neighbour: a curved coast, a long thin country).
     for (const poly of polys) {
-      const bb = poly[0].map(P).map(([px, py]) => [clamp(px, W * 0.08, W * 0.92), clamp(py, H * 0.1, H * 0.9)]);
-      const x0 = Math.min(...bb.map(p => p[0])), x1 = Math.max(...bb.map(p => p[0])), y0 = Math.min(...bb.map(p => p[1])), y1 = Math.max(...bb.map(p => p[1]));
-      const a = (x1 - x0) * (y1 - y0);
-      if (a > area) { area = a; sxm = (x0 + x1) / 2; sym = (y0 + y1) / 2; n = 1; }
+      const pts = poly[0].map(P), c = ringCentroid(pts);
+      if (!c || c.area <= area) continue;
+      let x = c.x, y = c.y;
+      const nearCity = (px, py) => cityPts.some(([cx2, cy2]) => Math.hypot(px - cx2, py - cy2) < 150 * U);
+      if (!insideRing(pts, x, y) || x < W * 0.08 || x > W * 0.92 || y < H * 0.1 || y > H * 0.9 || nearCity(x, y)) {
+        // Search the ring's own inside, nearest the paper's middle.
+        let best = null;
+        const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
+        const x0 = Math.max(W * 0.08, Math.min(...xs)), x1 = Math.min(W * 0.92, Math.max(...xs)), y0 = Math.max(H * 0.1, Math.min(...ys)), y1 = Math.min(H * 0.9, Math.max(...ys));
+        for (let gx = 0; gx <= 12; gx++) for (let gy = 0; gy <= 12; gy++) {
+          const px = lerp(x0, x1, gx / 12), py = lerp(y0, y1, gy / 12);
+          if (!insideRing(pts, px, py)) continue;
+          const d = Math.hypot(px - c.x, py - c.y) + (nearCity(px, py) ? W : 0);
+          if (!best || d < best.d) best = { x: px, y: py, d };
+        }
+        if (!best) continue;
+        x = best.x; y = best.y;
+      }
+      area = c.area; sxm = x; sym = y; n = 1;
     }
     if (n) drawn.push({ id: String(f.id).padStart(3, "0"), x: sxm, y: sym, area, hl: !!h });
   }
@@ -650,7 +684,7 @@ function map(spec, T, geo) {
     for (const d of drawn.sort((a, b) => b.area - a.area)) {
       const name = geo.names[d.id];
       if (!name || d.x < W * 0.06 || d.x > W * 0.94 || d.y < H * 0.08 || d.y > H * 0.92) continue;
-      if (!d.hl && d.area < W * H * 0.012) continue;
+      if (!d.hl && d.area < W * H * 0.006) continue;
       const fs = (d.hl ? 46 : 32) * U;
       ctx.font = `700 ${fs}px "Marhey", Cairo, sans-serif`;
       ctx.lineWidth = 7 * U; ctx.strokeStyle = "rgba(245,236,214,.95)"; ctx.strokeText(name, d.x, d.y);

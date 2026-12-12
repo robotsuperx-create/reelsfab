@@ -4,7 +4,7 @@
  * picture, and living air (smoke, dust, fire, rain…). Everything is a pure function of time, like the rest of the
  * runtime, so any frame can be drawn on its own.
  */
-import { paintBackdrop } from "./backdrops.js";
+import { paintBackdrop, mapProjection } from "./backdrops.js";
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 const lerp = (a, b, k) => a + (b - a) * k;
 const out3 = k => 1 - Math.pow(1 - clamp(k), 3);
@@ -38,7 +38,8 @@ function viewOf(s, t) {
   const img = s.image, iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height;
   const k = inOut(clamp((t - s.start) / Math.max(0.6, s.end - s.start)));
   const f = s.frame || { x: 0.5, y: 0.5, zoom: 1 };
-  const m = s.motion || "in";
+  // A lesson keeps the board still: the chalk is written in screen space and must stay on the slate.
+  const m = s.lesson ? "still" : s.motion || "in";
   let zoom = f.zoom, dx = 0, dy = 0;
   if (m === "in") zoom *= lerp(1.0, 1.08, k);
   else if (m === "out") zoom *= lerp(1.08, 1.0, k);
@@ -747,6 +748,271 @@ function drawPlaque(ctx, l, t) {
   ctx.restore();
 }
 
+/* ------------------------------------------------------------------ the teacher's lesson on the board */
+/*
+ * A man seen from behind (the channel's host, never his face) stands at the blackboard and writes the lesson in chalk,
+ * line under line, right to left. He walks to each line, his hand moves along the writing edge, then he steps aside
+ * to the left of the board so every word can be read. The board text stays until the shot ends.
+ */
+const BOARD = { right: 0.885, left: 0.27, top: 0.125, bottom: 0.64, rest: 0.15 };
+function lessonLayout(ctx, s) {
+  if (s._lesson) return s._lesson;
+  const items = (s.board || []).filter(b => b.kind !== "strike");
+  const maxW = (BOARD.right - BOARD.left) * W;
+  let fs = 74 * U;
+  const lineH = k => (k.kind === "title" ? 1.25 : 1) * fs * 1.42;
+  // Shrink the whole lesson until it fits between the top and bottom of the slate.
+  for (let n = 0; n < 12; n++) {
+    const total = items.reduce((a, k) => a + lineH(k), 0);
+    if (total <= (BOARD.bottom - BOARD.top) * H) break;
+    fs *= 0.92;
+  }
+  let y = BOARD.top * H, num = 0;
+  const lay = items.map(k => {
+    const size = (k.kind === "title" ? 1.25 : 1) * fs;
+    const lead = k.kind === "num" || k.kind === "arrow" || k.kind === "line" ? size * 1.1 : 0;
+    ctx.font = `700 ${size}px ${HAND}`;
+    let tw = ctx.measureText(k.text).width, sz = size;
+    if (tw + lead > maxW) { sz = size * (maxW - lead) / tw; ctx.font = `700 ${sz}px ${HAND}`; tw = ctx.measureText(k.text).width; }
+    const h = lineH(k);
+    const row = { ...k, size: sz, tw, lead, y: y + h / 2, right: BOARD.right * W - lead, n: k.kind === "num" ? ++num : 0 };
+    y += h;
+    return row;
+  });
+  s._lesson = lay;
+  return lay;
+}
+function chalkText(ctx, text, x, y, size, from, q) {
+  // x is the right end (Arabic runs right to left); q reveals from the right.
+  ctx.save();
+  ctx.font = `700 ${size}px ${HAND}`; ctx.direction = "rtl"; ctx.textAlign = "right"; ctx.textBaseline = "middle";
+  const tw = ctx.measureText(text).width;
+  const edge = x - tw * q;
+  ctx.beginPath(); ctx.rect(edge - 4 * U, y - size, tw + 60 * U, size * 2); ctx.clip();
+  ctx.shadowColor = "rgba(240,244,235,.35)"; ctx.shadowBlur = 6 * U;
+  for (let k = 0; k < 4; k++) {
+    ctx.fillStyle = `rgba(242,245,236,${k ? 0.28 : 0.84})`;
+    ctx.fillText(text, x + Math.sin(k * 2.1 + from) * 1.6 * U, y + Math.cos(k * 1.7) * 1.4 * U);
+  }
+  ctx.shadowBlur = 0;
+  const fr = v => v - Math.floor(v);
+  ctx.fillStyle = "rgba(36,51,43,.7)";
+  for (let k = 0; k < Math.round(tw / U * 0.6); k++) ctx.fillRect(x - tw + fr(Math.sin((k + from) * 12.9898) * 43758.5) * tw, y - size * 0.45 + fr(Math.sin(k * 78.233) * 12345.7) * size * 0.9, 2.6 * U, 2.6 * U);
+  ctx.restore();
+  return edge;
+}
+function chalkStroke(ctx, pts, q, w = 5) {
+  // A rough chalk line through the points, drawn up to q.
+  if (q <= 0) return;
+  ctx.save();
+  ctx.strokeStyle = "rgba(242,245,236,.85)"; ctx.lineWidth = w * U; ctx.lineCap = "round"; ctx.lineJoin = "round";
+  ctx.shadowColor = "rgba(240,244,235,.3)"; ctx.shadowBlur = 5 * U;
+  let len = 0; const seg = [];
+  for (let k = 1; k < pts.length; k++) { const d = Math.hypot(pts[k][0] - pts[k - 1][0], pts[k][1] - pts[k - 1][1]); seg.push(d); len += d; }
+  let left = len * clamp(q);
+  ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]);
+  for (let k = 1; k < pts.length && left > 0; k++) {
+    const r = Math.min(1, left / seg[k - 1]);
+    ctx.lineTo(lerp(pts[k - 1][0], pts[k][0], r), lerp(pts[k - 1][1], pts[k][1], r));
+    left -= seg[k - 1];
+  }
+  ctx.stroke(); ctx.restore();
+}
+function drawLesson(ctx, s, t) {
+  const lay = lessonLayout(ctx, s);
+  const strikes = (s.board || []).filter(b => b.kind === "strike");
+  let hand = null;
+  lay.forEach((k, i) => {
+    if (t < k.at) return;
+    const q = clamp((t - k.at) / k.dur);
+    // Text takes most of the time; a title's underline or a box is drawn in the last part.
+    const deco = k.kind === "title" || k.kind === "box";
+    const qt = deco ? clamp(q / 0.78) : q, qd = deco ? clamp((q - 0.78) / 0.22) : 0;
+    if (k.lead) {
+      const cx = k.right + k.lead * 0.55;
+      if (k.kind === "num") {
+        chalkStroke(ctx, Array.from({ length: 25 }, (_, a) => [cx + Math.cos(a / 24 * 6.4 - 1.6) * k.size * 0.42, k.y + Math.sin(a / 24 * 6.4 - 1.6) * k.size * 0.42]), clamp(qt * 4), 4);
+        if (qt > 0.2) chalkText(ctx, String(k.n), cx + k.size * 0.2, k.y + k.size * 0.04, k.size * 0.62, i * 7, 1);
+      } else if (k.kind === "arrow") {
+        chalkStroke(ctx, [[cx + k.size * 0.45, k.y], [cx - k.size * 0.4, k.y], [cx - k.size * 0.12, k.y - k.size * 0.28], [cx - k.size * 0.4, k.y], [cx - k.size * 0.12, k.y + k.size * 0.28]], clamp(qt * 4), 5);
+      } else {
+        chalkStroke(ctx, [[cx - 4 * U, k.y], [cx + 4 * U, k.y + 2 * U]], clamp(qt * 6), 12);
+      }
+    }
+    const edge = chalkText(ctx, k.text, k.right, k.y, k.size, i * 3, qt);
+    if (k.kind === "title") chalkStroke(ctx, [[k.right, k.y + k.size * 0.72], [k.right - k.tw * 0.5, k.y + k.size * 0.76], [k.right - k.tw, k.y + k.size * 0.7]], qd, 5);
+    if (k.kind === "box") {
+      const p = 18 * U, x0 = k.right + p, x1 = k.right - k.tw - p, y0 = k.y - k.size * 0.75, y1 = k.y + k.size * 0.75;
+      chalkStroke(ctx, [[x0, y0], [x1, y0], [x1, y1], [x0, y1], [x0, y0]], qd, 5);
+    }
+    if (q < 1) hand = { x: qd > 0 ? lerp(k.right, k.right - k.tw, qd) : edge, y: k.y + k.size * 0.2 };
+  });
+  // Lines crossed out on a later word.
+  for (const st of strikes) {
+    const k = lay[st.target ?? 0];
+    if (!k || t < st.at) continue;
+    const q = clamp((t - st.at) / st.dur);
+    chalkStroke(ctx, [[k.right + 10 * U, k.y + k.size * 0.05], [k.right - k.tw - 10 * U, k.y - k.size * 0.08]], q, 7);
+    if (q < 1) hand = { x: lerp(k.right, k.right - k.tw, q), y: k.y };
+  }
+  drawTeacher(ctx, s, t, lay, hand);
+}
+/** Where the teacher stands: walking to each line before it is written, following his hand, then aside to read. */
+function teacherX(s, t, lay) {
+  const rest = BOARD.rest * W, reach = 0.085 * W;
+  const startOf = k => k.right - reach, endOf = k => k.right - k.tw - reach * 0.6;
+  let x = rest;
+  for (let i = 0; i < lay.length; i++) {
+    const k = lay[i], prev = i ? lay[i - 1] : null;
+    const from = prev && k.at - (prev.at + prev.dur) < 1.4 ? endOf(prev) : rest;
+    if (t < k.at - 0.8) break;
+    if (t < k.at) { x = lerp(from, startOf(k), inOut(clamp((t - (k.at - 0.8)) / 0.8))); break; }
+    if (t < k.at + k.dur) { x = lerp(startOf(k), endOf(k), clamp((t - k.at) / k.dur)); break; }
+    const next = lay[i + 1];
+    const back = next && next.at - (k.at + k.dur) < 1.4 ? null : clamp((t - (k.at + k.dur)) / 0.9);
+    x = back == null ? endOf(k) : lerp(endOf(k), rest, inOut(back));
+  }
+  return Math.max(rest, Math.min(W * 0.86, x));
+}
+function drawTeacher(ctx, s, t, lay, hand) {
+  // A grown man in front of a big board: about two thirds of the frame's height from the shoulders down.
+  const u = (H / 1000) * 1.42;
+  const x = teacherX(s, t, lay);
+  const moving = Math.abs(teacherX(s, t + 0.05, lay) - x) > 1.5 * u;
+  const bob = moving ? Math.abs(Math.sin(t * 7)) * 6 * u : Math.sin(t * 1.4) * 1.2 * u;
+  const shY = H * 0.56 - bob, headY = shY - 66 * u;
+  const shirt = "#7fa6c9", shirtD = "#5d83a6", pants = "#2f3540", hair = "#1d1a18", skin = "#c79a72";
+  ctx.save();
+  ctx.lineJoin = "round"; ctx.lineCap = "round";
+  const ink = w => { ctx.strokeStyle = INK; ctx.lineWidth = w * u; ctx.stroke(); };
+  // Shadow on the floor.
+  ctx.fillStyle = "rgba(0,0,0,.22)"; ctx.beginPath(); ctx.ellipse(x, H * 0.99, 95 * u, 16 * u, 0, 0, 6.283); ctx.fill();
+  // Legs: trousers to the bottom of the frame, a step when walking.
+  const step = moving ? Math.sin(t * 7) * 14 * u : 0;
+  ctx.fillStyle = pants;
+  for (const sd of [-1, 1]) {
+    ctx.beginPath();
+    ctx.moveTo(x + sd * 6 * u, shY + 205 * u); ctx.lineTo(x + sd * 46 * u, shY + 205 * u);
+    ctx.lineTo(x + sd * 44 * u + sd * step, H + 20 * u); ctx.lineTo(x + sd * 8 * u + sd * step, H + 20 * u); ctx.closePath(); ctx.fill(); ink(3);
+  }
+  // Torso: a shirt seen from behind, a belt, the fold of the back.
+  const torso = new Path2D();
+  torso.moveTo(x - 68 * u, shY + 8 * u);
+  torso.quadraticCurveTo(x - 76 * u, shY + 110 * u, x - 56 * u, shY + 212 * u);
+  torso.lineTo(x + 56 * u, shY + 212 * u);
+  torso.quadraticCurveTo(x + 76 * u, shY + 110 * u, x + 68 * u, shY + 8 * u);
+  torso.quadraticCurveTo(x, shY - 16 * u, x - 68 * u, shY + 8 * u);
+  ctx.fillStyle = shirt; ctx.fill(torso);
+  ctx.save(); ctx.clip(torso);
+  ctx.strokeStyle = shirtD; ctx.lineWidth = 3 * u;
+  ctx.beginPath(); ctx.moveTo(x, shY + 10 * u); ctx.lineTo(x, shY + 200 * u); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(x - 50 * u, shY + 30 * u); ctx.quadraticCurveTo(x, shY + 50 * u, x + 50 * u, shY + 30 * u); ctx.stroke();
+  ctx.fillStyle = "rgba(0,0,0,.12)"; ctx.fillRect(x + 20 * u, shY, 60 * u, 220 * u);
+  ctx.restore();
+  ctx.strokeStyle = INK; ctx.lineWidth = 3.4 * u; ctx.stroke(torso);
+  ctx.fillStyle = "#3a2c22"; ctx.fillRect(x - 54 * u, shY + 196 * u, 108 * u, 16 * u); ctx.strokeStyle = INK; ctx.lineWidth = 2.4 * u; ctx.strokeRect(x - 54 * u, shY + 196 * u, 108 * u, 16 * u);
+  // Left arm (screen left) hangs, the hand holding the eraser or resting.
+  const lsx = x - 62 * u, lsy = shY + 18 * u;
+  const arm = (sx, sy, hx, hy, bend) => {
+    const ex = (sx + hx) / 2 + bend * 26 * u, ey = (sy + hy) / 2 + 18 * u;
+    ctx.strokeStyle = INK; ctx.lineWidth = 36 * u; ctx.beginPath(); ctx.moveTo(sx, sy); ctx.quadraticCurveTo(ex, ey, hx, hy); ctx.stroke();
+    ctx.strokeStyle = shirt; ctx.lineWidth = 29.5 * u; ctx.beginPath(); ctx.moveTo(sx, sy); ctx.quadraticCurveTo(ex, ey, hx, hy); ctx.stroke();
+    ctx.fillStyle = skin; ctx.beginPath(); ctx.ellipse(hx, hy, 13 * u, 15 * u, 0, 0, 6.283); ctx.fill(); ink(2.4);
+  };
+  arm(lsx, lsy, x - 80 * u, shY + 188 * u, -1);
+  // Right arm: up to the board when writing, else down with the chalk, pointing at the last line now and then.
+  const rsx = x + 62 * u, rsy = shY + 18 * u;
+  let hx, hy;
+  if (hand) {
+    const d = Math.hypot(hand.x - rsx, hand.y - rsy), max = 290 * u;
+    const k = d > max ? max / d : 1;
+    hx = rsx + (hand.x - rsx) * k; hy = rsy + (hand.y - rsy) * k;
+  } else { hx = x + 80 * u; hy = shY + 185 * u + Math.sin(t * 1.4) * 3 * u; }
+  arm(rsx, rsy, hx, hy, 1);
+  if (hand) {
+    ctx.save(); ctx.translate(hx - 6 * u, hy - 4 * u); ctx.rotate(-0.5);
+    ctx.fillStyle = "#f4f1e8"; ctx.fillRect(-5 * u, -22 * u, 10 * u, 24 * u); ctx.strokeStyle = "rgba(0,0,0,.4)"; ctx.lineWidth = 1.5 * u; ctx.strokeRect(-5 * u, -22 * u, 10 * u, 24 * u);
+    ctx.restore();
+  }
+  // Neck and the back of the head: short dark hair, the ears just showing.
+  ctx.fillStyle = skin; ctx.fillRect(x - 17 * u, headY + 30 * u, 34 * u, 44 * u); ctx.strokeStyle = INK; ctx.lineWidth = 2.4 * u; ctx.strokeRect(x - 17 * u, headY + 30 * u, 34 * u, 44 * u);
+  for (const sd of [-1, 1]) { ctx.fillStyle = skin; ctx.beginPath(); ctx.ellipse(x + sd * 41 * u, headY + 4 * u, 9 * u, 15 * u, 0, 0, 6.283); ctx.fill(); ink(2.2); }
+  ctx.fillStyle = hair; ctx.beginPath(); ctx.ellipse(x, headY - 4 * u, 40 * u, 46 * u, 0, 0, 6.283); ctx.fill(); ink(3);
+  // A little light on the crown of the hair.
+  const gl = ctx.createRadialGradient(x - 12 * u, headY - 26 * u, 2 * u, x - 12 * u, headY - 26 * u, 30 * u);
+  gl.addColorStop(0, "rgba(255,255,255,.14)"); gl.addColorStop(1, "rgba(255,255,255,0)");
+  ctx.fillStyle = gl; ctx.beginPath(); ctx.ellipse(x, headY - 4 * u, 40 * u, 46 * u, 0, 0, 6.283); ctx.fill();
+  ctx.restore();
+}
+
+/* ------------------------------------------------------------------ living maps: city pins and moving arrows */
+/*
+ * On a map the cities pop in one after another, each with its name in hand lettering, then the arrows draw
+ * themselves along a curve and end in a head and a pulse — placed from real coordinates through the map's own
+ * projection and the shot's camera, so they stay on their place while the camera pushes in.
+ */
+function drawMapMarks(ctx, s, t) {
+  const d = s.draw, img = s.image;
+  if (!d || d.kind !== "map" || !img || (!d.cities?.length && !d.arrows?.length)) return;
+  const iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height;
+  const P = mapProjection(d, iw, ih), v = viewOf(s, t);
+  const S = ([lo, la]) => { const [x, y] = P([lo, la]); return [((x - v.sx) * W) / v.sw, ((y - v.sy) * H) / v.sh]; };
+  const e = t - s.start;
+  (d.arrows || []).forEach((a, k) => {
+    const q = out3((e - 0.9 - k * 0.6) / 1.4);
+    if (q <= 0) return;
+    const [x0, y0] = S(a.from), [x1, y1] = S(a.to);
+    const mx = (x0 + x1) / 2 - (y1 - y0) * 0.22, my = (y0 + y1) / 2 + (x1 - x0) * 0.22 - Math.hypot(x1 - x0, y1 - y0) * 0.12;
+    const pt = u => [(1 - u) * (1 - u) * x0 + 2 * (1 - u) * u * mx + u * u * x1, (1 - u) * (1 - u) * y0 + 2 * (1 - u) * u * my + u * u * y1];
+    const col = a.color || "#c1121f";
+    ctx.save(); ctx.lineCap = "round"; ctx.lineJoin = "round";
+    for (const [c, w] of [["rgba(245,236,214,.9)", 13], [col, 6.5]]) {
+      ctx.strokeStyle = c; ctx.lineWidth = w * U; ctx.setLineDash(c === col ? [] : []);
+      ctx.beginPath(); ctx.moveTo(x0, y0);
+      for (let u = 0.04; u <= q + 1e-6; u += 0.04) { const [px, py] = pt(Math.min(u, q)); ctx.lineTo(px, py); }
+      ctx.stroke();
+    }
+    const [hx, hy] = pt(q), [bx, by] = pt(Math.max(0, q - 0.04)), ang = Math.atan2(hy - by, hx - bx);
+    ctx.translate(hx, hy); ctx.rotate(ang);
+    ctx.fillStyle = col; ctx.strokeStyle = INK; ctx.lineWidth = 2.5 * U;
+    ctx.beginPath(); ctx.moveTo(14 * U, 0); ctx.lineTo(-16 * U, -13 * U); ctx.lineTo(-10 * U, 0); ctx.lineTo(-16 * U, 13 * U); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.restore();
+    if (q >= 1) {
+      const p = clamp((e - 0.9 - k * 0.6 - 1.4) / 0.9);
+      if (p < 1) { ctx.save(); ctx.strokeStyle = col; ctx.globalAlpha = 1 - p; ctx.lineWidth = 5 * U; ctx.beginPath(); ctx.arc(x1, y1, (18 + 60 * p) * U, 0, 6.283); ctx.stroke(); ctx.restore(); }
+    }
+  });
+  // Each name takes the first free spot around its pin (above, below, right, left), so close cities stay readable.
+  const fs = 38 * U, taken = [];
+  ctx.font = `700 ${fs}px ${HAND}`;
+  for (const c of d.cities || []) if (c.lat != null) { const [x, y] = S([c.lon, c.lat]); taken.push({ x, y, w: 30 * U, h: 30 * U }); }
+  const pins = (d.cities || []).map((c, k) => {
+    if (c.lat == null) return null;
+    const [x, y] = S([c.lon, c.lat]);
+    const name = c.ar || c.name, tw = ctx.measureText(name).width + 12 * U, th = fs * 1.15;
+    const spots = [[0, -36 * U], [0, 38 * U], [tw / 2 + 20 * U, 0], [-tw / 2 - 20 * U, 0], [tw / 2 + 14 * U, -34 * U], [-tw / 2 - 14 * U, -34 * U], [tw / 2 + 14 * U, 34 * U], [-tw / 2 - 14 * U, 34 * U]];
+    const hit = (cx, cy) => taken.some(r => Math.abs(r.x - cx) < (r.w + tw) / 2 && Math.abs(r.y - cy) < (r.h + th) / 2);
+    let [lx, ly] = spots.find(([dx, dy]) => !hit(x + dx, y + dy)) ?? spots[0];
+    taken.push({ x: x + lx, y: y + ly, w: tw, h: th });
+    return { x, y, lx, ly, name, k };
+  });
+  for (const p of pins) {
+    if (!p) continue;
+    const a = e - 0.35 - p.k * 0.35;
+    if (a < 0) continue;
+    const k2 = a < 0.4 ? back(a / 0.4) : 1;
+    ctx.save(); ctx.translate(p.x, p.y); ctx.scale(k2, k2);
+    ctx.fillStyle = "rgba(0,0,0,.25)"; ctx.beginPath(); ctx.ellipse(0, 4 * U, 13 * U, 5 * U, 0, 0, 6.283); ctx.fill();
+    ctx.fillStyle = "#c1121f"; ctx.strokeStyle = INK; ctx.lineWidth = 3 * U;
+    ctx.beginPath(); ctx.arc(0, 0, 11 * U, 0, 6.283); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#fffdf6"; ctx.beginPath(); ctx.arc(0, 0, 4 * U, 0, 6.283); ctx.fill();
+    ctx.font = `700 ${fs}px ${HAND}`; ctx.direction = "rtl"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.lineWidth = 8 * U; ctx.strokeStyle = "rgba(245,236,214,.95)"; ctx.strokeText(p.name, p.lx, p.ly);
+    ctx.fillStyle = INK; ctx.fillText(p.name, p.lx, p.ly);
+    ctx.restore();
+  }
+}
+
 /* ------------------------------------------------------------------ one scene, whole */
 export function drawScene(ctx, s, t, alpha = 1) {
   if (s.draw) s.image = backdropOf(s);
@@ -760,9 +1026,11 @@ export function drawScene(ctx, s, t, alpha = 1) {
   g.addColorStop(0, "rgba(0,0,0,0)"); g.addColorStop(1, "rgba(0,0,0,.22)");
   ctx.fillStyle = g; ctx.fillRect(0, H * 0.62, W, H * 0.38);
   drawAir(ctx, s, t);
+  drawMapMarks(ctx, s, t);
   (s.photos || []).forEach((p, n) => drawPhoto(ctx, p, n, t));
   const heads = (s.figures || []).map((f, i) => drawFigure(ctx, f, s, t, i));
   (s.labels || []).forEach((l, n) => drawLabel(ctx, l, n, s, t));
+  if (s.lesson) drawLesson(ctx, s, t);
   (s.figures || []).forEach((f, i) => { if (heads[i]) drawBubble(ctx, f, heads[i], t, s); });
   ctx.restore();
 }

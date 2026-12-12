@@ -6,6 +6,10 @@
 import { CINEMA_MUSIC, cinemaScriptSchema, drawSpecSchema, findWord, type CinemaScript } from "../../../shared/cinema";
 import { extractJsonObject } from "../../../shared/code-craft/storyboard";
 import { ILLUSTRATED_SERIES, MAX_EPISODE_SECONDS, RETENTION_RULES, SERIES_RULES, type CinemaSeries } from "../../../shared/cinema-series";
+import { cityInfo } from "./cities";
+
+/** Motion-graphics shots an illustrated episode mixes between its scenes. */
+const MOTION_SHOTS: string[] = ["photo", "globe", "document", "newspaper", "timeline", "bars", "line", "flag"];
 
 export const CINEMA_BRIEF = `You are the director, writer and motion designer of short narrated documentary reels for a channel that speaks with the owner's own voice and viewpoint. You write the narration AND choose, for every sentence, the shot that carries it and the words that hit the screen. A tested cinema engine renders it at top-channel quality: you never write code, only the JSON script.
 
@@ -97,7 +101,17 @@ export function scriptProblems(s: CinemaScript, seconds: number, series?: Cinema
   if (total < target * (series && ILLUSTRATED_SERIES.includes(series) ? 0.85 : 0.7)) out.push(`the narration has ${total} words but ${seconds} s needs about ${Math.round(target)} — add lines`);
   if (total > target * 1.35) out.push(`the narration has ${total} words but ${seconds} s needs about ${Math.round(target)} — cut`);
   for (const b of s.backdrops ?? []) if (b.draw?.kind === "custom" && !b.draw.prompt?.trim() && !b.draw.code?.trim()) out.push(`backdrop "${b.id}" is custom: give it a "prompt" describing the place`);
+  for (const b of s.backdrops ?? []) for (const c of b.draw?.cities ?? []) if (!cityInfo(c.name)) out.push(`backdrop "${b.id}": city "${c.name}" is unknown — use its common English name (or give "lat" and "lon")`);
+  // Variety: the same place may come back, but not again and again.
+  const uses = new Map<string, number>();
+  for (const l of s.lines) for (const sh of l.shots) if (sh.type === "scene" && sh.src?.startsWith("draw:")) uses.set(sh.src.slice(5), (uses.get(sh.src.slice(5)) ?? 0) + 1);
+  for (const [id, n] of uses) if (n > 3) out.push(`backdrop "${id}" is used ${n} times — at most 3; paint new places (custom backdrops) for the other shots`);
+  let inLesson = false;
   s.lines.forEach((l, i) => {
+    if (l.shots.length) inLesson = !!l.shots[l.shots.length - 1].lesson;
+    for (const b of l.board ?? []) if (b.at && findWord(l.say.split(/\s+/).filter(Boolean), b.at) < 0) out.push(`line ${i + 1}: board "at" "${b.at}" is not a word of its "say"`);
+    if (l.board?.length && !inLesson) out.push(`line ${i + 1}: "board" items need a lesson on screen — open one with {"type":"scene","src":"draw:<classroom id>","lesson":true} on this line or an earlier one, with no shot in between`);
+    for (const sh of l.shots) if (sh.lesson && (sh.figures?.length || sh.labels?.length || sh.photos?.length)) out.push(`line ${i + 1}: a lesson shot has no figures, labels or photos — the teacher and the board are drawn by the studio`);
     const words = l.say.split(/\s+/).filter(Boolean);
     const check = (cue: string | undefined, what: string) => {
       if (cue && cue !== "end" && findWord(words, cue) < 0) out.push(`line ${i + 1}: ${what} "${cue}" is not a word of its "say"`);
@@ -109,14 +123,14 @@ export function scriptProblems(s: CinemaScript, seconds: number, series?: Cinema
       for (const ph of sh.photos ?? []) { check(ph.at, "photo at"); if (!ph.wiki && !ph.query) out.push(`line ${i + 1}: a photo needs "wiki" (an English Wikipedia article title)`); }
       for (const f of sh.figures ?? []) if (f.kind === "noble" && (f.say || f.beats?.length || f.speaks)) out.push(`line ${i + 1}: a "noble" figure never speaks, says or acts — keep it still and dignified`);
       if (series && ILLUSTRATED_SERIES.includes(series)) {
-        if (sh.type !== "scene") out.push(`line ${i + 1}: this show uses only "scene" shots (got "${sh.type}")`);
+        if (sh.type !== "scene") { if (!MOTION_SHOTS.includes(sh.type)) out.push(`line ${i + 1}: "${sh.type}" is not used in this show — scenes, lessons and the motion-graphics shots (${MOTION_SHOTS.join(", ")})`); }
         else if (!sh.src?.startsWith("draw:")) out.push(`line ${i + 1}: a scene's "src" is "draw:<backdrop id>" (places are painted in code)`);
         else if (s.backdrops && !s.backdrops.some(b => b.id === sh.src!.slice(5) && b.draw)) out.push(`line ${i + 1}: backdrop "${sh.src.slice(5)}" is not in "backdrops" with its "draw" — add it there`);
       }
     }
     if (series && ILLUSTRATED_SERIES.includes(series) && !l.shots.length && i === 0) out.push("line 1 needs a scene");
     if (series === "story") { const we = speaksAsTheCountry(l.say); if (we) out.push(`line ${i + 1}: "${we}" speaks as the country — the narrator tells its story in the third person (إيران، جنودُها، معها)`); }
-    if (series && ILLUSTRATED_SERIES.includes(series) && words.length >= 10 && l.shots.length < 2) out.push(`line ${i + 1} (${words.length} words): give it 2–3 scene shots — this show cuts every 3–4 seconds`);
+    if (series && ILLUSTRATED_SERIES.includes(series) && words.length >= 10 && l.shots.length < 2 && !inLesson) out.push(`line ${i + 1} (${words.length} words): give it 2–3 scene shots — this show cuts every 3–4 seconds`);
     for (const t of l.texts) {
       check(t.at, "text at"); check(t.until, "until"); check(t.strikeAt, "strikeAt");
       if (t.text.split(/\s+/).filter(Boolean).length > 5) out.push(`line ${i + 1}: text "${t.text}" has more than 5 words`);
@@ -137,7 +151,7 @@ export function scriptProblems(s: CinemaScript, seconds: number, series?: Cinema
       }
       if (l.texts.length) out.push(`line ${i + 1}: no texts on a quiz question line (the card holds the screen)`);
     }
-    if (!quiz && words.length >= 13 && l.shots.length < 2) out.push(`line ${i + 1} is long (${words.length} words): give it a second shot on a later word`);
+    if (!quiz && words.length >= 13 && l.shots.length < 2 && !inLesson) out.push(`line ${i + 1} is long (${words.length} words): give it a second shot on a later word`);
     if (l.shots.some(sh => sh.type === "dark") && /أزمة|حرب|ثورة|معركة|اتفاق|crisis|war|revolution|battle|treaty/i.test(l.say)) out.push(`line ${i + 1}: an event is a picture, not a dark screen — use a photo with its Wikipedia title`);
   });
   const types = s.lines.flatMap(l => l.shots.map(sh => sh.type));
@@ -149,7 +163,7 @@ export function scriptProblems(s: CinemaScript, seconds: number, series?: Cinema
     if (answers.length >= 6 && most > answers.length * 0.4) out.push(`the right answer is option ${"ABCD"[answers.indexOf(answers.find(x => answers.filter(y => y === x).length === most)!)] ?? "?"} too often (${most} of ${answers.length}) — spread the right answer across A, B, C and D (reorder the options, and read them in the new order)`);
     return out;
   }
-  for (let i = 1; i < types.length; i++) if (types[i] === types[i - 1] && types[i] !== "globe" && types[i] !== "photo") out.push(`two "${types[i]}" shots in a row — vary`);
+  for (let i = 1; i < types.length; i++) if (types[i] === types[i - 1] && types[i] !== "globe" && types[i] !== "photo" && types[i] !== "scene") out.push(`two "${types[i]}" shots in a row — vary`);
   const darks = types.filter(t => t === "dark").length;
   if (types.length >= 6 && darks / types.length > 0.12) out.push(`${darks} of ${types.length} shots are plain dark screens — replace most of them with a photo ("query": the concrete image the sentence evokes, e.g. "cargo ship port", "bank vault", "busy trading floor"), a chart or a globe; keep dark for at most one beat`);
   if (new Set(types).size < Math.min(4, Math.ceil(seconds / 8))) out.push(`only ${new Set(types).size} shot types — use more variety (globe, photo, newspaper, document, timeline, assemble, launch, flag…)`);
@@ -183,7 +197,45 @@ export async function writeCinemaScript(o: { idea: string; seconds: number; form
   return script;
 }
 
+/* ------------------------------------------------------------------ the voice reads fully vowelled Arabic */
+
+const HARAKAT = /[\u064B-\u0652\u0670\u0640]/g;
+const letters = (s: string) => s.replace(HARAKAT, "").replace(/[إأآٱ]/g, "ا").replace(/\s+/g, " ").trim();
+/**
+ * The voice guesses the vowels of any word left bare, and guesses wrong on names, case endings and rare words. Every
+ * Arabic line gets a fully vowelled twin ("speak") that the voice reads: the same letters and words, only the vowels
+ * added. A twin whose letters differ from the line is thrown away (the line is read as written).
+ */
+export async function vowelLines(lines: CinemaScript["lines"], ask: Ask): Promise<CinemaScript["lines"]> {
+  const out = lines.map(l => ({ ...l }));
+  for (let k = 0; k < out.length; k += 30) {
+    const chunk = out.slice(k, k + 30);
+    try {
+      const raw = await ask("You are an expert in Arabic grammar and diacritics. Answer with JSON only.", `Add FULL Arabic diacritics (tashkeel) to every word of each line below, as a careful news presenter would read it in Modern Standard Arabic: every letter's vowel, sukun, shadda, tanween and the correct case endings (i'rab), the hamzat al-wasl left bare. Foreign names get the vowels of their usual Arabic pronunciation (نُوفِل لُوشاتُو، بِرْسِيبُولِيس). Numbers written in digits stay as they are.
+Do NOT change, add, remove or reorder any letter, word or punctuation mark — only add the diacritics.
+Return {"lines": ["<line 1 vowelled>", …]} with exactly ${chunk.length} lines in the same order.
+
+${chunk.map((l, i) => `${i + 1}. ${l.say}`).join("\n")}`, "تشكيل النص");
+      const got = (extractJsonObject(raw) as { lines?: unknown[] } | null)?.lines ?? [];
+      chunk.forEach((l, i) => {
+        const v = typeof got[i] === "string" ? (got[i] as string).replace(/^\d+\.\s*/, "").trim() : "";
+        if (v && letters(v) === letters(l.say)) l.speak = v;
+      });
+    } catch { /* this chunk keeps its own vowels */ }
+  }
+  return out;
+}
+
 /* ------------------------------------------------------------------ long videos (YouTube, 3–12 min) */
+
+/** A place in one short line for the writer: its kind and what it shows. */
+function placeNote(b: { id: string; draw?: { kind: string; region?: string; prompt?: string; style?: string; time?: string; highlight?: { country: string }[]; cities?: { name: string }[] } }) {
+  const d = b.draw;
+  if (!d) return "";
+  if (d.kind === "custom") return `custom — ${(d.prompt ?? "").slice(0, 90)}`;
+  if (d.kind === "map") return `map ${d.region ?? ""} ${[...(d.highlight ?? []).map(h => h.country), ...(d.cities ?? []).map(c => c.name)].join(", ")}`.trim();
+  return [d.kind, d.style, d.time].filter(Boolean).join(" ");
+}
 
 type Backdrop = NonNullable<CinemaScript["backdrops"]>[number];
 export type Outline = { title: string; music?: string; grade?: string; chapters: { title: string; seconds: number; beats: string[] }[]; backdrops?: Backdrop[] };
@@ -239,10 +291,11 @@ Plan the places too — the studio paints them in code: "backdrops": about ${Mat
     const d = drawSpecSchema.safeParse(b?.draw);
     if (/^[a-z0-9-]{1,40}$/.test(String(b?.id)) && d.success && !backdrops.some(x => x.id === b.id)) backdrops.push({ id: b.id, draw: d.data });
   }
+  const used = new Map<string, number>();
   for (const [k, ch] of outline.chapters.entries()) {
     // A part already written in an interrupted run is kept as it is.
     const kept = o.resume?.[k];
-    if (kept?.length) { lines.push(...kept); await o.log?.(`✓ الجزء ${k + 1}/${outline.chapters.length}: ${ch.title} (محفوظ من قبل)`); continue; }
+    if (kept?.length) { for (const l of kept) for (const sh of l.shots) if (sh.src?.startsWith("draw:")) used.set(sh.src.slice(5), (used.get(sh.src.slice(5)) ?? 0) + 1); lines.push(...kept); await o.log?.(`✓ الجزء ${k + 1}/${outline.chapters.length}: ${ch.title} (محفوظ من قبل)`); continue; }
     const secs = Math.max(15, Math.round(ch.seconds || o.seconds / outline.chapters.length));
     const prev = lines.slice(-2).map(l => l.say).join(" ");
     const idea = `${o.idea}
@@ -251,9 +304,11 @@ THIS IS PART ${k + 1} OF ${outline.chapters.length} of the video "${outline.titl
 Part: ${k === 0 ? "the cold open (no chapter card)" : `chapter "${ch.title}" — its FIRST line carries "chapter":"${ch.title}"`}
 What it must say: ${ch.beats.join(" | ")}
 ${prev ? `The previous part ended with: "${prev}" — continue from there, no repetition.` : "This is the very beginning: hook in the first sentence."}
-${k === outline.chapters.length - 1 ? "This is the last part: land the payoff, then one line inviting the viewer to the next video." : "End on a line that makes the viewer want the next part."}${outline.backdrops?.length ? `
-Backdrops planned for the whole episode ("src":"draw:<id>") — use these; add a new one in "backdrops" only if no place fits:
-${backdrops.map(b => `${b.id}: ${JSON.stringify(b.draw)}`).join("\n")}` : ""}`;
+${k === outline.chapters.length - 1 ? "This is the last part: land the payoff, then one line inviting the viewer to the next video." : "End on a line that makes the viewer want the next part."}${backdrops.length ? `
+Places already in this episode ("src":"draw:<id>") and how often each was used — a place is used at most 3 times in the WHOLE episode:
+${backdrops.filter(b => (used.get(b.id) ?? 0) < 3).map(b => `${b.id} (${used.get(b.id) ?? 0}/3): ${placeNote(b)}`).join("\n")}${backdrops.some(b => (used.get(b.id) ?? 0) >= 3) ? `
+Used up (never again): ${backdrops.filter(b => (used.get(b.id) ?? 0) >= 3).map(b => b.id).join(", ")}` : ""}` : ""}
+This part needs about ${Math.max(3, Math.round(secs / 8))} NEW places of its own: add them to "backdrops" (custom places, maps with their cities and arrows, ready kinds) — the viewer must not see the same few rooms again and again.`;
     let part: CinemaScript;
     try {
       part = await writeCinemaScript({ ...o, idea, seconds: secs });
@@ -263,7 +318,9 @@ ${backdrops.map(b => `${b.id}: ${JSON.stringify(b.draw)}`).join("\n")}` : ""}`;
       try { part = await writeCinemaScript({ ...o, idea: `${idea}\nKeep every text field short.`, seconds: secs }); } catch { await o.log?.(`✗ الجزء ${k + 1} سقط: ${e instanceof Error ? e.message.slice(0, 120) : e}`); continue; }
     }
     if (k > 0 && part.lines[0] && !part.lines[0].chapter) part.lines[0].chapter = ch.title.slice(0, 60);
+    if (o.lang === "ar") part.lines = await vowelLines(part.lines, o.ask);
     lines.push(...part.lines);
+    for (const l of part.lines) for (const sh of l.shots) if (sh.src?.startsWith("draw:")) used.set(sh.src.slice(5), (used.get(sh.src.slice(5)) ?? 0) + 1);
     await o.onPart?.(k, part.lines);
     for (const b of part.backdrops ?? []) if (b.draw && !backdrops.some(x => x.id === b.id)) backdrops.push(b);
     await o.log?.(`✓ الجزء ${k + 1}/${outline.chapters.length}: ${ch.title} (${part.lines.length} جملة)`);
