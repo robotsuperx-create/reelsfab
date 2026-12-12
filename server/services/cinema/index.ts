@@ -351,7 +351,8 @@ async function archivalPhoto(want: { wiki?: string; query?: string }, dir: strin
       if (item) { const imp = await importStockPhoto(item, { query: want.query, userId }); return { ...(await assetToFile(imp.asset.url, dir, name)), credit: item.credit }; }
     } catch (e) { await log(`› صورة مجانية «${want.query}»: ${e instanceof Error ? e.message.slice(0, 80) : e}`); }
   }
-  const q = want.query ?? want.wiki;
+  // Openverse only for things and places: a person's name there brings back anyone's picture.
+  const q = want.query;
   if (q) {
     try {
       const ov = await openverseImage(q, "landscape", dir, name);
@@ -451,11 +452,11 @@ async function resolveNeeds(plan: ReturnType<typeof compileCinema>, dir: string,
           if (item) { const imp = await importStockPhoto(item, { query, userId }); got = await assetToFile(imp.asset.url, dir, name); credits.push(item.credit); }
         } catch (e) { await log(`› صورة مجانية «${n.query}»: ${e instanceof Error ? e.message.slice(0, 100) : e}`); }
       }
-      if (!got && (n.query || n.wiki)) {
+      if (!got && n.query) {
         try {
-          const ov = await openverseImage(n.query ?? n.wiki!, plan.h > plan.w ? "portrait" : "landscape", dir, name);
+          const ov = await openverseImage(n.query, plan.h > plan.w ? "portrait" : "landscape", dir, name);
           if (ov) { got = { file: ov.file, rel: ov.rel }; credits.push(ov.credit); }
-        } catch (e) { await log(`› Openverse «${n.query ?? n.wiki}»: ${e instanceof Error ? e.message.slice(0, 80) : e}`); }
+        } catch (e) { await log(`› Openverse «${n.query}»: ${e instanceof Error ? e.message.slice(0, 80) : e}`); }
       }
       if (!got) {
         if (type === "photo") { shot.type = "dark"; await log(`› لا صورة لـ «${n.wiki ?? n.query ?? "?"}» — مشهد داكن بدلها`); }

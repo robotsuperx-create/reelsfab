@@ -121,17 +121,28 @@ export async function importWikiImage(title: string, userId: number | null) {
   const props = "prop=pageimages|info&inprop=url&piprop=thumbnail|original&pithumbsize=1200&redirects=1&format=json&formatversion=2";
   const first = (j: Record<string, unknown> | null) => ((j?.query as { pages?: Page[] } | undefined)?.pages ?? []).find(p => !p.missing && p.thumbnail) ?? null;
   let page = first(await get(`https://en.wikipedia.org/w/api.php?action=query&${props}&titles=${encodeURIComponent(title)}`));
-  // The article has no free lead picture or another title: the best search results that have one, then the free files
-  // on Wikimedia Commons, then the Persian and Arabic Wikipedias (people of the region often have a picture there only).
-  if (!page) page = first(await get(`https://en.wikipedia.org/w/api.php?action=query&${props}&generator=search&gsrlimit=5&gsrsearch=${encodeURIComponent(title)}`));
+  // A search may only answer with a page about the same subject: a person's name must be in the title it returns
+  // (a search for a scientist must never come back with an agency's emblem from a related article).
+  const fold = (v: string) => v.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9 ]+/g, " ");
+  const want = fold(title).split(/\s+/).filter(w => w.length >= 3 && !["the", "and", "of"].includes(w));
+  const same = (got?: string) => { if (!got) return false; const g = fold(got); const hit = want.filter(w => g.includes(w)).length; return !want.length || hit >= Math.max(1, Math.ceil(want.length * 0.6)); };
+  const firstSame = (j: Record<string, unknown> | null) => ((j?.query as { pages?: Page[] } | undefined)?.pages ?? []).find(p => !p.missing && p.thumbnail && same(p.title)) ?? null;
+  if (!page) page = firstSame(await get(`https://en.wikipedia.org/w/api.php?action=query&${props}&generator=search&gsrlimit=5&gsrsearch=${encodeURIComponent(title)}`));
+  // The same article in Persian or Arabic (people of the region often have a free picture there only).
+  for (const lang of ["fa", "ar"]) {
+    if (page) break;
+    const ll = await get(`https://en.wikipedia.org/w/api.php?action=query&prop=langlinks&lllang=${lang}&redirects=1&titles=${encodeURIComponent(title)}&format=json&formatversion=2`);
+    const other = ((ll?.query as { pages?: { langlinks?: { title?: string }[] }[] } | undefined)?.pages ?? [])[0]?.langlinks?.[0]?.title;
+    if (other) page = first(await get(`https://${lang}.wikipedia.org/w/api.php?action=query&${props}&titles=${encodeURIComponent(other)}`));
+  }
+  // Free files on Wikimedia Commons whose name carries the subject's name.
   if (!page) {
-    type File = { title?: string; imageinfo?: { thumburl?: string; thumbwidth?: number; thumbheight?: number; url?: string; descriptionurl?: string; mime?: string }[] };
+    type File = { title?: string; imageinfo?: { thumburl?: string; thumbwidth?: number; thumbheight?: number; descriptionurl?: string; mime?: string }[] };
     const j = await get(`https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrnamespace=6&gsrlimit=8&gsrsearch=${encodeURIComponent(title)}&prop=imageinfo&iiprop=url|mime&iiurlwidth=1200&format=json&formatversion=2`);
-    const f = ((j?.query as { pages?: File[] } | undefined)?.pages ?? []).find(x => /image\/(jpeg|png|webp)/.test(x.imageinfo?.[0]?.mime ?? "") && x.imageinfo?.[0]?.thumburl);
+    const f = ((j?.query as { pages?: File[] } | undefined)?.pages ?? []).find(x => /image\/(jpeg|png|webp)/.test(x.imageinfo?.[0]?.mime ?? "") && x.imageinfo?.[0]?.thumburl && same(x.title));
     const ii = f?.imageinfo?.[0];
     if (f && ii?.thumburl) page = { title: f.title?.replace(/^File:/, "").replace(/\.[a-z]+$/i, ""), fullurl: ii.descriptionurl, thumbnail: { source: ii.thumburl, width: ii.thumbwidth ?? 0, height: ii.thumbheight ?? 0 } };
   }
-  for (const lang of ["fa", "ar"]) if (!page) page = first(await get(`https://${lang}.wikipedia.org/w/api.php?action=query&${props}&generator=search&gsrlimit=3&gsrsearch=${encodeURIComponent(title)}`));
   const src = page?.thumbnail?.source;
   if (!src) return null;
   const orig = page?.original;
