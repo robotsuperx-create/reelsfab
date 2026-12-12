@@ -1,0 +1,28 @@
+{
+ "title": "عيّنة اختبار: ستوكسنت واغتيال العلماء",
+ "music": "tense",
+ "grade": "cold",
+ "chapters": [
+  {
+   "title": "سلاحٌ بلا انفجار",
+   "seconds": 60,
+   "beats": [
+    "COLD OPEN as a scene: in 2010 computer engineers find a strange program on machines in Iran; inside it, code aimed at one thing only: the centrifuges of Natanz. It was named Stuxnet.",
+    "Show on a map where Natanz is (with Tehran and Fordow), and where the program was blamed on: reports in the American press in 2012 said it was a joint American–Israeli operation; Iran accused the United States and Israel. Use the words of the reports («ذكرت تقارير»), no invented details.",
+    "LESSON at the blackboard (the channel's signature): what uranium enrichment means, step by step — natural uranium has about 0.7% of the uranium-235 that splits; power reactors need about 3 to 5%; a research reactor uses up to 20%; Iran reached 60% in 2021; a weapon needs about 90%. The board's title is the question; one line per level; the 90% in a box. Then one sentence about what the board shows before moving on."
+   ]
+  },
+  {
+   "title": "رجالُ المشروع",
+   "seconds": 60,
+   "beats": [
+    "The scientists killed in Tehran, each shown with his real photo the first time he is named: Masoud Alimohammadi (January 2010, a bomb on a motorcycle near his home), Majid Shahriari (November 2010, a bomb attached to his car), Mostafa Ahmadi Roshan (January 2012, a magnetic bomb on his car).",
+    "Iran accused Israel of the killings; Israel neither confirmed nor denied.",
+    "Mohsen Fakhrizadeh, the head of the programme, killed near Tehran in November 2020 — Iran said the attack used a remote-controlled machine gun. End on the question that leads to the next chapter: how did Iran answer?"
+   ]
+  }
+ ],
+ "backdrops": [
+  {"id": "board", "draw": {"kind": "classroom"}}
+ ]
+}
