@@ -229,6 +229,9 @@ importers:
       recharts:
         specifier: ^2.15.2
         version: 2.15.4(react-dom@19.2.1(react@19.2.1))(react@19.2.1)
+      roughjs:
+        specifier: 4.6.6
+        version: 4.6.6
       sonner:
         specifier: ^2.0.7
         version: 2.0.7(react-dom@19.2.1(react@19.2.1))(react@19.2.1)
@@ -253,6 +256,9 @@ importers:
       vaul:
         specifier: ^1.1.2
         version: 1.1.2(@types/react-dom@19.2.1(@types/react@19.2.1))(@types/react@19.2.1)(react-dom@19.2.1(react@19.2.1))(react@19.2.1)
+      vivus:
+        specifier: 0.4.6
+        version: 0.4.6
       world-atlas:
         specifier: 2.0.2
         version: 2.0.2
@@ -4736,6 +4742,9 @@ packages:
         optional: true
       jsdom:
         optional: true
+
+  vivus@0.4.6:
+    resolution: {integrity: sha512-q6cDPTGqw/bq9sKF2h2T6GJ9PlwAFncHq7MdaK95WTSyd/7gz//UHTZbJ3B+r8f7AhcISPTC3sv9+u65BmmFbw==}
 
   vscode-jsonrpc@8.2.0:
     resolution: {integrity: sha512-C+r0eKJUIfiDIfwJhria30+TYWPtuHJXHtI7J0YlOmKAo7ogxP20T0zxB7HZQIFhIyvoBPwWskjxrvAtfjyZfA==}
@@ -9830,6 +9839,8 @@ snapshots:
       - sugarss
       - supports-color
       - terser
+
+  vivus@0.4.6: {}
 
   vscode-jsonrpc@8.2.0: {}
 

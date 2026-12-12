@@ -17,6 +17,10 @@ export const CINEMA_LIBS: Record<string, string> = {
   "postprocessing.js": "postprocessing/build/index.js",
   "topojson-client.min.js": "topojson-client/dist/topojson-client.min.js",
   "countries-50m.json": "world-atlas/countries-50m.json",
+  // Motion: GSAP timelines (kinetic words, seeked per frame), Rough.js hand-drawn strokes, Vivus stroke-by-stroke drawing.
+  "gsap.min.js": "gsap/dist/gsap.min.js",
+  "rough.js": "roughjs/bundled/rough.js",
+  "vivus.min.js": "vivus/dist/vivus.min.js",
 };
 const TYPES: Record<string, string> = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".json": "application/json", ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".webp": "image/webp", ".svg": "image/svg+xml", ".woff2": "font/woff2" };
 

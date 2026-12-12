@@ -8,7 +8,8 @@ import { SR, limit, mixInto, stereo, toWav, type Stereo } from "./dsp";
 import { music, MOODS, type Mood } from "./music";
 import { makeSfx, SFX_NAMES, type SfxName } from "./sfx";
 
-export type Cue = { t: number; name: SfxName; gain?: number; dur?: number; v?: number };
+/** "hush" is no sound: a moment of silence where the music sinks for `dur` seconds. */
+export type Cue = { t: number; name: SfxName | "hush"; gain?: number; dur?: number; v?: number };
 
 /** What a kit page reports (window.__cvSound). */
 export type PageSound = { mood?: string; sfx?: boolean; music?: boolean; cues?: unknown[] };
@@ -93,6 +94,15 @@ export async function designSoundtrack(o: SoundtrackOptions): Promise<{ wav: Buf
     // Ducking: the bed dips under big hits so they land.
     const duck = new Float32Array(Math.ceil(D * 100) + 1).fill(1);
     for (const c of o.cues) {
+      if (c.name === "hush") {
+        // The music sinks into the silence (0.6 s down, back up over 0.8 s after it).
+        const a = c.t, b = c.t + (c.dur ?? 2);
+        for (let k = Math.max(0, Math.floor((a - 0.6) * 100)); k < duck.length && k / 100 <= b + 0.8; k++) {
+          const tt = k / 100, shape = Math.max(0, Math.min(1, (tt - (a - 0.6)) / 0.6, (b + 0.8 - tt) / 0.8));
+          duck[k] = Math.min(duck[k], 1 - 0.65 * shape);
+        }
+        continue;
+      }
       const depth = DUCKERS[c.name];
       if (!depth) continue;
       for (let k = 0; k < duck.length; k++) {
@@ -112,6 +122,7 @@ export async function designSoundtrack(o: SoundtrackOptions): Promise<{ wav: Buf
   }
   const cache = new Map<string, ReturnType<typeof makeSfx>>();
   o.cues.forEach((c, i) => {
+    if (c.name === "hush") return;
     const v = Math.round((c.v ?? 0) * 8) / 8;
     const key = `${c.name}|${v}|${c.name === "count" ? (c.dur ?? 1).toFixed(1) : ""}|${c.name === "whoosh" || c.name === "pop" ? i % 3 : 0}`;
     let s = cache.get(key);

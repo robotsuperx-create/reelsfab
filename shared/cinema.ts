@@ -62,8 +62,10 @@ export const FIGURE_MOODS = ["neutral", "happy", "laugh", "angry", "sad", "worri
 export const FIGURE_MARKS = ["sweat", "anger", "question", "exclaim", "idea", "hearts", "stars", "sparkle", "tears", "zzz"] as const;
 export const FIGURE_LOOKS = ["viewer", "left", "right", "up", "down"] as const;
 export const FIGURE_WEAR = ["none", "shemagh", "ghutra", "turban", "helmet", "cap", "suit", "glasses", "scarf", "turban-black", "turban-green"] as const;
-export const SCENE_FX = ["none", "smoke", "fire", "dust", "rain", "glow", "sparks", "snow"] as const;
-export const CINEMA_TEXT_STYLES = ["slam", "show", "kicker", "counter", "stamp", "caption"] as const;
+/** Living air over any shot: the scene kinds, plus ash falling after a strike, embers rising, and papers flying. */
+export const SCENE_FX = ["none", "smoke", "fire", "dust", "rain", "glow", "sparks", "snow", "ash", "embers", "papers"] as const;
+/** kinetic: the phrase builds word by word as the narrator says each word, the newest word lit and larger. */
+export const CINEMA_TEXT_STYLES = ["slam", "show", "kicker", "counter", "stamp", "caption", "kinetic"] as const;
 export const CINEMA_MUSIC = ["epic", "tense", "calm", "upbeat", "tech", "playful"] as const;
 /** Free neural voices (Microsoft Edge) — documentary male first. */
 export const CINEMA_VOICES = [
@@ -90,7 +92,8 @@ const shotSchema = z.object({
    * board stays until every line has been written and read.
    */
   lesson: z.boolean().optional(),
-  transition: z.enum(["flash", "fade", "cut", "dissolve"]).optional(),
+  /** ink: the old picture drowns in a spreading ink blot and the new one is born out of it (chapter turns, big jumps). */
+  transition: z.enum(["flash", "fade", "cut", "dissolve", "ink"]).optional(),
   // globe
   country: z.string().trim().max(60).optional(),
   dive: z.boolean().optional(),
@@ -122,6 +125,9 @@ const shotSchema = z.object({
   stampAt: word,
   redact: z.array(z.number().int().min(0).max(6)).max(7).optional(),
   redactAt: word,
+  /** document: the archive paper's key line (0-based) that a red pen circles and underlines, on `markAt`. */
+  mark: z.number().int().min(0).max(7).optional(),
+  markAt: word,
   // timeline
   events: z.array(z.object({ date: z.string().trim().max(30), label: z.string().trim().max(60), at: word })).max(6).optional(),
   // bars: a ranked comparison; each bar grows (and its value counts up) on its own cue word
@@ -248,6 +254,10 @@ export const cinemaScriptSchema = z.object({
     /** Opens a new chapter of a long video: a chapter card shows this title on the line's first word. */
     chapter: z.string().trim().max(60).optional(),
     pause: z.number().min(0).max(2).optional(),
+    /** A moment of silence after this line (seconds): no voice, the music sinks, the picture stays — after a heavy moment. */
+    silence: z.number().min(1).max(3).optional(),
+    /** The story's year from this line on (the thin year bar at the top of the screen follows it). */
+    year: z.number().int().min(-3000).max(2100).optional(),
     shots: z.array(shotSchema).max(3).default([]),
     texts: z.array(textSchema).max(6).default([]),
     /** Lines the teacher writes on the board of the current lesson shot, each starting on its word. */
@@ -300,6 +310,10 @@ export type CompiledPlan = {
   subs?: { a: number; b: number; text: string }[];
   /** Short Arabic country names for maps painted in code. */
   countryNames?: Record<string, string>;
+  /** The story's years over time: the thin year bar at the top follows them. */
+  era?: { from: number; to: number; marks: { t: number; y: number }[] };
+  /** Moments of silence (no voice, the music sinks). */
+  hush?: { t: number; dur: number }[];
   /** Shots whose pictures/countries the server must resolve (index into shots). */
   needs: { shot: number; src?: string; photos?: { wiki?: string; query?: string }[]; wiki?: string; query?: string; cutout?: boolean; country?: string; arcsFrom?: string[]; highlight?: { country: string; color: string }[]; barCountries?: string[] }[];
 };
@@ -319,7 +333,8 @@ export function compileCinema(script: CinemaScript, timings: LineTiming[], opts?
     return q ? q.countdown ?? 5 : 0;
   };
   script.lines.forEach((line, i) => {
-    if (i > 0) t += quizGap(i - 1) ? quizGap(i - 1) + 0.25 : line.pause ?? gap;
+    const hushed = i > 0 ? script.lines[i - 1].silence : undefined;
+    if (i > 0) t += quizGap(i - 1) ? quizGap(i - 1) + 0.25 : hushed ? Math.max(hushed, line.pause ?? 0) : line.pause ?? gap;
     lineStarts.push(t);
     const tm = timings[i];
     const last = tm.words[tm.words.length - 1];
@@ -347,8 +362,16 @@ export function compileCinema(script: CinemaScript, timings: LineTiming[], opts?
   let quizNo = 0;
   let lesson: Record<string, unknown> | null = null;
   const quizTotal = script.lines.filter(l => l.shots.some(s => s.type === "quiz")).length;
+  const years: { t: number; y: number }[] = [];
+  const hush: { t: number; dur: number }[] = [];
   script.lines.forEach((line, i) => {
     const ls = lineStarts[i];
+    if (line.year != null && years[years.length - 1]?.y !== line.year) years.push({ t: +ls.toFixed(3), y: line.year });
+    if (line.silence && i + 1 < script.lines.length) {
+      const h = { t: +(lineEnds[i] + 0.05).toFixed(3), dur: line.silence };
+      hush.push(h);
+      cues.push({ t: h.t, name: "hush", dur: h.dur });
+    }
     line.shots.forEach((s, k) => {
       const start = k === 0 && !s.at ? (i === 0 ? 0 : ls - 0.15) : at(i, s.at, ls);
       const shot: Record<string, unknown> = { type: s.type, start, transition: s.transition ?? (s.type === "photo" || s.type === "flag" ? "flash" : "fade") };
@@ -360,7 +383,9 @@ export function compileCinema(script: CinemaScript, timings: LineTiming[], opts?
       if (s.shatterAt) shot.shatterAt = at(i, s.shatterAt, ls + 1);
       if (s.fillAt) shot.fillAt = at(i, s.fillAt, lineEnds[i] - 0.6);
       if (s.tint) shot.tint = s.tint;
-      for (const k of ["masthead", "headline", "sub", "date", "title", "lines", "stamp", "redact"] as const) if (s[k] !== undefined) shot[k] = s[k];
+      if (s.fx && s.fx !== "none") shot.fx = s.fx;
+      for (const k of ["masthead", "headline", "sub", "date", "title", "lines", "stamp", "redact", "mark"] as const) if (s[k] !== undefined) shot[k] = s[k];
+      if (s.type === "document" && s.mark != null) shot.markAt = at(i, s.markAt, start + 2);
       if (s.highlightAt) shot.highlightAt = at(i, s.highlightAt, start + 1.2);
       if (s.stampAt) shot.stampAt = at(i, s.stampAt, start + 1.5);
       if (s.redactAt) shot.redactAt = at(i, s.redactAt, start + 1.8);
@@ -407,7 +432,6 @@ export function compileCinema(script: CinemaScript, timings: LineTiming[], opts?
         shot.transition = s.transition ?? "dissolve";
         shot.frame = s.frame ?? { x: 0.5, y: 0.5, zoom: 1 };
         if (s.lesson) { shot.lesson = true; shot.board = []; shot.frame = { x: 0.5, y: 0.5, zoom: 1 }; }
-        if (s.fx) shot.fx = s.fx;
         // Characters and signs: each may enter on its own word; a speech bubble opens on its word.
         const end = i + 1 < lineStarts.length ? lineStarts[i + 1] + 1 : start + 60;
         const lineWords = timings[i].words.map(w => [+(lineStarts[i] + w.s).toFixed(3), +(lineStarts[i] + w.s + Math.max(0.12, w.d * 0.92)).toFixed(3)] as [number, number]).filter(([a, b]) => b > start && a < end);
@@ -441,8 +465,12 @@ export function compileCinema(script: CinemaScript, timings: LineTiming[], opts?
         if (s.photos?.length) shot.need = { photos: s.photos.map(p => ({ wiki: p.wiki, query: p.query })) };
       } else if (s.type === "scene") shot.need = { src: s.src, ...(s.photos?.length ? { photos: s.photos.map(p => ({ wiki: p.wiki, query: p.query })) } : {}) };
       if (s.type === "bars" && s.bars?.some(b => b.country)) shot.need = { barCountries: s.bars.map(b => b.country ?? "") };
+      // A new chapter turns the page in ink unless the line asks for another transition.
+      if (k === 0 && i > 0 && line.chapter && !s.transition && s.type !== "quiz") shot.transition = "ink";
       shots.push(shot);
       cues.push({ t: start, name: shot.transition === "flash" ? "whoosh" : "whoosh-soft", gain: 0.8 });
+      if (shot.transition === "ink") cues.push({ t: Math.max(0, start - 0.4), name: "swell", gain: 0.5, dur: 0.7 });
+      if (shot.markAt != null) cues.push({ t: shot.markAt as number, name: "chalk", gain: 0.4, dur: 0.9 });
       if (s.type === "globe" && s.dive) cues.push({ t: start, name: "swell", gain: 0.7, dur: 3.2 });
       if (shot.arcsAt != null) cues.push({ t: shot.arcsAt as number, name: "riser", gain: 0.55, dur: 2 });
       if (shot.pulseAt != null) cues.push({ t: shot.pulseAt as number, name: "impact", gain: 0.9 });
@@ -512,6 +540,20 @@ export function compileCinema(script: CinemaScript, timings: LineTiming[], opts?
       const text: Record<string, unknown> = { text: x.text, style: x.style, at: start, until: Math.max(start + 0.6, until) };
       for (const k of ["color", "pos", "size", "from", "to", "prefix", "suffix", "flash"] as const) if (x[k] !== undefined) text[k] = x[k];
       if (x.style === "counter" && text.to === undefined) text.to = Number(x.text.replace(/[^\d.]/g, "")) || 0;
+      if (x.style === "kinetic") {
+        // Each word of the phrase lands when the narrator says it (in order); words the line does not say follow on.
+        const said = timings[i].words.map(w => w.w);
+        let from = 0, last = start - 0.3;
+        text.words = x.text.split(/\s+/).filter(Boolean).map(w => {
+          const k = findWord(said, w, from);
+          const tt = k >= 0 ? Math.max(lineStarts[i] + timings[i].words[k].s, last + 0.12) : last + 0.3;
+          if (k >= 0) from = k + 1;
+          last = tt;
+          return { w, at: +Math.max(start, tt).toFixed(3) };
+        });
+        for (const w of text.words as { at: number }[]) cues.push({ t: w.at, name: "pop", gain: 0.22 });
+        text.until = Math.max(text.until as number, (text.words as { at: number }[]).at(-1)!.at + 1.4);
+      }
       if (x.strikeAt) text.strikeAt = at(i, x.strikeAt, start + 1);
       texts.push(text);
       if (x.style === "slam") cues.push({ t: start, name: x.flash ? "impact" : "hit", gain: x.flash ? 1.3 : 0.9 });
@@ -581,7 +623,8 @@ export function compileCinema(script: CinemaScript, timings: LineTiming[], opts?
     if (s.need) needs.push({ shot: k, ...(s.need as object) });
     delete s.need;
   });
-  return { w, h, duration, lang: script.lang, grade: script.grade, look: script.look, lineStarts, shots, texts, cues: cues.filter(c => c.t >= 0 && c.t < duration).sort((a, b) => a.t - b.t), needs, ...(subs ? { subs } : {}) };
+  const era = new Set(years.map(y => y.y)).size >= 2 ? { from: Math.min(...years.map(y => y.y)), to: Math.max(...years.map(y => y.y)), marks: years } : undefined;
+  return { w, h, duration, lang: script.lang, grade: script.grade, look: script.look, lineStarts, shots, texts, cues: cues.filter(c => c.t >= 0 && c.t < duration).sort((a, b) => a.t - b.t), needs, ...(subs ? { subs } : {}), ...(era ? { era } : {}), ...(hush.length ? { hush } : {}) };
 }
 
 /**
@@ -644,12 +687,14 @@ export function estimateTiming(say: string): LineTiming {
  * The sound-effect cues of an already compiled plan (its shots and texts carry their own times) — the same cues
  * compileCinema makes, for finishing a job whose voice timings were not kept.
  */
-export function cuesOfPlan(page: { shots: Record<string, unknown>[]; texts: Record<string, unknown>[] }): CompiledPlan["cues"] {
+export function cuesOfPlan(page: { shots: Record<string, unknown>[]; texts: Record<string, unknown>[]; hush?: { t: number; dur: number }[] }): CompiledPlan["cues"] {
   const cues: CompiledPlan["cues"] = [];
   const num = (v: unknown) => (typeof v === "number" ? v : null);
   for (const shot of page.shots) {
     const start = shot.start as number;
     cues.push({ t: start, name: shot.transition === "flash" ? "whoosh" : "whoosh-soft", gain: 0.8 });
+    if (shot.transition === "ink") cues.push({ t: Math.max(0, start - 0.4), name: "swell", gain: 0.5, dur: 0.7 });
+    if (num(shot.markAt) != null) cues.push({ t: shot.markAt as number, name: "chalk", gain: 0.4, dur: 0.9 });
     if (shot.type === "globe" && shot.dive) cues.push({ t: start, name: "swell", gain: 0.7, dur: 3.2 });
     if (num(shot.arcsAt) != null) cues.push({ t: shot.arcsAt as number, name: "riser", gain: 0.55, dur: 2 });
     if (num(shot.pulseAt) != null) cues.push({ t: shot.pulseAt as number, name: "impact", gain: 0.9 });
@@ -676,5 +721,7 @@ export function cuesOfPlan(page: { shots: Record<string, unknown>[]; texts: Reco
     if (shot.type === "line") cues.push({ t: start + 0.3, name: "riser", gain: 0.45, dur: Math.max(1, ((shot.endAt as number) ?? start + 2) - start - 0.3) });
   }
   for (const x of page.texts) if (x.style === "kicker" && /^\d\d — /.test(String(x.text))) cues.push({ t: +((x.at as number) - 0.05).toFixed(3), name: "whoosh", gain: 0.6 });
+  for (const x of page.texts) for (const w of (x.words as { at: number }[] | undefined) ?? []) cues.push({ t: w.at, name: "pop", gain: 0.22 });
+  for (const h of page.hush ?? []) cues.push({ t: h.t, name: "hush", dur: h.dur });
   return cues.sort((a, b) => a.t - b.t);
 }

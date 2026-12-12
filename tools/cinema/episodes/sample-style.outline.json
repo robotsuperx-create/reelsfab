@@ -1,0 +1,29 @@
+{
+ "title": "عيّنة الأسلوب: ستوكسنت واغتيال العلماء",
+ "music": "tense",
+ "grade": "cold",
+ "chapters": [
+  {
+   "title": "سلاحٌ بلا انفجار",
+   "seconds": 60,
+   "beats": [
+    "COLD OPEN as a scene (year 2010): computer engineers find a strange program on machines in Iran; inside it, code aimed at one thing only: the centrifuges of Natanz. It was named Stuxnet. Put the key phrase on screen as a kinetic text.",
+    "Show on a map where Natanz is (with Tehran and Fordow). Then an archive paper (document shot with a red-pen mark on its key line): reports in the American press in 2012 said it was a joint American–Israeli operation; Iran accused the United States and Israel. Use the words of the reports («ذكرت تقارير»), no invented details.",
+    "Reports said about a thousand centrifuges at Natanz were taken out of service around 2009–2010: show the number as a counter.",
+    "LESSON at the blackboard: what uranium enrichment means — natural uranium has about 0.7% uranium-235; power reactors need about 3 to 5%; research reactors up to 20%; Iran reached 60% in 2021; a weapon needs about 90%. Title = the question, one line per level, the 90% in a box, then one sentence about the board."
+   ]
+  },
+  {
+   "title": "رجالُ المشروع",
+   "seconds": 60,
+   "beats": [
+    "The scientists killed in Tehran, each with his real photo the first time he is named, each line with its year: Masoud Alimohammadi (January 2010, a bomb on a motorcycle near his home), Majid Shahriari (November 2010, a bomb attached to his car), Mostafa Ahmadi Roshan (January 2012, a magnetic bomb on his car). Ash falls over the scene of the last attack.",
+    "Iran accused Israel of the killings; Israel neither confirmed nor denied.",
+    "Mohsen Fakhrizadeh, the head of the programme, killed near Tehran in November 2020 — Iran said the attack used a remote-controlled machine gun. A moment of silence after this line. End on the question that leads on: how did Iran answer?"
+   ]
+  }
+ ],
+ "backdrops": [
+  {"id": "board", "draw": {"kind": "classroom"}}
+ ]
+}

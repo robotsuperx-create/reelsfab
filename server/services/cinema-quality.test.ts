@@ -291,3 +291,57 @@ describe("episode length rule", () => {
     expect(splitOutline({ title: "قصيرة", chapters: chapters.slice(0, 2) })).toHaveLength(1);
   });
 });
+
+import { designSoundtrack } from "../worker/sound/soundtrack";
+describe("house style: archive paper, kinetic words, ink, year bar, silence, living air", () => {
+  const style = () => cinemaScriptSchema.parse({
+    title: "s", format: "16:9", lang: "ar", look: "illustrated",
+    backdrops: [{ id: "lab", draw: { kind: "lab" } }, { id: "city", draw: { kind: "city" } }],
+    lines: [
+      { say: "في عام ألفين وعشرة كانت أجهزة الطرد تدور بلا توقف", year: 2010, shots: [{ type: "scene", src: "draw:lab", fx: "embers" }], texts: [{ text: "أجهزة الطرد تدور", style: "kinetic" }] },
+      { say: "ثم وصلت وثيقة سرية تقول إن الهجوم جاء من الداخل", year: 2011, silence: 2, shots: [{ type: "document", title: "سري", lines: ["تقرير", "الفيروس", "الهجوم جاء من الداخل"], mark: 2, markAt: "الهجوم", fx: "ash" }] },
+      { say: "وفي عام ألفين واثني عشر عاد البرنامج أقوى", chapter: "العودة", year: 2012, shots: [{ type: "scene", src: "draw:city" }], texts: [{ text: "1000", style: "counter", to: 1000 }] },
+    ],
+  });
+  it("times the red pen, the kinetic words, the ink page turn, the years and the silence", () => {
+    const s = style(), timings = s.lines.map(l => estimateTiming(l.say));
+    const plan = compileCinema(s, timings);
+    const doc = plan.shots.find(x => x.type === "document")!;
+    expect(doc.mark).toBe(2);
+    expect(doc.fx).toBe("ash");
+    expect(doc.markAt).toBeCloseTo(plan.lineStarts[1] + timings[1].words[6].s, 3);
+    expect(plan.shots.find(x => x.type === "scene" && x.fx === "embers")).toBeTruthy();
+    expect(plan.shots.at(-1)!.transition).toBe("ink");
+    const kin = plan.texts.find(x => x.style === "kinetic")!;
+    const words = kin.words as { w: string; at: number }[];
+    expect(words.map(w => w.w)).toEqual(["أجهزة", "الطرد", "تدور"]);
+    expect(words[0].at).toBeCloseTo(plan.lineStarts[0] + timings[0].words[5].s, 3);
+    for (let k = 1; k < words.length; k++) expect(words[k].at).toBeGreaterThan(words[k - 1].at);
+    expect(plan.era).toEqual({ from: 2010, to: 2012, marks: [2010, 2011, 2012].map((y, k) => ({ t: +plan.lineStarts[k].toFixed(3), y })) });
+    // Two seconds of silence after the document line, and the music told to sink there.
+    const end1 = plan.lineStarts[1] + timings[1].words.at(-1)!.s + timings[1].words.at(-1)!.d;
+    expect(plan.lineStarts[2] - end1).toBeGreaterThanOrEqual(2 - 1e-6);
+    expect(plan.hush).toEqual([{ t: +(end1 + 0.05).toFixed(3), dur: 2 }]);
+    expect(plan.cues.some(c => c.name === "hush" && c.dur === 2)).toBe(true);
+    expect(plan.cues.some(c => c.name === "chalk" && Math.abs(c.t - (doc.markAt as number)) < 1e-6)).toBe(true);
+  });
+  it("flags plain texts in the illustrated show, a kinetic phrase the line never says, and a mark off the paper", () => {
+    const s = style();
+    s.lines[0].texts.push({ text: "عنوان", style: "slam" } as never);
+    s.lines[2].texts.push({ text: "كلمات غير موجودة هنا", style: "kinetic" } as never);
+    (s.lines[1].shots[0] as { mark?: number }).mark = 5;
+    const p = scriptProblems(s, 20, "story");
+    expect(p.some(x => x.includes('only "kinetic"'))).toBe(true);
+    expect(p.some(x => x.includes("must be words the line says"))).toBe(true);
+    expect(p.some(x => x.includes('"mark" 5'))).toBe(true);
+  });
+  it("sinks the music into a silence", async () => {
+    const rms = (a: Float32Array, from: number, to: number) => { let v = 0; for (let i = from; i < to; i++) v += a[i] * a[i]; return Math.sqrt(v / Math.max(1, to - from)); };
+    const loud = await designSoundtrack({ durationSec: 8, cues: [], mood: "tense", seed: 3 });
+    const hushed = await designSoundtrack({ durationSec: 8, cues: [{ t: 3, name: "hush", dur: 2 }], mood: "tense", seed: 3 });
+    const pcm = (b: Buffer) => { const d = new Int16Array(b.buffer, b.byteOffset + 44, (b.length - 44) / 2); const l = new Float32Array(d.length / 2); for (let i = 0; i < l.length; i++) l[i] = d[i * 2] / 32768; return l; };
+    const a = pcm(loud.wav), b = pcm(hushed.wav), SR = 48000;
+    expect(rms(b, 3.5 * SR, 4.8 * SR)).toBeLessThan(rms(a, 3.5 * SR, 4.8 * SR) * 0.5);
+    expect(rms(b, 6.5 * SR, 7.5 * SR)).toBeGreaterThan(rms(a, 6.5 * SR, 7.5 * SR) * 0.9);
+  });
+});

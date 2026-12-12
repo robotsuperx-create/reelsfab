@@ -53,8 +53,8 @@ function viewOf(s, t) {
   return { sx: cx - vw / 2, sy: cy - vh / 2, sw: vw, sh: vh, k };
 }
 
-/* ------------------------------------------------------------------ air: smoke, dust, fire, rain… */
-function drawAir(ctx, s, t) {
+/* ------------------------------------------------------------------ air: smoke, dust, fire, rain, ash, embers, papers */
+export function drawAir(ctx, s, t) {
   const fx = s.fx;
   if (!fx || fx === "none") return;
   const r = rng(99 + (s.i || 0) * 13), lt = t - s.start;
@@ -104,6 +104,54 @@ function drawAir(ctx, s, t) {
       const x0 = r() * W * 1.2, sp = 900 + r() * 500, ph = r() * 10;
       const y = ((lt * sp * U + ph * 200) % (H + 100)) - 50, x = x0 - y * 0.18;
       ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - 9 * U, y + 38 * U); ctx.stroke();
+    }
+  }
+  if (fx === "ash") {
+    // Ash after a strike: grey flakes tumbling down, a few still glowing.
+    for (let i = 0; i < 130; i++) {
+      const x0 = r() * W, sp = 22 + r() * 46, ph = r() * 40, sz = (2.2 + r() * 4.5) * U, hot = r() < 0.12, spin = (r() - 0.5) * 4;
+      const y = ((lt * sp * U + ph * 50) % (H + 60)) - 30, x = x0 + Math.sin(lt * 0.7 + i * 1.3) * 34 * U + lt * 6 * U;
+      ctx.save(); ctx.translate(x % W, y); ctx.rotate(lt * spin + i);
+      ctx.scale(1, 0.35 + 0.65 * Math.abs(Math.sin(lt * 1.6 + i)));
+      if (hot) { ctx.globalCompositeOperation = "screen"; ctx.fillStyle = `rgba(255,${120 + ((i * 37) % 80)},50,${0.55 + 0.35 * Math.sin(lt * 7 + i)})`; }
+      else { ctx.globalCompositeOperation = "source-over"; ctx.fillStyle = `rgba(${150 + ((i * 13) % 60)},${146 + ((i * 13) % 56)},${140 + ((i * 13) % 50)},${0.45 + 0.3 * r()})`; }
+      ctx.beginPath(); ctx.moveTo(-sz, -sz * 0.4); ctx.lineTo(sz * 0.3, -sz); ctx.lineTo(sz, sz * 0.2); ctx.lineTo(-sz * 0.2, sz * 0.8); ctx.closePath(); ctx.fill();
+      ctx.restore();
+    }
+  }
+  if (fx === "embers") {
+    // Embers rising from below, flickering, each with a short glowing tail.
+    ctx.globalCompositeOperation = "screen";
+    const g = ctx.createLinearGradient(0, H, 0, H * 0.6);
+    g.addColorStop(0, `rgba(255,110,30,${0.16 + 0.04 * Math.sin(lt * 6)})`); g.addColorStop(1, "rgba(255,110,30,0)");
+    ctx.fillStyle = g; ctx.fillRect(0, H * 0.6, W, H * 0.4);
+    for (let i = 0; i < 110; i++) {
+      const x0 = r() * W, sp = 60 + r() * 150, ph = r() * 30, sz = (1.4 + r() * 3) * U;
+      const y = H + 20 - ((lt * sp * U + ph * 60) % (H * 1.05)), x = x0 + Math.sin(lt * 1.8 + i) * 26 * U;
+      const a = (0.35 + 0.5 * r()) * (0.6 + 0.4 * Math.sin(lt * 11 + i * 2.1)) * clamp(y / (H * 0.25));
+      ctx.strokeStyle = `rgba(255,${130 + ((i * 29) % 90)},60,${a * 0.5})`; ctx.lineWidth = sz * 0.8;
+      ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - Math.cos(lt * 1.8 + i) * 5 * U, y + sp * 0.08 * U); ctx.stroke();
+      ctx.fillStyle = `rgba(255,${170 + ((i * 29) % 80)},90,${a})`;
+      ctx.beginPath(); ctx.arc(x, y, sz, 0, 6.283); ctx.fill();
+    }
+  }
+  if (fx === "papers") {
+    // Loose sheets blown across the frame, turning over as they fly.
+    for (let i = 0; i < 9; i++) {
+      const period = 5 + r() * 4, ph = r() * period, dir = r() < 0.5 ? 1 : -1, y0 = H * (0.1 + r() * 0.7), sw = (70 + r() * 60) * U;
+      const q = ((lt + ph) % period) / period;
+      const x = dir > 0 ? lerp(-sw * 2, W + sw * 2, q) : lerp(W + sw * 2, -sw * 2, q);
+      const y = y0 + Math.sin(q * 6.283 * 1.5 + i) * 60 * U + q * 120 * U;
+      ctx.save(); ctx.globalCompositeOperation = "source-over";
+      ctx.translate(x, y); ctx.rotate(Math.sin(q * 9 + i) * 0.7 + dir * q * 1.4);
+      const flip = Math.cos(q * 6.283 * 2 + i);
+      ctx.scale(Math.max(0.08, Math.abs(flip)), 1);
+      ctx.shadowColor = "rgba(0,0,0,.35)"; ctx.shadowBlur = 14 * U; ctx.shadowOffsetY = 8 * U;
+      ctx.fillStyle = flip > 0 ? "#efe6d0" : "#d9cdb0";
+      ctx.fillRect(-sw / 2, -sw * 0.65, sw, sw * 1.3);
+      ctx.shadowColor = "transparent";
+      if (flip > 0) { ctx.fillStyle = "rgba(27,23,18,.35)"; for (let k = 0; k < 7; k++) ctx.fillRect(-sw * 0.38, -sw * 0.5 + k * sw * 0.15, sw * (0.5 + ((k * 7 + i) % 4) * 0.08), 2.4 * U); }
+      ctx.restore();
     }
   }
   if (fx === "snow") {

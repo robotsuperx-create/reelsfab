@@ -7,7 +7,7 @@
  * Finish: bloom + chromatic aberration on the 3D, film grain, dust, light leaks, vignette, camera shake.
  */
 import * as THREE from "three";
-import { initScenes, drawScene, setSceneGeo } from "./scene.js";
+import { initScenes, drawScene, setSceneGeo, drawAir } from "./scene.js";
 import { BloomEffect, ChromaticAberrationEffect, EffectComposer, EffectPass, RenderPass } from "postprocessing";
 
 const plan = await fetch("/plan.json").then(r => r.json());
@@ -33,7 +33,8 @@ stage.style.width = W + "px";
 stage.style.height = H + "px";
 document.body.style.width = W + "px";
 document.body.style.height = H + "px";
-for (const id of ["gl", "fx", "scene", "grain"]) { const c = $(id); c.style.width = W + "px"; c.style.height = H + "px"; }
+for (const id of ["gl", "fx", "scene", "grain", "air", "hud", "ink"]) { const c = $(id); c.style.width = W + "px"; c.style.height = H + "px"; }
+for (const id of ["air", "hud", "ink"]) { $(id).width = W; $(id).height = H; }
 $("gl").width = W; $("gl").height = H;
 $("fx").width = W; $("fx").height = H;
 $("scene").width = W; $("scene").height = H;
@@ -418,6 +419,22 @@ for (const s of shots) {
     s.el = el;
     s.lns = [...el.querySelectorAll(".ln")].map(l => ({ l, tx: l.querySelector(".tx"), bar: l.querySelector(".bar") }));
     s.seal = el.querySelector(".seal");
+    // The archive paper's key line: a red pen circles it and underlines it (Rough.js strokes, drawn by Vivus).
+    const key = s.mark != null ? s.lns[s.mark] : null;
+    if (key && window.rough && window.Vivus) {
+      const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      svg.setAttribute("class", "pen");
+      svg.setAttribute("width", el.offsetWidth); svg.setAttribute("height", el.offsetHeight);
+      el.appendChild(svg);
+      const fs = parseFloat(el.style.fontSize);
+      const w = Math.min(key.tx.offsetWidth, key.l.offsetWidth), h = key.tx.offsetHeight;
+      const x = key.l.offsetLeft + (plan.lang === "ar" ? key.l.offsetWidth - w : 0), y = key.l.offsetTop + key.tx.offsetTop;
+      const rc = window.rough.svg(svg), opt = { stroke: "#c1121f", strokeWidth: Math.max(2.5, fs * 0.13), roughness: 1.7, bowing: 1.4, seed: 11 + s.i };
+      svg.appendChild(rc.ellipse(x + w / 2, y + h / 2, w + fs * 1.6, h * 2.1, opt));
+      svg.appendChild(rc.line(x + w * 0.04, y + h * 1.18, x + w * 0.96, y + h * 1.1, { ...opt, roughness: 1.2, seed: 29 + s.i }));
+      s.pen = new window.Vivus(svg, { type: "oneByOne", start: "manual", duration: 100 });
+      s.pen.setFrameProgress(0);
+    }
   }
   if (s.type === "timeline") {
     const el = document.createElement("div");
@@ -540,10 +557,12 @@ for (const t of texts) {
   t.onChart = shots.some(s => (s.type === "bars" || s.type === "line") && t.at >= s.start - 0.3 && (t.until ?? 1e9) <= s.end + 0.4);
   if (t.onChart) t.pos = "chart";
   const el = document.createElement("div");
-  el.className = `t ${t.style === "kicker" ? "kicker" : t.style === "stamp" ? "stamp big" : t.style === "caption" ? "caption" : "big"} ${t.style === "kicker" || t.style === "caption" ? "" : t.color || "white"}`;
+  el.className = `t ${t.style === "kicker" ? "kicker" : t.style === "stamp" ? "stamp big" : t.style === "caption" ? "caption" : t.style === "kinetic" ? "big kin" : "big"} ${t.style === "kicker" || t.style === "caption" ? "" : t.color || "white"}`;
   const inner = document.createElement("span");
   inner.className = "in";
-  inner.textContent = t.style === "counter" ? `${t.prefix ?? ""}${t.from ?? 0}${t.suffix ?? ""}` : t.text;
+  if (t.style === "kinetic" && t.words?.length) {
+    t.words.forEach((w, k) => { const sp = document.createElement("span"); sp.className = "w"; sp.textContent = w.w; inner.appendChild(sp); if (k < t.words.length - 1) inner.appendChild(document.createTextNode(" ")); w.el = sp; });
+  } else inner.textContent = t.style === "counter" ? `${t.prefix ?? ""}${t.from ?? 0}${t.suffix ?? ""}` : t.text;
   el.appendChild(inner);
   if (t.strikeAt != null) { const st = document.createElement("div"); st.className = "strike"; inner.appendChild(st); t.strikeEl = st; }
   if (/^[\d\s.,%$+\-:]+$/.test(t.style === "counter" ? String(t.to) : t.text)) el.style.direction = "ltr";
@@ -558,6 +577,18 @@ for (const t of texts) {
   if (w > room) el.style.fontSize = (base * room) / w + "px";
   if (t.style === "counter") inner.textContent = `${t.prefix ?? ""}${t.from ?? 0}${t.suffix ?? ""}`;
   t.h = inner.getBoundingClientRect().height;
+  // Kinetic words: a GSAP timeline, paused and seeked to the frame's time — each word drops in big and blurred on
+  // the moment it is said, lit in the accent colour, then settles into the phrase.
+  if (t.style === "kinetic" && t.words?.length && window.gsap) {
+    const base = t.color === "gold" ? "#f1cb57" : t.color === "red" ? "#ff3b30" : "#f5f6f8", lit = t.color === "gold" ? "#ffffff" : "#f1cb57";
+    t.tl = window.gsap.timeline({ paused: true });
+    t.words.forEach((w, k) => {
+      const at = Math.max(0, w.at - t.at);
+      t.tl.fromTo(w.el, { opacity: 0, scale: 2.3, y: -34 * U, rotation: k % 2 ? 4 : -4, filter: "blur(14px)", color: lit }, { opacity: 1, scale: 1, y: 0, rotation: 0, filter: "blur(0px)", duration: 0.42, ease: "back.out(2)" }, at);
+      t.tl.to(w.el, { color: base, duration: 0.5, ease: "power1.out" }, at + 0.55);
+    });
+    t.tl.seek(0, false);
+  }
 }
 // Stack texts that share a position and overlap in time.
 for (const t of texts) {
@@ -610,7 +641,8 @@ function setText(t, now) {
   el.style.visibility = "visible";
   let op = 1, y = 0, sc = 1, blur = 0, rot = t.rot;
   const e = now - at;
-  if (t.style === "slam") { const k = clamp(e / 0.32); sc = lerp(1.9, 1, E.out5(k)); op = clamp(k * 2.2); blur = (1 - k) * 10; }
+  if (t.style === "kinetic" && t.tl) t.tl.seek(Math.max(0, e), false);
+  else if (t.style === "slam") { const k = clamp(e / 0.32); sc = lerp(1.9, 1, E.out5(k)); op = clamp(k * 2.2); blur = (1 - k) * 10; }
   else if (t.style === "stamp") { const k = clamp(e / 0.24); sc = lerp(2.6, 1, E.in2(k)); op = clamp(k * 3); rot = t.rot * (1 + 2 * (1 - k)); }
   else { const k = clamp(e / (t.style === "caption" ? 0.25 : 0.55)); y = (1 - E.out3(k)) * 50 * U; sc = lerp(0.94, 1, E.out3(k)); op = E.out3(k); blur = (1 - E.out3(k)) * 18; }
   if (t.style === "counter") {
@@ -823,6 +855,7 @@ function drawDocument(s, t) {
     const r = s.redact && s.redact.includes(i) && s.redactAt != null ? E.inOut((t - s.redactAt - i * 0.08) / 0.4) : 0;
     x.bar.style.transform = `scaleX(${r.toFixed(3)})`;
   });
+  if (s.pen) s.pen.setFrameProgress(s.markAt == null ? 0 : E.inOut(clamp((t - s.markAt) / 0.95)));
   if (s.seal) {
     const q = s.stampAt == null ? 0 : clamp((t - s.stampAt) / 0.22);
     s.seal.style.opacity = String(q > 0 ? clamp(q * 3) : 0);
@@ -1016,6 +1049,102 @@ function drawDark(s, t) {
   fx.fillStyle = g; fx.fillRect(0, 0, W, H);
 }
 
+/* ------------------------------------------------------------------ ink transition, year bar */
+const air = $("air").getContext("2d"), hud = $("hud").getContext("2d"), inkCtx = $("ink").getContext("2d");
+const INK_COLOR = ILLU ? "#15120e" : "#050506";
+// An ink blot: a wobbly disc with a ragged rim and droplets thrown around it.
+function blot(ctx, cx, cy, r, seed, drops) {
+  const q = rng(seed), f = [q() * 6.28, q() * 6.28, q() * 6.28, q() * 6.28];
+  ctx.beginPath();
+  for (let a = 0; a <= 96; a++) {
+    const th = (a / 96) * Math.PI * 2;
+    const rr = r * (1 + 0.13 * Math.sin(3 * th + f[0]) + 0.08 * Math.sin(5 * th + f[1]) + 0.05 * Math.sin(11 * th + f[2]) + 0.03 * Math.sin(23 * th + f[3]));
+    const x = cx + Math.cos(th) * rr, y = cy + Math.sin(th) * rr;
+    if (a === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  }
+  ctx.closePath(); ctx.fill();
+  if (!drops) return;
+  for (let k = 0; k < 14; k++) {
+    const th = q() * 6.28, d = r * (1.08 + q() * 0.35), sz = r * (0.015 + q() * 0.05);
+    ctx.beginPath(); ctx.arc(cx + Math.cos(th) * d, cy + Math.sin(th) * d, sz, 0, 6.283); ctx.fill();
+  }
+}
+function drawInk(now) {
+  inkCtx.clearRect(0, 0, W, H);
+  let on = false;
+  for (const s of shots) {
+    if (s.i === 0 || s.transition !== "ink") continue;
+    const e = now - s.start;
+    if (e < -0.42 || e > 0.55) continue;
+    const r0 = rng(500 + s.i), cx = W * (0.3 + 0.4 * r0()), cy = H * (0.35 + 0.3 * r0()), R = Math.hypot(W, H) * 0.62;
+    on = true;
+    inkCtx.save();
+    inkCtx.fillStyle = INK_COLOR;
+    if (e < 0) {
+      // The old picture drowns: the blot spreads from one point, a lighter wash ahead of it.
+      const k = E.in2(1 + e / 0.42);
+      inkCtx.globalAlpha = 0.35; blot(inkCtx, cx, cy, R * k * 1.12, 900 + s.i, false);
+      inkCtx.globalAlpha = 1; blot(inkCtx, cx, cy, R * k, 700 + s.i, k > 0.05 && k < 0.9);
+    } else {
+      // The new picture is born out of the ink: a hole opens, ragged, with the last drops drying at its rim.
+      const k = E.out3(e / 0.55);
+      inkCtx.fillRect(0, 0, W, H);
+      inkCtx.globalCompositeOperation = "destination-out";
+      blot(inkCtx, W - cx, H - cy * 0.9, R * k * 1.05, 800 + s.i, false);
+    }
+    inkCtx.restore();
+  }
+  $("ink").style.visibility = on ? "visible" : "hidden";
+}
+const ERA = plan.era;
+const fmtYear = y => (y < 0 ? `${Math.abs(Math.round(y))} ${plan.lang === "ar" ? "ق.م" : "BC"}` : String(Math.round(y)));
+function drawYearBar(now, active) {
+  hud.clearRect(0, 0, W, H);
+  if (!ERA) return;
+  const marks = ERA.marks;
+  let k = -1;
+  for (let j = 0; j < marks.length; j++) if (marks[j].t <= now) k = j;
+  if (k < 0) return;
+  // The bar steps aside for cards that own the top of the frame, and for the board.
+  const busy = ["quiz", "bars", "line", "timeline"].includes(active.type) || active.lesson;
+  const vis = clamp((now - marks[0].t) / 0.6) * (busy ? 0 : 1) * clamp((plan.duration - now) / 0.6);
+  if (vis <= 0.01) return;
+  const prev = k > 0 ? marks[k - 1].y : marks[k].y, y = lerp(prev, marks[k].y, E.inOut((now - marks[k].t) / 1.1));
+  const span = Math.max(1, ERA.to - ERA.from), rtl = plan.lang === "ar";
+  const x0 = W * (VERT ? 0.1 : 0.16), x1 = W * (VERT ? 0.9 : 0.84), yy = H * (VERT ? 0.048 : 0.072);
+  const X = v => (rtl ? x1 - ((v - ERA.from) / span) * (x1 - x0) : x0 + ((v - ERA.from) / span) * (x1 - x0));
+  hud.save();
+  hud.globalAlpha = vis;
+  hud.lineCap = "round";
+  hud.strokeStyle = "rgba(245,240,225,.28)"; hud.lineWidth = 3 * U;
+  hud.beginPath(); hud.moveTo(x0, yy); hud.lineTo(x1, yy); hud.stroke();
+  hud.strokeStyle = "#e3b53c"; hud.lineWidth = 4 * U; hud.shadowColor = "rgba(227,181,60,.7)"; hud.shadowBlur = 10 * U;
+  hud.beginPath(); hud.moveTo(X(ERA.from), yy); hud.lineTo(X(y), yy); hud.stroke();
+  hud.shadowBlur = 0;
+  // Years already visited stay as small ticks.
+  hud.fillStyle = "#e3b53c";
+  for (let j = 0; j < k; j++) { hud.beginPath(); hud.arc(X(marks[j].y), yy, 3.4 * U, 0, 6.283); hud.fill(); }
+  hud.font = `700 ${Math.round(22 * U)}px Cairo, sans-serif`; hud.textBaseline = "middle";
+  hud.fillStyle = "rgba(245,240,225,.62)";
+  hud.textAlign = rtl ? "left" : "right"; hud.fillText(fmtYear(ERA.from), (rtl ? x1 + 12 * U : x0 - 12 * U), yy);
+  hud.textAlign = rtl ? "right" : "left"; hud.fillText(fmtYear(ERA.to), (rtl ? x0 - 12 * U : x1 + 12 * U), yy);
+  // Where the story is now: a glowing bead and the year on a small tag above it.
+  const bx = X(y);
+  hud.fillStyle = "#fff3cf"; hud.shadowColor = "rgba(255,210,110,.9)"; hud.shadowBlur = 16 * U;
+  hud.beginPath(); hud.arc(bx, yy, 7.5 * U, 0, 6.283); hud.fill();
+  hud.shadowBlur = 0;
+  // The year counts on while the bead travels.
+  const label = fmtYear(y), fs = Math.round(30 * U);
+  hud.font = `900 ${fs}px Cairo, sans-serif`;
+  const tw = hud.measureText(label).width + 26 * U, th = fs * 1.35, ty = yy - 13 * U - th;
+  const tx = clamp(bx - tw / 2, 8 * U, W - tw - 8 * U);
+  hud.fillStyle = "rgba(20,17,13,.74)";
+  hud.beginPath(); hud.roundRect(tx, ty, tw, th, th / 2); hud.fill();
+  hud.fillStyle = "#f3ead2"; hud.textAlign = "center";
+  hud.fillText(label, tx + tw / 2, ty + th / 2 + 1);
+  hud.restore();
+}
+
 const SUBS = plan.subs || [], subsEl = $("subs");
 window.DURATION = plan.duration;
 window.renderAt = now => {
@@ -1073,7 +1202,12 @@ window.renderAt = now => {
       fx.beginPath(); fx.arc(x, y, (1.5 + r() * 3) * U, 0, 6.283); fx.fill();
     }
   }
+  // Living air over pictures, papers and maps that are not drawn scenes (a scene draws its own).
+  air.clearRect(0, 0, W, H);
+  if (active.type !== "scene" && active.fx && active.fx !== "none") drawAir(air, active, now);
   for (const t of texts) setText(t, now);
+  drawYearBar(now, active);
+  drawInk(now);
   // Transitions.
   let flash = 0, dip = 0, gflash = 0;
   for (const s of shots) {

@@ -26,7 +26,7 @@ SHOTS — pick the one that makes each sentence VISIBLE (the engine has these, a
 - launch: a missile/rocket lifts off from the ground into space with smoke and fire. Use for missiles, rockets, space programmes, military power built at home.
 - flag: the country's flag waving in 3D with embers — for national pride and the closing line.
 - newspaper: a front page spins in from the dark (the classic documentary move), then the camera pushes in. {"type":"newspaper","masthead":"<a generic paper name in the narration's language, never a real newspaper's name>","date":"5 نوفمبر 1979","headline":"<the headline, ≤ 8 words>","sub":"<optional one line>","wiki":"<optional photo for the page>","highlightAt":"<word: a yellow marker sweeps the headline>"}. Use it when the line reports what the world was told: a crisis breaking, a declaration, a scandal, a date that made the news.
-- document: a typed classified paper slides in, its lines type themselves, a red seal slams, lines get blacked out. {"type":"document","title":"برقية","date":"1953","lines":["<2–5 short lines, ≤ 7 words each>"],"stamp":"سري للغاية","stampAt":"<word>","redact":[1],"redactAt":"<word>"}. Use it for secrets, plots, intelligence, coups, leaked papers, sanctions decisions, treaties.
+- document: a typed classified paper slides in, its lines type themselves, a red seal slams, lines get blacked out. {"type":"document","title":"برقية","date":"1953","lines":["<2–5 short lines, ≤ 7 words each>"],"stamp":"سري للغاية","stampAt":"<word>","redact":[1],"redactAt":"<word>","mark":2,"markAt":"<word>"} — "mark" is the key line (0-based) a red pen circles and underlines on "markAt". Use it for secrets, plots, intelligence, coups, leaked papers, sanctions decisions, treaties.
 - timeline: dated nodes light up one by one along a golden line. {"type":"timeline","events":[{"date":"1925","label":"رضا شاه","at":"<word>"},…]} 3–6 events; each "at" is the word where it appears (it may be in this line or the next two lines). Use it whenever the narration walks through years.
 - bars: a ranked comparison that grows bar by bar — {"type":"bars","title":"GDP per person, 2024","prefix":"$","bars":[{"label":"Switzerland","value":99995,"country":"CH","color":"gold","at":"<word>"},{"label":"Germany","value":54990,"country":"DE","color":"white","at":"<word>"}],"note":"Source: IMF"} 2–7 bars, biggest first, each "at" on the word that names it (this line or the next two); the hero bar gold, rivals white/blue, losses red. Use it whenever the narration compares amounts, ranks or sizes.
 - line: a trend drawn left to right — {"type":"line","title":"Swiss franc per US dollar","suffix":" CHF","decimals":2,"points":[{"x":"2000","y":1.69},{"x":"2011","y":0.89},{"x":"2024","y":0.88}],"endAt":"<word where the line must finish>","note":"Source: …"} 4–40 points with real values in time order. Use it whenever the narration describes something rising or falling over years.
@@ -36,7 +36,7 @@ Rules: change shot every 2.5–6 s (a line longer than ~6 s gets a second shot o
 
 WORDS ON SCREEN — the engine animates them; you choose what and when:
 - At most 5 words per text item, 1–3 items per line. Never repeat the whole narration — only the key words the ear must SEE.
-- styles: slam (hits big with a shake: the key word of the line), show (fades up: supporting phrase), kicker (small label: place, date, "PART 1"), counter (a number counting up: "from" → "to", with "suffix"/"prefix"), stamp (red stamped seal: lists of punishments, charges, sanctions — 2 to 4 stamps, one per word cue), caption (plain line).
+- styles: slam (hits big with a shake: the key word of the line), show (fades up: supporting phrase), kicker (small label: place, date, "PART 1"), counter (a number counting up: "from" → "to", with "suffix"/"prefix"), stamp (red stamped seal: lists of punishments, charges, sanctions — 2 to 4 stamps, one per word cue), caption (plain line), kinetic (the key phrase builds word by word as each word is said, the newest word lit — 2–5 words the line says, in order; once every 30–60 s).
 - "strikeAt":"<word>" draws a red line through a text when the narration negates it ("ليست قصة دولة مُحاصَرة").
 - "flash":true on the climax word only (1–2 per video): a golden burst.
 - colours: gold = pride/key/the hero, red = enemy/threat/loss, white = neutral. Sizes xl (one word), l, m, s. Positions top/upper/center/lower/bottom: keep the subject free — over a globe or assembled map put words top or bottom; over a portrait put the headline top/upper and the rest lower/bottom, never on the face.
@@ -134,7 +134,15 @@ export function scriptProblems(s: CinemaScript, seconds: number, series?: Cinema
     for (const t of l.texts) {
       check(t.at, "text at"); check(t.until, "until"); check(t.strikeAt, "strikeAt");
       if (t.text.split(/\s+/).filter(Boolean).length > 5) out.push(`line ${i + 1}: text "${t.text}" has more than 5 words`);
+      if (series && ILLUSTRATED_SERIES.includes(series) && t.style !== "kinetic" && t.style !== "counter") out.push(`line ${i + 1}: texts in this show are only "kinetic" (the key phrase) or "counter" (a big number) — subtitles carry the rest`);
+      if (t.style === "kinetic" && t.text.split(/\s+/).filter(Boolean).filter(w => findWord(words, w) < 0).length > 1) out.push(`line ${i + 1}: kinetic text "${t.text}" must be words the line says, in order`);
+      if (t.style === "counter" && (t.to ?? Number(t.text.replace(/[^\d.]/g, ""))) === 0) out.push(`line ${i + 1}: a counter needs its number ("to")`);
     }
+    for (const sh of l.shots) {
+      if (sh.type === "document" && sh.mark != null && sh.mark >= (sh.lines?.length ?? 0)) out.push(`line ${i + 1}: document "mark" ${sh.mark} is not one of its lines (0–${Math.max(0, (sh.lines?.length ?? 1) - 1)})`);
+      check(sh.markAt, "markAt");
+    }
+    if (l.silence && !l.shots.length && !inLesson && i > 0 && !s.lines[i - 1].shots.length) out.push(`line ${i + 1}: a silence holds a picture — give this line its own shot`);
     if (i === 0 && !l.shots.length) out.push("line 1 has no shot — open on a globe dive or a strong photo");
     const q = l.shots.find(sh => sh.type === "quiz");
     if (q) {
@@ -154,6 +162,8 @@ export function scriptProblems(s: CinemaScript, seconds: number, series?: Cinema
     if (!quiz && words.length >= 13 && l.shots.length < 2 && !inLesson) out.push(`line ${i + 1} is long (${words.length} words): give it a second shot on a later word`);
     if (l.shots.some(sh => sh.type === "dark") && /أزمة|حرب|ثورة|معركة|اتفاق|crisis|war|revolution|battle|treaty/i.test(l.say)) out.push(`line ${i + 1}: an event is a picture, not a dark screen — use a photo with its Wikipedia title`);
   });
+  const silences = s.lines.filter(l => l.silence).length;
+  if (silences > Math.max(1, Math.round(seconds / 120))) out.push(`${silences} silences — keep them for the heaviest moments, about one every 2–3 minutes`);
   const types = s.lines.flatMap(l => l.shots.map(sh => sh.type));
   if (quiz) {
     const qs = types.filter(t => t === "quiz").length;

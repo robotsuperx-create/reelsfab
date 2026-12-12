@@ -19,7 +19,7 @@ import { designSoundtrack, type Cue } from "../../worker/sound/soundtrack";
 import { countryInfo } from "../code-maps";
 import { importWikiImage } from "../code-media";
 import { importStockPhoto, searchStockPhotos } from "../stock";
-import { recordCinema, CINEMA_LIBS } from "./recorder";
+import { recordCinema } from "./recorder";
 import { voiceText } from "./pronounce";
 import { prepareDrawnBackdrops } from "./backdrops";
 import { paintCustomBackdrops } from "./painter";
@@ -648,7 +648,7 @@ async function runJob(job: CinemaJob, userId: number | null, write?: (job: Cinem
   await run("ffmpeg", ["-y", "-v", "error", "-ss", String(Math.min(2.5, plan.duration / 3)), "-i", final, "-frames:v", "1", "-q:v", "3", join(dir, "poster.jpg")]);
   if (credits.length) await writeFile(join(dir, "credits.txt"), [...new Set(credits)].join("\n"));
   const defaultVoice = script.lang === "en" ? "en-US-AndrewNeural" : "ar-SA-HamedNeural";
-  await writeRights(dir, { voice: voice.engine === "kokoro" ? script.voice! : script.voice && !script.voice.startsWith("kokoro:") ? script.voice : defaultVoice, credits: [...new Set(credits)], libs: ["three.js (MIT)", "postprocessing (Zlib)", "topojson-client (ISC)", ...Object.keys(CINEMA_LIBS).filter(k => !/three|postprocessing|topojson|countries/.test(k))] });
+  await writeRights(dir, { voice: voice.engine === "kokoro" ? script.voice! : script.voice && !script.voice.startsWith("kokoro:") ? script.voice : defaultVoice, credits: [...new Set(credits)], libs: ["three.js (MIT)", "postprocessing (Zlib)", "topojson-client (ISC)", "GSAP (GreenSock standard no-charge licence)", "Rough.js (MIT)", "Vivus (MIT)"] });
   job.lineStarts = lineStarts;
   await finishJob(job, { dir, script, shots: plan.shots, duration: plan.duration, lineStarts, voiceFiles: voice.files, credits, userId, engine });
 }
@@ -770,7 +770,7 @@ export async function resumeCinemaMix(id: string, userId: number | null = null, 
   const credits = await resolveNeeds(again, tmp, userId, l => say(job, l)).catch(() => [] as string[]);
   await rm(tmp, { recursive: true, force: true }).catch(() => undefined);
   if (credits.length) await writeFile(join(dir, "credits.txt"), [...new Set(credits)].join("\n"));
-  await writeRights(dir, { voice: script.voice || (script.lang === "en" ? "en-US-AndrewNeural" : "ar-SA-HamedNeural"), credits: [...new Set(credits)], libs: ["three.js (MIT)", "postprocessing (Zlib)", "topojson-client (ISC)", ...Object.keys(CINEMA_LIBS).filter(k => !/three|postprocessing|topojson|countries/.test(k))] });
+  await writeRights(dir, { voice: script.voice || (script.lang === "en" ? "en-US-AndrewNeural" : "ar-SA-HamedNeural"), credits: [...new Set(credits)], libs: ["three.js (MIT)", "postprocessing (Zlib)", "topojson-client (ISC)", "GSAP (GreenSock standard no-charge licence)", "Rough.js (MIT)", "Vivus (MIT)"] });
   job.lineStarts = lineStarts;
   job.error = undefined;
   await finishJob(job, { dir, script, shots: page.shots, duration: page.duration, lineStarts, voiceFiles: files, credits, userId, engine: await engineFor(job) });
