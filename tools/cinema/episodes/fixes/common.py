@@ -53,10 +53,16 @@ def review(src, dst, fix=None, speak=None, after=None):
         if l.get("speak"): l["speak"] = months(l["speak"], True)
         for k in list(l.keys()):
             if k not in ("say", "speak"): l[k] = deep_months(l[k])
-    for i, (say, sp) in (fix or {}).items():
-        L[i]["say"], L[i]["speak"] = say, sp
-    for i, sp in (speak or {}).items():
-        L[i]["speak"] = sp
+    def find(key):
+        """A line by its index, or by a piece of its text (vowels ignored) when indexes may shift."""
+        if isinstance(key, int): return key
+        hits = [j for j, l in enumerate(L) if bare(key) in bare(l["say"])]
+        if len(hits) != 1: raise SystemExit(f"fix key matches {len(hits)} lines: {key}")
+        return hits[0]
+    for key, (say, sp) in (fix or {}).items():
+        i = find(key); L[i]["say"], L[i]["speak"] = say, sp
+    for key, sp in (speak or {}).items():
+        L[find(key)]["speak"] = sp
     if after: after(d)
     bad = []
     for i, l in enumerate(L):

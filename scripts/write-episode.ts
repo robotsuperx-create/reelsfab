@@ -38,6 +38,13 @@ const script = await writeLongCinema({
     await writeFile(scriptFile.replace(/\.json$/, ".md"), parts.filter(Boolean).join("\n"), "utf8");
   },
 });
+// Parts kept from an earlier run carry their lines but not their places: keep the places of the earlier script file.
+if (existsSync(scriptFile)) {
+  const prior = (JSON.parse(await readFile(scriptFile, "utf8")).backdrops ?? []) as { id: string }[];
+  const have = new Set((script.backdrops ?? []).map(b => b.id));
+  const used = new Set(script.lines.flatMap(l => l.shots.map(s => s.src ?? "")).filter(s => s.startsWith("draw:")).map(s => s.slice(5)));
+  for (const b of prior) if (used.has(b.id) && !have.has(b.id)) (script.backdrops ??= []).push(b as never);
+}
 await writeFile(scriptFile, JSON.stringify(script, null, 1), "utf8");
 const words = script.lines.reduce((a, l) => a + l.say.split(/\s+/).length, 0);
 console.log(`✓ ${script.lines.length} lines, ${words} words (~${Math.round(words / 1.77 / 60)} min), ${script.backdrops?.length ?? 0} backdrops → ${scriptFile}`);
