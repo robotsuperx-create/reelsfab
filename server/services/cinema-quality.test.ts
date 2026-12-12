@@ -345,3 +345,12 @@ describe("house style: archive paper, kinetic words, ink, year bar, silence, liv
     expect(rms(b, 6.5 * SR, 7.5 * SR)).toBeGreaterThan(rms(a, 6.5 * SR, 7.5 * SR) * 0.9);
   });
 });
+
+import { dropShots } from "./cinema/index";
+describe("a photo with no free picture in a drawn episode", () => {
+  it("leaves no dark hole: the shot before it runs on", () => {
+    const plan = { shots: [{ type: "scene", start: 0, end: 3 }, { type: "photo", start: 3, end: 6, dropped: true }, { type: "scene", start: 6, end: 9 }] as Record<string, unknown>[] };
+    dropShots(plan);
+    expect(plan.shots.map(s => [s.type, s.start, s.end])).toEqual([["scene", 0, 6], ["scene", 6, 9]]);
+  });
+});

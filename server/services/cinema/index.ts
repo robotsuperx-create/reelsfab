@@ -459,7 +459,8 @@ async function resolveNeeds(plan: ReturnType<typeof compileCinema>, dir: string,
         } catch (e) { await log(`› Openverse «${n.query}»: ${e instanceof Error ? e.message.slice(0, 80) : e}`); }
       }
       if (!got) {
-        if (type === "photo") { shot.type = "dark"; await log(`› لا صورة لـ «${n.wiki ?? n.query ?? "?"}» — مشهد داكن بدلها`); }
+        if (type === "photo" && plan.look === "illustrated" && n.shot > 0) { shot.dropped = true; await log(`› لا صورة حرة لـ «${n.wiki ?? n.query ?? "?"}» — يبقى المشهد السابق مكانها`); }
+        else if (type === "photo") { shot.type = "dark"; await log(`› لا صورة لـ «${n.wiki ?? n.query ?? "?"}» — مشهد داكن بدلها`); }
         continue;
       }
       shot.img = got.rel;
@@ -477,7 +478,19 @@ async function resolveNeeds(plan: ReturnType<typeof compileCinema>, dir: string,
       }
     }
   }
+  // A photo with no free picture in a drawn episode: the shot before it simply stays on (no dark hole).
+  dropShots(plan);
   return credits;
+}
+
+/** Removes shots marked "dropped"; the shot before each one runs on to its end. */
+export function dropShots(plan: { shots: Record<string, unknown>[] }) {
+  for (let k = plan.shots.length - 1; k > 0; k--) {
+    if (!plan.shots[k].dropped) continue;
+    plan.shots[k - 1].end = plan.shots[k].end;
+    plan.shots.splice(k, 1);
+  }
+  for (const s of plan.shots) if (s.dropped) { s.type = "dark"; delete s.dropped; }
 }
 
 /* ------------------------------------------------------------------ sound */

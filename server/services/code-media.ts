@@ -125,7 +125,8 @@ export async function importWikiImage(title: string, userId: number | null) {
   // (a search for a scientist must never come back with an agency's emblem from a related article).
   const fold = (v: string) => v.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9 ]+/g, " ");
   const want = fold(title).split(/\s+/).filter(w => w.length >= 3 && !["the", "and", "of"].includes(w));
-  const same = (got?: string) => { if (!got) return false; const g = fold(got); const hit = want.filter(w => g.includes(w)).length; return !want.length || hit >= Math.max(1, Math.ceil(want.length * 0.6)); };
+  // "Alimohammadi" also matches "Ali-Mohammadi" / "Ali Mohammadi" (names split differently from file to file).
+  const same = (got?: string) => { if (!got) return false; const g = fold(got), gj = g.replace(/ /g, ""); const hit = want.filter(w => g.includes(w) || gj.includes(w)).length; return !want.length || hit >= Math.max(1, Math.ceil(want.length * 0.6)); };
   const firstSame = (j: Record<string, unknown> | null) => ((j?.query as { pages?: Page[] } | undefined)?.pages ?? []).find(p => !p.missing && p.thumbnail && same(p.title)) ?? null;
   if (!page) page = firstSame(await get(`https://en.wikipedia.org/w/api.php?action=query&${props}&generator=search&gsrlimit=5&gsrsearch=${encodeURIComponent(title)}`));
   // The same article in Persian or Arabic (people of the region often have a free picture there only).
