@@ -29,6 +29,13 @@ def months(text, vowelled):
         text = loose(lev).sub(west_v if vowelled else west, text)
     return text
 
+def deep_months(o):
+    """Every visible string of a line (anchors, captions, labels, board, documents) in the same month names."""
+    if isinstance(o, str): return months(o, False)
+    if isinstance(o, list): return [deep_months(v) for v in o]
+    if isinstance(o, dict): return {k: (v if k in ("src", "wiki", "code", "prompt") else deep_months(v)) for k, v in o.items()}
+    return o
+
 def anchors(o):
     if isinstance(o, dict):
         for k, v in o.items():
@@ -44,8 +51,8 @@ def review(src, dst, fix=None, speak=None, after=None):
     for i, l in enumerate(L):
         l["say"] = months(l["say"], False)
         if l.get("speak"): l["speak"] = months(l["speak"], True)
-        for a in anchors({k: v for k, v in l.items() if k not in ("say", "speak")}):
-            a["at"] = months(a["at"], False)
+        for k in list(l.keys()):
+            if k not in ("say", "speak"): l[k] = deep_months(l[k])
     for i, (say, sp) in (fix or {}).items():
         L[i]["say"], L[i]["speak"] = say, sp
     for i, sp in (speak or {}).items():

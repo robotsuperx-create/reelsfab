@@ -3,7 +3,7 @@
  * the studio's writer, and saves the script plus a readable copy of the narration for review.
  * Each finished part is saved beside the script (<script>.parts.json), so an interrupted run resumes where it stopped.
  * An outline longer than 20 minutes is written as several episodes (<script>-1.json, -2.json, …), never one long video.
- * Usage: tsx scripts/write-episode.ts <outline.json> <script-out.json> [series=story]
+ * Usage: tsx scripts/write-episode.ts <outline.json> <script-out.json> [series=story] [piece]  (piece: write only that piece of a long outline)
  */
 import "dotenv/config";
 import { existsSync } from "node:fs";
@@ -12,7 +12,7 @@ import { agentEngines, ask } from "../server/services/code-agent";
 import { splitOutline, writeLongCinema, type Outline } from "../server/services/cinema/director";
 import { MAX_EPISODE_SECONDS, type CinemaSeries } from "../shared/cinema-series";
 
-const [outFile, scriptFile, series = "story"] = process.argv.slice(2);
+const [outFile, scriptFile, series = "story", onlyPiece] = process.argv.slice(2);
 const outline = JSON.parse((await readFile(outFile, "utf8")).replace(/^﻿/, "")) as Outline;
 const e = await agentEngines();
 const engine = e.claudeCode ? "claude-code" : e.api ? "api" : null;
@@ -52,6 +52,7 @@ for (const [k, ep] of episodes.entries()) {
     const prevFile = scriptFile.replace(/\.json$/, `-${k}.json`);
     if (existsSync(prevFile)) ep.before = (JSON.parse(await readFile(prevFile, "utf8")).lines as { say: string }[]).slice(-2).map(l => l.say).join(" ");
   }
+  if (onlyPiece && Number(onlyPiece) !== k + 1) continue;
   console.log(`… ${ep.title}${episodes.length > 1 ? ` (${k + 1}/${episodes.length})` : ""} → ${file}`);
   await writeOne(ep, file);
 }
