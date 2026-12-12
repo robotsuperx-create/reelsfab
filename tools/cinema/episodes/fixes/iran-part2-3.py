@@ -241,6 +241,9 @@ def after(d):
     for i, m in moves.items():
         for k in ("shots", "texts", "board"):
             walk(d["lines"][i].get(k), m)
+    # The closing bridge asks who stands with Iran; its big word names the next episode, not a "next part".
+    for t in d["lines"][128].get("texts", []):
+        if t.get("text") == "الجزء التالي": t["text"] = "محور المقاومة"
     print("places restored:", len(used), "without a written description:", [p for p in used if p not in MAPS and p not in PLACES])
 
 review(sys.argv[1], sys.argv[2], FIX, {}, after)
