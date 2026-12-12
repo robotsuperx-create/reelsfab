@@ -272,7 +272,15 @@ function placeNote(b: { id: string; draw?: { kind: string; region?: string; prom
 }
 
 type Backdrop = NonNullable<CinemaScript["backdrops"]>[number];
-export type Outline = { title: string; music?: string; grade?: string; chapters: { title: string; seconds: number; beats: string[] }[]; backdrops?: Backdrop[] };
+export type Outline = {
+  title: string; music?: string; grade?: string; chapters: { title: string; seconds: number; beats: string[] }[]; backdrops?: Backdrop[];
+  /** One film written in several pieces of at most 20 minutes and joined afterwards: no recap, no hook, no goodbye at the seams. */
+  joined?: boolean;
+  /** Set by splitOutline on a joined piece: it carries on a piece before it (`before` = how that one ended) / goes on into `next`. */
+  continued?: boolean; continues?: boolean; before?: string; next?: string;
+  /** Planned seconds per piece of a joined film (the writer runs ~1.2× long, so 900 ≈ an 18-minute render). */
+  pieceSeconds?: number;
+};
 
 /**
  * A long outline becomes several episodes of at most MAX_EPISODE_SECONDS: chapters stay whole and in order. From the
@@ -287,6 +295,8 @@ export function splitOutline(outline: Outline, max = MAX_EPISODE_SECONDS): Outli
     t += ch.seconds;
   }
   if (groups.length === 1) return [outline];
+  // A joined film keeps its title and is cut where nobody can see it: the pieces only know what comes before and after.
+  if (outline.joined) return groups.map((chapters, k) => ({ ...outline, chapters, continued: k > 0, continues: k < groups.length - 1, ...(k < groups.length - 1 ? { next: groups[k + 1][0].title } : {}) }));
   return groups.map((chapters, k) => {
     const first = k === 0 ? chapters : [{ ...chapters[0], beats: [`EPISODE ${k + 1} of ${groups.length}: open with a 15-second recap of the previous episode (one or two lines), then go on.`, ...chapters[0].beats] }, ...chapters.slice(1)];
     const last = first.length - 1;
@@ -335,10 +345,10 @@ Plan the places too — the studio paints them in code: "backdrops": about ${Mat
     const idea = `${o.idea}
 
 THIS IS PART ${k + 1} OF ${outline.chapters.length} of the video "${outline.title}". Write ONLY this part.
-Part: ${k === 0 ? "the cold open (no chapter card)" : `chapter "${ch.title}" — its FIRST line carries "chapter":"${ch.title}"`}
+Part: ${k === 0 && !outline.continued ? "the cold open (no chapter card)" : `chapter "${ch.title}" — its FIRST line carries "chapter":"${ch.title}"`}
 What it must say: ${ch.beats.join(" | ")}
-${prev ? `The previous part ended with: "${prev}" — continue from there, no repetition.` : "This is the very beginning: hook in the first sentence."}
-${k === outline.chapters.length - 1 ? "This is the last part: land the payoff, then one line inviting the viewer to the next video." : "End on a line that makes the viewer want the next part."}${backdrops.length ? `
+${prev ? `The previous part ended with: "${prev}" — continue from there, no repetition.` : outline.continued ? `This film was cut into pieces only to render it safely; they are joined into ONE video, so the viewer never sees a seam. ${outline.before ? `The piece before ended with: "${outline.before}" — ` : ""}continue straight on: no recap, no greeting, no "in the previous part/episode", no new cold open.` : "This is the very beginning: hook in the first sentence."}
+${k === outline.chapters.length - 1 ? (outline.continues ? `This piece is joined to the next one inside the same video, which goes on with the chapter «${outline.next ?? ""}»: end on a bridge line that leads into it — no payoff, no goodbye, no "subscribe", no "next episode".` : "This is the last part: land the payoff, then one line inviting the viewer to the next video.") : "End on a line that makes the viewer want the next part."}${backdrops.length ? `
 Places already in this episode ("src":"draw:<id>") and how often each was used — a place is used at most 3 times in the WHOLE episode:
 ${backdrops.filter(b => (used.get(b.id) ?? 0) < 3).map(b => `${b.id} (${used.get(b.id) ?? 0}/3): ${placeNote(b)}`).join("\n")}${backdrops.some(b => (used.get(b.id) ?? 0) >= 3) ? `
 Used up (never again): ${backdrops.filter(b => (used.get(b.id) ?? 0) >= 3).map(b => b.id).join(", ")}` : ""}` : ""}

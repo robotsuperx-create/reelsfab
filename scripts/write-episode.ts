@@ -10,7 +10,7 @@ import { existsSync } from "node:fs";
 import { readFile, writeFile } from "node:fs/promises";
 import { agentEngines, ask } from "../server/services/code-agent";
 import { splitOutline, writeLongCinema, type Outline } from "../server/services/cinema/director";
-import type { CinemaSeries } from "../shared/cinema-series";
+import { MAX_EPISODE_SECONDS, type CinemaSeries } from "../shared/cinema-series";
 
 const [outFile, scriptFile, series = "story"] = process.argv.slice(2);
 const outline = JSON.parse((await readFile(outFile, "utf8")).replace(/^﻿/, "")) as Outline;
@@ -43,10 +43,16 @@ const words = script.lines.reduce((a, l) => a + l.say.split(/\s+/).length, 0);
 console.log(`✓ ${script.lines.length} lines, ${words} words (~${Math.round(words / 1.77 / 60)} min), ${script.backdrops?.length ?? 0} backdrops → ${scriptFile}`);
 }
 
-const episodes = splitOutline(outline);
+// A joined film ("joined": true in the outline) is still written and rendered in pieces of at most 20 minutes, but each
+// piece knows how the one before it ended, so the seams carry no recap, hook or goodbye; join the videos afterwards.
+const episodes = splitOutline(outline, Math.min(outline.pieceSeconds ?? MAX_EPISODE_SECONDS, MAX_EPISODE_SECONDS));
 for (const [k, ep] of episodes.entries()) {
   const file = episodes.length > 1 ? scriptFile.replace(/\.json$/, `-${k + 1}.json`) : scriptFile;
-  console.log(`… ${ep.title} → ${file}`);
+  if (ep.continued && k > 0) {
+    const prevFile = scriptFile.replace(/\.json$/, `-${k}.json`);
+    if (existsSync(prevFile)) ep.before = (JSON.parse(await readFile(prevFile, "utf8")).lines as { say: string }[]).slice(-2).map(l => l.say).join(" ");
+  }
+  console.log(`… ${ep.title}${episodes.length > 1 ? ` (${k + 1}/${episodes.length})` : ""} → ${file}`);
   await writeOne(ep, file);
 }
 process.exit(0);

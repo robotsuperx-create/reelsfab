@@ -290,6 +290,15 @@ describe("episode length rule", () => {
     expect(eps[0].chapters.at(-1)!.beats.at(-1)).toMatch(/hook to the next episode/);
     expect(splitOutline({ title: "قصيرة", chapters: chapters.slice(0, 2) })).toHaveLength(1);
   });
+  it("a joined film is cut into pieces with no recap, hook or new title at the seams", () => {
+    const chapters = Array.from({ length: 6 }, (_, i) => ({ title: `c${i}`, seconds: 500, beats: [`b${i}`] }));
+    const eps = splitOutline({ title: "فيلم", chapters, joined: true });
+    expect(eps.length).toBe(3);
+    expect(eps.every(e => e.title === "فيلم")).toBe(true);
+    expect(eps.flatMap(e => e.chapters.flatMap(c => c.beats))).toEqual(chapters.map(c => c.beats[0]));
+    expect([eps[0].continued, eps[0].continues, eps[0].next]).toEqual([false, true, "c2"]);
+    expect([eps[2].continued, eps[2].continues]).toEqual([true, false]);
+  });
 });
 
 import { designSoundtrack } from "../worker/sound/soundtrack";
