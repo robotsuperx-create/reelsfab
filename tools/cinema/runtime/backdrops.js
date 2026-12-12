@@ -673,6 +673,8 @@ function map(spec, T, geo) {
         if (!best) continue;
         x = best.x; y = best.y;
       }
+      // A small country whose every inside point is next to a pinned city keeps no name: the city's name says it.
+      if (nearCity(x, y)) continue;
       area = c.area; sxm = x; sym = y; n = 1;
     }
     if (n) drawn.push({ id: String(f.id).padStart(3, "0"), x: sxm, y: sym, area, hl: !!h });
