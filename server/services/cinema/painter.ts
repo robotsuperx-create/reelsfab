@@ -204,17 +204,32 @@ export async function paintCustomBackdrops<S extends { backdrops?: { id: string;
   if (!todo.length) return script;
   if (!ask) throw new Error(`في الحلقة ${todo.length} مكانًا مخصّصًا يُرسم بالكود، ولا كاتب متاح — اربط Claude Code أو مفتاح Anthropic`);
   const backdrops = [...(script.backdrops ?? [])];
-  let n = 0;
-  for (const b of todo) {
-    n++;
-    const prompt = (b.draw!.prompt || b.prompt || b.id).trim();
-    const time = (b.draw!.time ?? "day") as PaintTime;
-    const known = await getPainting(paintingId(prompt, time));
-    await log(`› يرسم المكان «${prompt.slice(0, 70)}» بالكود (${n}/${todo.length})${known ? " — من المكتبة" : ""}`);
-    const code = known?.code ?? (await paintCode(prompt, { time, ask, log: l => void log(l) })).code;
-    const i = backdrops.findIndex(x => x.id === b.id);
-    backdrops[i] = { ...b, draw: { ...b.draw!, code } };
-  }
-  await log(`✓ رُسمت ${todo.length} أماكن جديدة بالكود`);
+  // An episode needs many places (one every ~8 s): several painters work at once, each on its own easel.
+  const workers = Math.max(1, Math.min(4, Number(process.env.CINEMA_PAINTERS) || 4));
+  let next = 0, done = 0;
+  const failed: string[] = [];
+  const one = async () => {
+    for (;;) {
+      const k = next++;
+      if (k >= todo.length) return;
+      const b = todo[k];
+      const prompt = (b.draw!.prompt || b.prompt || b.id).trim();
+      const time = (b.draw!.time ?? "day") as PaintTime;
+      const known = await getPainting(paintingId(prompt, time));
+      try {
+        const code = known?.code ?? (await paintCode(prompt, { time, ask, log: l => void log(l) })).code;
+        const i = backdrops.findIndex(x => x.id === b.id);
+        backdrops[i] = { ...b, draw: { ...b.draw!, code } };
+        await log(`› رُسم المكان «${prompt.slice(0, 70)}» (${++done}/${todo.length})${known ? " — من المكتبة" : ""}`);
+      } catch (e) {
+        failed.push(b.id);
+        await log(`✗ لم يُرسم «${prompt.slice(0, 60)}»: ${e instanceof Error ? e.message.slice(0, 120) : e}`);
+      }
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(workers, todo.length) }, one));
+  // A place that could not be painted at all is drawn as a study rather than stopping the whole episode.
+  for (const id of failed) { const i = backdrops.findIndex(x => x.id === id); if (i >= 0) backdrops[i] = { ...backdrops[i], draw: { kind: "study", time: backdrops[i].draw?.time ?? "day" } as DrawSpec }; }
+  await log(`✓ رُسمت ${done} أماكن جديدة بالكود${failed.length ? ` (${failed.length} لم تُرسم فصارت غرفة الراوي)` : ""}`);
   return { ...script, backdrops };
 }
