@@ -39,6 +39,26 @@ function libPath(name: string) {
   return null;
 }
 
+/**
+ * The film is written once, already at upload size: H.264 at about 2.5 Mbit/s (a 20-minute episode ≈ 400 MB instead of
+ * 2 GB, and it uploads in a third of the time). The graphics chip's encoder (Intel Quick Sync) is used when the
+ * machine has one — it leaves the processor to the page being drawn; otherwise x264. Checked once per run.
+ * CINEMA_ENCODER=x264 forces the software encoder; CINEMA_BITRATE (kbit/s) changes the size.
+ */
+let encoderProbe: Promise<string[]> | null = null;
+export function filmEncoder(): Promise<string[]> {
+  const kb = Math.max(800, Number(process.env.CINEMA_BITRATE) || 2500);
+  const qsv = ["-c:v", "h264_qsv", "-preset", "medium", "-b:v", `${kb}k`, "-maxrate", `${Math.round(kb * 1.6)}k`, "-bufsize", `${kb * 3}k`, "-g", "60", "-pix_fmt", "nv12"];
+  const x264 = ["-c:v", "libx264", "-preset", "veryfast", "-crf", "23", "-maxrate", `${Math.round(kb * 1.4)}k`, "-bufsize", `${kb * 3}k`, "-pix_fmt", "yuv420p"];
+  if (process.env.CINEMA_ENCODER === "x264") return Promise.resolve(x264);
+  encoderProbe ??= new Promise(res => {
+    const p = spawn("ffmpeg", ["-v", "error", "-f", "lavfi", "-i", "color=c=black:s=640x360:d=0.3", ...qsv, "-f", "null", "-"], { stdio: "ignore" });
+    p.on("error", () => res(x264));
+    p.on("close", c => res(c === 0 ? qsv : x264));
+  });
+  return encoderProbe;
+}
+
 /** Serves one job folder (plan.json + a/…) with the runtime and libraries on a local port. */
 export async function serveCinema(dir: string): Promise<{ url: string; server: Server }> {
   const base = resolve(dir);
@@ -103,7 +123,7 @@ export async function recordCinema(o: RecordOptions): Promise<{ frames: number; 
     const last = Math.min(Math.round(duration * fps), Math.round((o.to ?? duration) * fps));
     const frames = last - first;
     const out = o.out ?? join(o.dir, "silent.mp4");
-    const ff = spawn("ffmpeg", ["-y", "-v", "error", "-f", "image2pipe", "-framerate", String(fps), "-c:v", "mjpeg", "-i", "-", "-c:v", "libx264", "-preset", "medium", "-crf", "20", "-maxrate", "16M", "-bufsize", "32M", "-pix_fmt", "yuv420p", "-r", String(fps), "-movflags", "+faststart", out], { stdio: ["pipe", "ignore", "pipe"] });
+    const ff = spawn("ffmpeg", ["-y", "-v", "error", "-f", "image2pipe", "-framerate", String(fps), "-c:v", "mjpeg", "-i", "-", ...(await filmEncoder()), "-r", String(fps), "-movflags", "+faststart", out], { stdio: ["pipe", "ignore", "pipe"] });
     let ffErr = "";
     let exited: number | null = null;
     ff.stderr.on("data", d => { ffErr += d; });

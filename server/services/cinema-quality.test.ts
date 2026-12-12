@@ -391,3 +391,34 @@ describe("lessons that run into the next chapter, late red pens, a photo lost af
     expect(plan.shots.map(s => [s.start, s.end, s.transition ?? ""])).toEqual([[0, 30, ""], [30, 36, "ink"]]);
   });
 });
+
+import { filmEncoder } from "./cinema/recorder";
+describe("roomy boards and upload-size films", () => {
+  it("moves a long lesson on to a fresh board, the question carried over and the numbering going on", () => {
+    const s = cinemaScriptSchema.parse({
+      title: "b", format: "16:9", lang: "ar", look: "illustrated",
+      backdrops: [{ id: "board", draw: { kind: "classroom" } }, { id: "city", draw: { kind: "city" } }],
+      lines: [
+        { say: "ما معنى التخصيب؟ الطبيعي فيه القليل فقط", shots: [{ type: "scene", src: "draw:board", lesson: true }], board: [{ text: "ما معنى التخصيب؟", kind: "title" }, { text: "الطبيعي أقل من واحد", kind: "num", at: "الطبيعي" }] },
+        { say: "المحطات تحتاج خمسة والبحث يحتاج عشرين", board: [{ text: "المحطات خمسة", kind: "num", at: "المحطات" }, { text: "البحث عشرون", kind: "num", at: "والبحث" }] },
+        { say: "والقنبلة تحتاج تسعين وإيران عند ستين", board: [{ text: "القنبلة تسعون", kind: "box", at: "والقنبلة" }, { text: "إيران ستون", kind: "num", at: "وإيران" }] },
+        { say: "هذه هي الدرجات كلها على السبورة أمامك الآن" },
+        { say: "ثم ننتقل إلى المدينة", shots: [{ type: "scene", src: "draw:city" }] },
+      ],
+    });
+    const plan = compileCinema(s, s.lines.map(l => estimateTiming(l.say)));
+    const boards = plan.shots.filter(x => x.lesson) as { start: number; end: number; board: { text: string; kind: string; at: number }[]; numFrom?: number }[];
+    expect(boards).toHaveLength(2);
+    expect(boards[0].board).toHaveLength(5);
+    expect(boards[1].board.map(b => b.text)).toEqual(["ما معنى التخصيب؟", "إيران ستون"]);
+    expect(boards[1].numFrom).toBe(3);
+    expect(boards[1].start).toBeCloseTo(boards[0].end, 6);
+    for (const b of boards[1].board) expect(b.at).toBeGreaterThanOrEqual(boards[1].start);
+  });
+  it("writes films at upload size, with the graphics chip when there is one", async () => {
+    const args = await filmEncoder();
+    expect(args).toContain("-c:v");
+    expect(["h264_qsv", "libx264"]).toContain(args[args.indexOf("-c:v") + 1]);
+    expect(args.join(" ")).toMatch(/-maxrate \d+k/);
+  });
+});

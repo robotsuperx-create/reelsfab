@@ -802,20 +802,21 @@ function drawPlaque(ctx, l, t) {
  * line under line, right to left. He walks to each line, his hand moves along the writing edge, then he steps aside
  * to the left of the board so every word can be read. The board text stays until the shot ends.
  */
-const BOARD = { right: 0.885, left: 0.27, top: 0.125, bottom: 0.64, rest: 0.15 };
+const BOARD = { right: 0.885, left: 0.27, top: 0.12, bottom: 0.68, rest: 0.15 };
 function lessonLayout(ctx, s) {
   if (s._lesson) return s._lesson;
   const items = (s.board || []).filter(b => b.kind !== "strike");
   const maxW = (BOARD.right - BOARD.left) * W;
-  let fs = 74 * U;
-  const lineH = k => (k.kind === "title" ? 1.25 : 1) * fs * 1.42;
+  // Large chalk with air between the lines (a slate holds a title and four lines; more go on a fresh board).
+  let fs = 80 * U;
+  const lineH = k => (k.kind === "title" ? 1.25 : 1) * fs * 1.62;
   // Shrink the whole lesson until it fits between the top and bottom of the slate.
   for (let n = 0; n < 12; n++) {
     const total = items.reduce((a, k) => a + lineH(k), 0);
     if (total <= (BOARD.bottom - BOARD.top) * H) break;
     fs *= 0.92;
   }
-  let y = BOARD.top * H, num = 0;
+  let y = BOARD.top * H, num = s.numFrom || 0;
   const lay = items.map(k => {
     const size = (k.kind === "title" ? 1.25 : 1) * fs;
     const lead = k.kind === "num" || k.kind === "arrow" || k.kind === "line" ? size * 1.1 : 0;

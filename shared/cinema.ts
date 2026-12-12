@@ -15,6 +15,8 @@ export const CINEMA_SHOTS = ["globe", "photo", "assemble", "launch", "flag", "da
 export const chalkSeconds = (text: string) => Math.min(2.6, 0.35 + [...text].length * 0.075);
 /** The teacher's lesson on the board: what he can write, how long a line takes to write, and to read. */
 export const BOARD_ITEMS = ["title", "line", "num", "arrow", "box", "strike"] as const;
+/** Lines one slate holds (the title included) so the chalk stays large and airy; more continue on a fresh board. */
+export const BOARD_PER_SLATE = 5;
 export const boardWriteSeconds = (text: string) => Math.min(4.2, 0.5 + [...text].length * 0.09);
 /** Reading time after a line is written: about 2.5 words a second, never under two seconds. */
 export const boardReadSeconds = (text: string) => Math.max(2, text.trim().split(/\s+/).length * 0.4 + 1);
@@ -244,7 +246,7 @@ export const cinemaScriptSchema = z.object({
     draw: drawSpecSchema.optional(),
     /** Or a picture to paint elsewhere from this prompt ("src":"gen:<id>"). */
     prompt: z.string().trim().min(8).max(600).optional(),
-  })).max(300).optional(),
+  })).max(400).optional(),
   /** Small subtitles under the picture, phrase by phrase, timed to the voice (on by default for the illustrated look). */
   subtitles: z.boolean().optional(),
   lines: z.array(z.object({
@@ -512,9 +514,22 @@ export function compileCinema(script: CinemaScript, timings: LineTiming[], opts?
       lesson = last && last.lesson ? last : null;
     }
     if (lesson && line.board?.length) {
-      const items = lesson.board as { text: string; kind: string; at: number; dur: number; target?: number }[];
+      let items = lesson.board as { text: string; kind: string; at: number; dur: number; target?: number }[];
       let t0 = Math.max(ls, lesson.start as number);
       for (const b of line.board) {
+        // A full slate: the teacher goes on writing on a fresh board in the same classroom.
+        if (b.kind !== "strike" && items.filter(x => x.kind !== "strike").length >= BOARD_PER_SLATE) {
+          const cue = b.at ? at(i, b.at, t0 + 0.2) : t0 + 0.2;
+          const start = +Math.max(t0, cue - 0.5).toFixed(3);
+          // The lesson's question stays at the top of the new board (already written when it comes up).
+          const title = items.find(x => x.kind === "title");
+          const fresh: Record<string, unknown> = { ...lesson, board: title ? [{ text: title.text, kind: "title", at: start, dur: 0.01 }] : [], start, transition: "dissolve", continued: true, numFrom: ((lesson.numFrom as number) ?? 0) + items.filter(x => x.kind === "num").length };
+          if (lesson.draw) fresh.draw = structuredClone(lesson.draw);
+          delete fresh.end; delete fresh.need;
+          shots.push(fresh);
+          lesson = fresh;
+          items = fresh.board as typeof items;
+        }
         if (items.length >= 8) break;
         const a = Math.max(b.at ? at(i, b.at, t0 + 0.2) : t0 + 0.2, items.length ? items[items.length - 1].at + items[items.length - 1].dur + 0.25 : 0);
         const dur = b.kind === "strike" ? 0.6 : +boardWriteSeconds(b.text).toFixed(2);
@@ -581,12 +596,27 @@ export function compileCinema(script: CinemaScript, timings: LineTiming[], opts?
     };
     while (k + 1 < shots.length && (shots[k + 1].start as number) < hold) {
       const after = shots[k + 2], from = shots[k + 1].start as number;
-      if (after && (after.start as number) < hold + 1.5) {
+      if (after && (after.start as number) < hold + 1.5 && !shots[k + 1].lesson) {
         // A chapter's ink page turn survives the shot it was on.
         if (shots[k + 1].transition === "ink" && after.type !== "quiz") after.transition = "ink";
         shots.splice(k + 1, 1); moveCut(from, null);
       }
-      else { shots[k + 1].start = hold; moveCut(from, hold); break; }
+      else {
+        shots[k + 1].start = hold; moveCut(from, hold);
+        // The next board of the same lesson: its lines are written once it is up.
+        const next = shots[k + 1].board as { at: number; dur: number }[] | undefined;
+        if (shots[k + 1].lesson && next?.length) {
+          let t1 = hold + 0.6;
+          for (const it of next) {
+            const old = it.at;
+            it.at = +Math.max(it.at, t1).toFixed(3);
+            const c = cues.find(x => x.name === "chalk" && x.t === old);
+            if (c) c.t = it.at;
+            t1 = it.at + it.dur + 0.25;
+          }
+        }
+        break;
+      }
     }
   }
   shots.forEach((s, k) => { s.end = k + 1 < shots.length ? shots[k + 1].start : duration; });

@@ -10,6 +10,7 @@ import { mkdir, rename, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { promisify } from "node:util";
 import { outputDir } from "../server/output";
+import { filmEncoder } from "../server/services/cinema/recorder";
 
 const run = promisify(execFile);
 const big = { maxBuffer: 256 * 1024 * 1024 };
@@ -40,7 +41,8 @@ await rm(work, { recursive: true, force: true });
 await mkdir(work, { recursive: true });
 const list: string[] = [];
 let t = 0, n = 0;
-const enc = ["-c:v", "libx264", "-preset", "medium", "-crf", "20", "-pix_fmt", "yuv420p", "-r", "30"];
+// The same encoder as the film itself, so the copied and the re-encoded pieces join cleanly.
+const enc = [...(await filmEncoder()), "-r", "30"];
 for (const p of pieces) {
   if (p.s > t + 0.001) {
     const f = join(work, `c${n++}.mp4`);

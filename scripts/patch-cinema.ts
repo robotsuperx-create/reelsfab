@@ -9,7 +9,7 @@ import { readFile, rename, unlink } from "node:fs/promises";
 import { join } from "node:path";
 import { promisify } from "node:util";
 import { outputDir } from "../server/output";
-import { recordCinema } from "../server/services/cinema/recorder";
+import { filmEncoder, recordCinema } from "../server/services/cinema/recorder";
 
 const run = promisify(execFile);
 const [id, spec] = process.argv.slice(2);
@@ -33,7 +33,7 @@ ranges.forEach(([a, b], k) => {
   last = `v${k}`;
 });
 const tmp = join(dir, "final.patched.mp4");
-await run("ffmpeg", ["-y", "-v", "error", "-i", join(dir, "final.mp4"), ...patches.flatMap(p => ["-i", p]), "-filter_complex", parts.join(";"), "-map", `[${last}]`, "-map", "0:a", "-c:v", "libx264", "-preset", "veryfast", "-crf", "19", "-pix_fmt", "yuv420p", "-c:a", "copy", "-movflags", "+faststart", tmp], { maxBuffer: 16 * 1024 * 1024 });
+await run("ffmpeg", ["-y", "-v", "error", "-i", join(dir, "final.mp4"), ...patches.flatMap(p => ["-i", p]), "-filter_complex", parts.join(";"), "-map", `[${last}]`, "-map", "0:a", ...(await filmEncoder()), "-c:a", "copy", "-movflags", "+faststart", tmp], { maxBuffer: 16 * 1024 * 1024 });
 await rename(tmp, join(dir, "final.mp4"));
 for (const p of patches) await unlink(p).catch(() => undefined);
 console.log(`✓ patched ${ranges.length} stretches → ${join(dir, "final.mp4")}`);

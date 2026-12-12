@@ -483,6 +483,12 @@ async function resolveNeeds(plan: ReturnType<typeof compileCinema>, dir: string,
   return credits;
 }
 
+/** Once the finished file is written, the silent picture and the sound stems go at once (they are the bulk of the disk an episode takes while it is made). */
+async function dropParts(dir: string) {
+  if (!existsSync(join(dir, "final.mp4"))) return;
+  for (const f of ["silent.mp4", "mix.wav", "bed.wav", "voice.wav", "voice0.wav"]) await unlink(join(dir, f)).catch(() => undefined);
+}
+
 /** Removes shots marked "dropped"; the shot before each one runs on to its end. */
 export function dropShots(plan: { shots: Record<string, unknown>[] }) {
   for (let k = plan.shots.length - 1; k > 0; k--) {
@@ -660,7 +666,8 @@ async function runJob(job: CinemaJob, userId: number | null, write?: (job: Cinem
   await say(job, "› الموسيقى والمؤثرات على نفس الإيقاع، تحت الصوت…");
   await mix(dir, voice.files, lineStarts, cues as Cue[], plan.duration, script.music);
   const final = join(dir, "final.mp4");
-  await run("ffmpeg", ["-y", "-v", "error", "-i", join(dir, "silent.mp4"), "-i", join(dir, "mix.wav"), "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-c:a", "aac", "-b:a", "256k", "-shortest", "-movflags", "+faststart", final]);
+  await run("ffmpeg", ["-y", "-v", "error", "-i", join(dir, "silent.mp4"), "-i", join(dir, "mix.wav"), "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart", final]);
+  await dropParts(dir);
   await run("ffmpeg", ["-y", "-v", "error", "-ss", String(Math.min(2.5, plan.duration / 3)), "-i", final, "-frames:v", "1", "-q:v", "3", join(dir, "poster.jpg")]);
   if (credits.length) await writeFile(join(dir, "credits.txt"), [...new Set(credits)].join("\n"));
   const defaultVoice = script.lang === "en" ? "en-US-AndrewNeural" : "ar-SA-HamedNeural";
@@ -778,7 +785,8 @@ export async function resumeCinemaMix(id: string, userId: number | null = null, 
   await say(job, "› يُكمل المزج من التسجيل المحفوظ…");
   await mix(dir, files, lineStarts, cuesOfPlan(page) as Cue[], page.duration, script.music);
   const final = join(dir, "final.mp4");
-  await run("ffmpeg", ["-y", "-v", "error", "-i", join(dir, "silent.mp4"), "-i", join(dir, "mix.wav"), "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-c:a", "aac", "-b:a", "256k", "-shortest", "-movflags", "+faststart", final]);
+  await run("ffmpeg", ["-y", "-v", "error", "-i", join(dir, "silent.mp4"), "-i", join(dir, "mix.wav"), "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart", final]);
+  await dropParts(dir);
   await run("ffmpeg", ["-y", "-v", "error", "-ss", String(Math.min(2.5, page.duration / 3)), "-i", final, "-frames:v", "1", "-q:v", "3", join(dir, "poster.jpg")]);
   // Credits of the pictures, gathered again (the library keeps them, so nothing is fetched twice).
   const again = prepareDrawnBackdrops(compileCinema(script, script.lines.map(l => estimateTiming(l.say))));

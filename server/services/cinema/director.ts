@@ -175,6 +175,17 @@ export function scriptProblems(s: CinemaScript, seconds: number, series?: Cinema
       }
     } catch { /* a script the compiler cannot read is reported by the other checks */ }
   }
+  // A new picture every 3–4 seconds outside the board (illustrated shows).
+  if (series && ILLUSTRATED_SERIES.includes(series) && seconds >= 40) {
+    let on = false, boardWords = 0;
+    for (const l of s.lines) { if (l.shots.length) on = !!l.shots[l.shots.length - 1].lesson; if (on) boardWords += l.say.split(/\s+/).filter(Boolean).length; }
+    const open = Math.max(0, seconds - boardWords / AR_WORDS_PER_SECOND);
+    const pictures = s.lines.reduce((a, l) => a + l.shots.filter(sh => !sh.lesson).length, 0);
+    if (pictures < Math.floor(open / 4.5)) out.push(`only ${pictures} pictures for about ${Math.round(open)} s outside the board — this show changes picture every 3–4 seconds: add shots on later words (new places, maps, real photos, motion graphics), about ${Math.round(open / 3.5)} in all`);
+    const places = new Set(s.lines.flatMap(l => l.shots.filter(sh => sh.type === "scene" && !sh.lesson && sh.src?.startsWith("draw:")).map(sh => sh.src!))).size;
+    const photos = s.lines.reduce((a, l) => a + l.shots.filter(sh => sh.type === "photo").length + l.shots.reduce((b, sh) => b + (sh.photos?.length ?? 0), 0), 0);
+    if (places + photos < Math.floor(open / 6)) out.push(`only ${places} places and ${photos} real photos for about ${Math.round(open)} s — paint more new places (one every ~6 s) and show the real photos of the people and events`);
+  }
   const silences = s.lines.filter(l => l.silence).length;
   if (silences > Math.max(1, Math.round(seconds / 120))) out.push(`${silences} silences — keep them for the heaviest moments, about one every 2–3 minutes`);
   const types = s.lines.flatMap(l => l.shots.map(sh => sh.type));
@@ -331,7 +342,7 @@ ${k === outline.chapters.length - 1 ? "This is the last part: land the payoff, t
 Places already in this episode ("src":"draw:<id>") and how often each was used — a place is used at most 3 times in the WHOLE episode:
 ${backdrops.filter(b => (used.get(b.id) ?? 0) < 3).map(b => `${b.id} (${used.get(b.id) ?? 0}/3): ${placeNote(b)}`).join("\n")}${backdrops.some(b => (used.get(b.id) ?? 0) >= 3) ? `
 Used up (never again): ${backdrops.filter(b => (used.get(b.id) ?? 0) >= 3).map(b => b.id).join(", ")}` : ""}` : ""}
-This part needs about ${Math.max(3, Math.round(secs / 8))} NEW places of its own: add them to "backdrops" (custom places, maps with their cities and arrows, ready kinds) — the viewer must not see the same few rooms again and again.`;
+This part needs about ${Math.max(4, Math.round(secs / 6))} NEW places of its own and at least ${Math.max(1, Math.round(secs / 20))} real photos (a new picture every 3–4 seconds): add them to "backdrops" (custom places, maps with their cities and arrows, ready kinds) — the viewer must not see the same few rooms again and again.`;
     let part: CinemaScript;
     try {
       part = await writeCinemaScript({ ...o, idea, seconds: secs });
@@ -351,5 +362,5 @@ This part needs about ${Math.max(3, Math.round(secs / 8))} NEW places of its own
   const music = (CINEMA_MUSIC as readonly string[]).includes(String(outline.music)) ? outline.music : "calm";
   const grade = outline.grade === "cold" ? "cold" : "warm";
   const illustrated = !!o.series && ILLUSTRATED_SERIES.includes(o.series);
-  return cinemaScriptSchema.parse({ title: String(outline.title || "Untitled").slice(0, 160), format: o.format, lang: o.lang, music, grade, ...(illustrated ? { look: "illustrated", backdrops: backdrops.slice(0, 300) } : {}), lines: lines.slice(0, 1200), hold: 2 });
+  return cinemaScriptSchema.parse({ title: String(outline.title || "Untitled").slice(0, 160), format: o.format, lang: o.lang, music, grade, ...(illustrated ? { look: "illustrated", backdrops: backdrops.slice(0, 400) } : {}), lines: lines.slice(0, 1200), hold: 2 });
 }

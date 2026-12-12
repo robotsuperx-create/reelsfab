@@ -43,7 +43,8 @@ const ILLU = plan.look === "illustrated";
 $("grain").width = Math.round(W / 2); $("grain").height = Math.round(H / 2);
 const leakColor = plan.grade === "cold" ? "120,170,255" : "255,170,60";
 if (plan.look === "clean") { $("vig").style.opacity = "0.5"; $("grain").style.opacity = "0.06"; $("leak").style.opacity = "0.1"; }
-if (ILLU) { stage.classList.add("illu"); $("vig").style.opacity = "0.32"; $("grain").style.opacity = "0.05"; }
+// Drawn episodes carry no film grain: on a flat drawing it reads as noise and eats the bitrate of an upload-size file.
+if (ILLU) { stage.classList.add("illu"); $("vig").style.opacity = "0.32"; $("grain").style.opacity = "0"; }
 $("subs").style.fontSize = Math.round(44 * Math.min(W, H) / 1080) + "px";
 $("leak").style.background = `radial-gradient(45% 30% at 85% 15%,rgba(${leakColor},.55),rgba(0,0,0,0) 70%),radial-gradient(40% 25% at 10% 90%,rgba(212,175,55,.35),rgba(0,0,0,0) 70%)`;
 
@@ -328,6 +329,11 @@ for (const s of shots) {
     box.className = "photo";
     const tint = { sepia: "grayscale(1) sepia(.55) brightness(.5) blur(7px)", bw: "grayscale(1) contrast(1.2) brightness(.45) blur(6px)", gold: "grayscale(.6) sepia(.8) saturate(1.3) brightness(.5) blur(7px)", red: "grayscale(1) brightness(.42) blur(6px)", cold: "grayscale(.7) brightness(.45) hue-rotate(180deg) saturate(.6) blur(6px)", none: "brightness(.6) blur(5px)", natural: "brightness(.78) saturate(1.1) blur(5px)" }[s.tint || DEF_TINT];
     const tintCut = { sepia: "grayscale(.85) sepia(.4) contrast(1.18) brightness(.98)", bw: "grayscale(1) contrast(1.25)", gold: "grayscale(.5) sepia(.6) saturate(1.25) contrast(1.12)", red: "grayscale(1) contrast(1.25) brightness(.9)", cold: "grayscale(.6) contrast(1.15)", none: "contrast(1.08)", natural: "saturate(1.08) contrast(1.05)" }[s.tint || DEF_TINT];
+    // A portrait (an upright photo of a person) is never blown up to fill the frame: it is shown whole, as a print
+    // over a blurred copy of itself, so the head and shoulders are always in. Wide photos keep the 2.5D camera.
+    try { const im0 = await loadImg(s.img); s.aspect = im0.naturalWidth / im0.naturalHeight; } catch { s.aspect = 1.5; }
+    s.portrait = s.aspect < 1.25 && s.shatterAt == null;
+    if (s.portrait) { s.depth = null; s.cut = null; }
     if (s.depth) {
       try {
         const [tex, depthTex, dImg] = await Promise.all([loadTex(s.img), loadTex(s.depth), loadImg(s.depth)]);
@@ -347,15 +353,24 @@ for (const s of shots) {
         s.center = new THREE.Vector2(0.5, 1 - (fy * (1 - s.win.y) + s.win.y / 2));
       } catch { s.depth = null; }
     }
-    const bg = document.createElement("img"); bg.src = s.img; bg.style.filter = s.cut ? tint : tint.replace(/blur\([^)]*\)/, ""); bg.style.objectPosition = `50% ${(s.focusY ?? 0.35) * 100}%`;
+    const bg = document.createElement("img"); bg.src = s.img; bg.style.filter = s.cut || s.portrait ? tint.replace(/blur\([^)]*\)/, "blur(22px)") : tint.replace(/blur\([^)]*\)/, ""); bg.style.objectPosition = `50% ${(s.focusY ?? 0.35) * 100}%`;
     if (s.depth) { bg.style.display = "none"; s.cut = null; }
     box.appendChild(bg);
+    if (s.portrait) {
+      let h = H * 0.84, w = h * s.aspect;
+      if (w > W * 0.9) { w = W * 0.9; h = w / s.aspect; }
+      const fg = document.createElement("img"); fg.src = s.img;
+      Object.assign(fg.style, { left: (W - w) / 2 + "px", top: (H - h) / 2 - H * 0.02 + "px", width: w + "px", height: h + "px", objectFit: "contain", filter: tintCut, boxShadow: `0 ${24 * U}px ${70 * U}px rgba(0,0,0,.7), 0 0 0 ${Math.max(3, 7 * U)}px #f2ecdf`, transformOrigin: "50% 40%" });
+      box.appendChild(fg);
+      s.fgEl = fg;
+    }
     s.bgEl = bg;
     if (s.cut) { const c = document.createElement("img"); c.src = s.cut; c.style.filter = tintCut; c.style.objectPosition = `50% ${(s.focusY ?? 0.35) * 100}%`; box.appendChild(c); s.cutEl = c; }
     const shade = document.createElement("div");
     shade.className = "shade";
     shade.style.background = (s.tint === "red" ? "linear-gradient(180deg,rgba(90,0,0,.55),rgba(10,0,0,.2) 45%,rgba(0,0,0,.88))," : "") + (CLEAN ? "radial-gradient(80% 70% at 50% 40%,rgba(0,0,0,0),rgba(0,0,0,.35) 100%),linear-gradient(180deg,rgba(0,0,0,.35),rgba(0,0,0,0) 26%,rgba(0,0,0,0) 62%,rgba(0,0,0,.6))" : "radial-gradient(75% 60% at 50% 40%,rgba(0,0,0,0),rgba(5,4,2,.78) 100%),linear-gradient(180deg,rgba(0,0,0,.55),rgba(0,0,0,0) 30%,rgba(0,0,0,0) 58%,rgba(0,0,0,.85))");
     box.appendChild(shade);
+    if (s.fgEl) box.appendChild(s.fgEl); // the print sits above the shade: the face is never darkened
     $("photos").appendChild(box);
     s.box = box;
     if (s.cracksAt != null || s.shatterAt != null) {
@@ -759,7 +774,8 @@ function drawPhoto(s, t) {
   const k = photoScale(s, broken ? s.shatterAt : t);
   const fy = (s.focusY ?? 0.35) * 100;
   s.bgEl.style.transformOrigin = `50% ${fy}%`;
-  s.bgEl.style.transform = `translate(${k.x * 0.5}px,0) scale(${k.bg})`;
+  s.bgEl.style.transform = `translate(${k.x * 0.5}px,0) scale(${s.portrait ? 1.15 : k.bg})`;
+  if (s.fgEl) s.fgEl.style.transform = `translate(${k.x * 0.4}px,${k.cy * 0.3}px) scale(${(1 + (k.cut - 1) * 0.45).toFixed(4)})`;
   if (s.cutEl) { s.cutEl.style.transformOrigin = `50% ${fy}%`; s.cutEl.style.transform = `translate(${k.x}px,${k.cy}px) scale(${k.cut})`; }
   s.box.style.visibility = broken ? "hidden" : "visible";
   if (s.cracks) {
@@ -1251,7 +1267,7 @@ window.renderAt = now => {
   if (sub) { if (subsEl.textContent !== sub.text) subsEl.textContent = sub.text; subsEl.style.visibility = "visible"; } else subsEl.style.visibility = "hidden";
   const [sx, sy, sr] = shakeAt(now);
   stage.style.transform = `translate(${sx.toFixed(1)}px,${sy.toFixed(1)}px) rotate(${sr.toFixed(3)}deg)`;
-  drawGrain(Math.round(now * 30));
+  if (!ILLU) drawGrain(Math.round(now * 30));
   return true;
 };
 window.renderAt(0);
