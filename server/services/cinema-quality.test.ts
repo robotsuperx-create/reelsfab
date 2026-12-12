@@ -354,3 +354,40 @@ describe("a photo with no free picture in a drawn episode", () => {
     expect(plan.shots.map(s => [s.type, s.start, s.end])).toEqual([["scene", 0, 6], ["scene", 6, 9]]);
   });
 });
+
+describe("lessons that run into the next chapter, late red pens, a photo lost after a board", () => {
+  const lessonThenChapter = (extra: boolean) => cinemaScriptSchema.parse({
+    title: "l", format: "16:9", lang: "ar", look: "illustrated",
+    backdrops: [{ id: "board", draw: { kind: "classroom" } }, { id: "city", draw: { kind: "city" } }],
+    lines: [
+      { say: "ما معنى التخصيب؟ اليورانيوم الطبيعي فيه القليل فقط", shots: [{ type: "scene", src: "draw:board", lesson: true }], board: [{ text: "ما معنى التخصيب؟", kind: "title" }, { text: "٠٫٧٪ يورانيوم طبيعي", kind: "num", at: "الطبيعي" }] },
+      { say: "والمحطات تحتاج ثلاثة إلى خمسة بالمئة والسلاح تسعين", board: [{ text: "٣–٥٪ محطات الكهرباء", kind: "num", at: "والمحطات" }, { text: "٩٠٪ القنبلة", kind: "box", at: "والسلاح" }] },
+      ...(extra ? [{ say: "هذه هي الدرجات التي تراها على السبورة الآن كلها واضحة أمامك" }, { say: "وكل درجة منها تحتاج سنوات من العمل والمال والعلماء" }] : []),
+      { say: "في صباح شتوي انفجرت دراجة نارية في طهران", chapter: "رجال المشروع", shots: [{ type: "scene", src: "draw:city" }] },
+    ],
+  });
+  it("asks for one more sentence when the board is still up as the next chapter begins", () => {
+    expect(scriptProblems(lessonThenChapter(false), 20, "story").some(p => p.includes("board is still being written"))).toBe(true);
+    expect(scriptProblems(lessonThenChapter(true), 30, "story").some(p => p.includes("board is still being written"))).toBe(false);
+  });
+  it("keeps the chapter's ink page turn when the board holds its first shot away", () => {
+    const s = lessonThenChapter(false);
+    s.lines.push({ say: "ثم جاء الدور على عالم آخر", shots: [{ type: "scene", src: "draw:city", frame: { x: 0.3, y: 0.5, zoom: 1.4 } }], texts: [] } as never);
+    const plan = compileCinema(s, s.lines.map(l => estimateTiming(l.say)));
+    const after = plan.shots[plan.shots.findIndex(x => x.lesson) + 1];
+    expect(after.transition).toBe("ink");
+  });
+  it("lets the red pen finish before the paper leaves", () => {
+    const s = cinemaScriptSchema.parse({ title: "d", format: "16:9", lang: "ar", lines: [
+      { say: "قالت التقارير إن العملية كانت مشتركة بين البلدين", shots: [{ type: "document", lines: ["عملية مشتركة"], mark: 0, markAt: "البلدين" }] },
+      { say: "وبعدها تغير كل شيء", shots: [{ type: "dark" }] },
+    ] });
+    const plan = compileCinema(s, s.lines.map(l => estimateTiming(l.say)));
+    expect(plan.shots[0].markAt as number).toBeLessThanOrEqual((plan.shots[0].end as number) - 1.5 + 1e-6);
+  });
+  it("after a lesson, a lost photo's time goes to the next shot, not to the board", () => {
+    const plan = { shots: [{ type: "scene", lesson: true, start: 0, end: 30 }, { type: "photo", start: 30, end: 33, dropped: true, transition: "ink" }, { type: "scene", start: 33, end: 36 }] as Record<string, unknown>[] };
+    dropShots(plan);
+    expect(plan.shots.map(s => [s.start, s.end, s.transition ?? ""])).toEqual([[0, 30, ""], [30, 36, "ink"]]);
+  });
+});

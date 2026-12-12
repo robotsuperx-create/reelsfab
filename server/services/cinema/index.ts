@@ -487,7 +487,10 @@ async function resolveNeeds(plan: ReturnType<typeof compileCinema>, dir: string,
 export function dropShots(plan: { shots: Record<string, unknown>[] }) {
   for (let k = plan.shots.length - 1; k > 0; k--) {
     if (!plan.shots[k].dropped) continue;
-    plan.shots[k - 1].end = plan.shots[k].end;
+    // The board stays only as long as its lesson needs: after a lesson the next shot comes in early instead.
+    const next = plan.shots[k + 1];
+    if (plan.shots[k - 1].lesson && next && !next.dropped) { next.start = plan.shots[k].start; if (plan.shots[k].transition === "ink") next.transition = "ink"; }
+    else plan.shots[k - 1].end = plan.shots[k].end;
     plan.shots.splice(k, 1);
   }
   for (const s of plan.shots) if (s.dropped) { s.type = "dark"; delete s.dropped; }

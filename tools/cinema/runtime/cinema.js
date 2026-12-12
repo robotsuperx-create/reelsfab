@@ -267,6 +267,17 @@ function subjectDepth(img) {
   v.sort((a, b) => a - b);
   return clamp(v[Math.floor(v.length * 0.85)], 0.35, 0.95);
 }
+function subjectTop(img, near) {
+  const c = document.createElement("canvas"); c.width = c.height = 96;
+  const g = c.getContext("2d"); g.drawImage(img, 0, 0, 96, 96);
+  const px = g.getImageData(0, 0, 96, 96).data;
+  for (let y = 0; y < 96; y++) {
+    let n = 0;
+    for (let x = 24; x < 72; x++) if (px[(y * 96 + x) * 4] / 255 >= near * 0.85) n++;
+    if (n >= 7) return y / 96;
+  }
+  return null;
+}
 function depthCamera(s, t) {
   const k0 = clamp((t - s.start) / Math.max(0.5, s.end - s.start)), k = lerp(k0, k0 * k0 * (3 - 2 * k0), 0.5);
   const m = s.motion || "out";
@@ -325,6 +336,13 @@ for (const s of shots) {
         const ia = tex.image.width / tex.image.height, sa = W / H;
         s.imgAspect = ia;
         s.win = ia > sa ? new THREE.Vector2(sa / ia, 1) : new THREE.Vector2(1, ia / sa);
+        // Where the subject's top is (the first rows where the near region fills the middle): the frame is raised
+        // so a head is never cut off by the camera's push.
+        const top = subjectTop(dImg, s.focusDepth);
+        if (top != null && s.win.y < 1) {
+          const want = (top - 0.05 + s.win.y / (2 * 1.32) - s.win.y / 2) / (1 - s.win.y);
+          s.focusY = clamp(Math.min(s.focusY ?? 0.35, want));
+        }
         const fy = s.focusY ?? 0.35;
         s.center = new THREE.Vector2(0.5, 1 - (fy * (1 - s.win.y) + s.win.y / 2));
       } catch { s.depth = null; }
@@ -419,6 +437,8 @@ for (const s of shots) {
     s.el = el;
     s.lns = [...el.querySelectorAll(".ln")].map(l => ({ l, tx: l.querySelector(".tx"), bar: l.querySelector(".bar") }));
     s.seal = el.querySelector(".seal");
+    // The seal never sits on the line the red pen marks: it goes to the other half of the paper.
+    if (s.seal && s.mark != null && s.lns.length) s.seal.style.top = s.mark < s.lns.length / 2 ? "64%" : "14%";
     // The archive paper's key line: a red pen circles it and underlines it (Rough.js strokes, drawn by Vivus).
     const key = s.mark != null ? s.lns[s.mark] : null;
     if (key && window.rough && window.Vivus) {
@@ -553,6 +573,9 @@ const POS = VERT ? { top: 0.11, upper: 0.24, center: 0.44, lower: 0.64, bottom: 
 const SIZE = { xl: 230, l: 170, m: 118, s: 84, xs: 60 };
 const texts = plan.texts.map((t, i) => ({ ...t, i }));
 for (const t of texts) {
+  // A counter with a word unit ("1000 جهاز طرد"): a space before the word, and the number reads first.
+  if (t.style === "counter" && t.suffix && /^\p{L}/u.test(t.suffix)) t.suffix = " " + t.suffix;
+  if (t.style === "counter" && t.prefix && /\p{L}$/u.test(t.prefix)) t.prefix = t.prefix + " ";
   // Over a chart the words go to a strip under it, smaller, so they never sit on the title or the bars.
   t.onChart = shots.some(s => (s.type === "bars" || s.type === "line") && t.at >= s.start - 0.3 && (t.until ?? 1e9) <= s.end + 0.4);
   if (t.onChart) t.pos = "chart";
@@ -565,7 +588,7 @@ for (const t of texts) {
   } else inner.textContent = t.style === "counter" ? `${t.prefix ?? ""}${t.from ?? 0}${t.suffix ?? ""}` : t.text;
   el.appendChild(inner);
   if (t.strikeAt != null) { const st = document.createElement("div"); st.className = "strike"; inner.appendChild(st); t.strikeEl = st; }
-  if (/^[\d\s.,%$+\-:]+$/.test(t.style === "counter" ? String(t.to) : t.text)) el.style.direction = "ltr";
+  if (/^[\d\s.,%$+\-:]+$/.test(t.style === "counter" ? `${t.prefix ?? ""}${t.to}${t.suffix ?? ""}` : t.text)) el.style.direction = "ltr";
   const base = Math.min(t.onChart ? 72 : 1e9, t.style === "kicker" ? 50 : t.style === "caption" ? 58 : t.style === "stamp" ? 104 : SIZE[t.size || "l"]) * U;
   el.style.fontSize = base + "px";
   $("texts").appendChild(el);

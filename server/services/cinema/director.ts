@@ -3,7 +3,7 @@
  * shot carries which kind of sentence, how words hit the screen, pacing — so the best treatment is chosen every
  * time without the owner having to ask for it.
  */
-import { CINEMA_MUSIC, cinemaScriptSchema, drawSpecSchema, findWord, type CinemaScript } from "../../../shared/cinema";
+import { CINEMA_MUSIC, cinemaScriptSchema, compileCinema, drawSpecSchema, estimateTiming, findWord, type CinemaScript } from "../../../shared/cinema";
 import { extractJsonObject } from "../../../shared/code-craft/storyboard";
 import { ILLUSTRATED_SERIES, MAX_EPISODE_SECONDS, RETENTION_RULES, SERIES_RULES, type CinemaSeries } from "../../../shared/cinema-series";
 import { cityInfo } from "./cities";
@@ -162,6 +162,19 @@ export function scriptProblems(s: CinemaScript, seconds: number, series?: Cinema
     if (!quiz && words.length >= 13 && l.shots.length < 2 && !inLesson) out.push(`line ${i + 1} is long (${words.length} words): give it a second shot on a later word`);
     if (l.shots.some(sh => sh.type === "dark") && /أزمة|حرب|ثورة|معركة|اتفاق|crisis|war|revolution|battle|treaty/i.test(l.say)) out.push(`line ${i + 1}: an event is a picture, not a dark screen — use a photo with its Wikipedia title`);
   });
+  // A board needs time to be written and read: when the narration has already moved on (a new shot or chapter)
+  // while it is still on screen, the lesson needs one more sentence about the board.
+  if (s.lines.some(l => l.shots.some(sh => sh.lesson))) {
+    try {
+      const plan = compileCinema(s, s.lines.map(l => estimateTiming(l.say)));
+      for (const sh of plan.shots) {
+        if (!sh.lesson || !(sh.board as unknown[] | undefined)?.length) continue;
+        const hold = sh.end as number;
+        const j = plan.lineStarts.findIndex((t, i) => t > (sh.start as number) + 0.5 && t < hold - 1.2 && (s.lines[i].shots.length > 0 || !!s.lines[i].chapter));
+        if (j >= 0) out.push(`line ${j + 1}: the lesson's board is still being written and read when this line starts (about ${Math.round(hold - plan.lineStarts[j])} s more) — add one more sentence about the board before it, with no shot`);
+      }
+    } catch { /* a script the compiler cannot read is reported by the other checks */ }
+  }
   const silences = s.lines.filter(l => l.silence).length;
   if (silences > Math.max(1, Math.round(seconds / 120))) out.push(`${silences} silences — keep them for the heaviest moments, about one every 2–3 minutes`);
   const types = s.lines.flatMap(l => l.shots.map(sh => sh.type));

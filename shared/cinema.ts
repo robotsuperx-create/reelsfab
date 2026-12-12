@@ -581,7 +581,11 @@ export function compileCinema(script: CinemaScript, timings: LineTiming[], opts?
     };
     while (k + 1 < shots.length && (shots[k + 1].start as number) < hold) {
       const after = shots[k + 2], from = shots[k + 1].start as number;
-      if (after && (after.start as number) < hold + 1.5) { shots.splice(k + 1, 1); moveCut(from, null); }
+      if (after && (after.start as number) < hold + 1.5) {
+        // A chapter's ink page turn survives the shot it was on.
+        if (shots[k + 1].transition === "ink" && after.type !== "quiz") after.transition = "ink";
+        shots.splice(k + 1, 1); moveCut(from, null);
+      }
       else { shots[k + 1].start = hold; moveCut(from, hold); break; }
     }
   }
@@ -591,6 +595,8 @@ export function compileCinema(script: CinemaScript, timings: LineTiming[], opts?
   // that would land in the last moments are pulled earlier, evenly, and a trend line finishes before the cut.
   for (const s of shots) {
     const start = s.start as number, end = s.end as number;
+    // The red pen finishes with time to read before the paper leaves.
+    if (typeof s.markAt === "number" && s.markAt > end - 1.5) s.markAt = +Math.max(start + 0.9, end - 1.5).toFixed(3);
     for (const key of ["bars", "events"] as const) {
       const list = s[key] as { at: number }[] | undefined;
       if (!list?.length) continue;
