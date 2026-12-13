@@ -71,7 +71,7 @@ export type RefillResult = { ranges: [number, number][]; filled: string[]; still
  * compile and not in the other, which shifts every number after it. The job's own log says which pictures were
  * missing ("no free picture for «X»", "no archival picture for «X»"), in shot order.
  */
-export async function refillPhotos(id: string, o: { map?: Record<string, string>; skip?: string[]; userId?: number | null; dry?: boolean; log?: (s: string) => void | Promise<void> } = {}): Promise<RefillResult> {
+export async function refillPhotos(id: string, o: { map?: Record<string, string | { file: string; credit?: string }>; skip?: string[]; userId?: number | null; dry?: boolean; log?: (s: string) => void | Promise<void> } = {}): Promise<RefillResult> {
   const log = async (s: string) => { await o.log?.(s); };
   const dir = join(outputDir(), "cinema", id);
   const job = JSON.parse(await readFile(join(dir, "job.json"), "utf8")) as { script: unknown; lineStarts?: number[]; userId?: number | null; log?: string[] };
@@ -97,15 +97,19 @@ export async function refillPhotos(id: string, o: { map?: Record<string, string>
   const credits: string[] = [];
   const filled: string[] = [];
   const still: string[] = [];
-  const own = (w: Want) => o.map?.[w.wiki ?? "\u0000"] ?? o.map?.[w.query ?? "\u0000"];
+  // A picture the channel supplies: a path, or {file, credit} (the credit says where it comes from, e.g. "Reuters").
+  const own = (w: Want) => {
+    const v = o.map?.[w.wiki ?? "\u0000"] ?? o.map?.[w.query ?? "\u0000"];
+    return typeof v === "string" ? { file: v, credit: undefined } : v;
+  };
   const fetchOne = async (w: Want, name: string) => {
     if (o.skip?.includes(keyOf(w))) return null;
     const mine = own(w);
     if (mine) {
-      if (!existsSync(mine)) { await log(`› الصورة المعطاة غير موجودة: ${mine}`); return null; }
-      const file = join(dir, "a", `${name}.${extOf(mine)}`);
-      if (!o.dry) await copyFile(mine, file);
-      return { file, rel: `/a/${name}.${extOf(mine)}`, credit: `${keyOf(w)}: picture supplied by the channel` };
+      if (!existsSync(mine.file)) { await log(`› الصورة المعطاة غير موجودة: ${mine.file}`); return null; }
+      const file = join(dir, "a", `${name}.${extOf(mine.file)}`);
+      if (!o.dry) await copyFile(mine.file, file);
+      return { file, rel: `/a/${name}.${extOf(mine.file)}`, credit: `${keyOf(w)}: ${mine.credit ?? "picture supplied by the channel"}` };
     }
     if (o.dry) return null;
     return archivalPhoto(w, dir, name, o.userId ?? job.userId ?? null, log);
