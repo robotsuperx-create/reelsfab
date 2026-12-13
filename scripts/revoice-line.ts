@@ -38,8 +38,9 @@ for (let k = 0; k < rest.length; k += 2) {
   const fresh = JSON.parse((await readFile(rest[k + 1], "utf8")).replace(/^﻿/, "")) as { say: string; speak?: string; texts?: CinemaScript["lines"][number]["texts"] };
   const line = { ...script.lines[n], say: fresh.say, ...(fresh.speak ? { speak: fresh.speak } : {}), ...(fresh.texts ? { texts: fresh.texts } : {}) };
   const start = lineStarts[n];
-  const next = lineStarts[n + 1];
-  if (start == null || next == null) { console.log(`✗ line ${n}: only a line with a line after it can be corrected here`); continue; }
+  // The last line runs to the end of the film (the closing board stays on under it).
+  const next = lineStarts[n + 1] ?? (n === script.lines.length - 1 ? +(plan.duration - 0.3).toFixed(3) : undefined);
+  if (start == null || next == null) { console.log(`✗ line ${n}: no place for this line in the film`); continue; }
 
   // 1. The new voice, in the film's own voice and settings.
   const mini = { ...script, lines: [line] } as CinemaScript;
