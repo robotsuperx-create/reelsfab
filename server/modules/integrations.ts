@@ -7,7 +7,7 @@ import { memberProcedure, teamAdminProcedure } from "../procedures";
 import { router } from "../_core/trpc";
 
 const CAPABILITIES = ["text", "review", "image", "video", "voice", "transcription", "social_publish", "analytics", "storage"] as const;
-const PROVIDERS = ["openai", "anthropic", "gemini", "higgsfield", "elevenlabs", "elevenlabs-speech", "instagram", "tiktok", "youtube", "cloudinary", "replicate", "telegram", "pexels", "pixabay", "ollama", "speech", "fal", "custom"] as const;
+const PROVIDERS = ["openai", "anthropic", "gemini", "higgsfield", "elevenlabs", "elevenlabs-speech", "instagram", "tiktok", "youtube", "cloudinary", "replicate", "telegram", "pexels", "pixabay", "ollama", "deepseek", "speech", "fal", "custom"] as const;
 
 async function getRow(id: number) {
   const db = await requireDb();
@@ -62,6 +62,10 @@ async function probe(provider: string, config: Record<string, string>) {
   } else if (provider === "anthropic") {
     const r = await fetch("https://api.anthropic.com/v1/models?limit=1", { headers: { "x-api-key": key!, "anthropic-version": "2023-06-01" } });
     if (!r.ok) throw new Error(`Claude رفض الاتصال (${r.status})`);
+  } else if (provider === "deepseek") {
+    const base = (config.baseUrl?.trim() || "https://api.deepseek.com").replace(/\/+$/, "");
+    const r = await fetch(`${base}/models`, { headers: { Authorization: `Bearer ${key}` } });
+    if (!r.ok) throw new Error(`DeepSeek رفض المفتاح (${r.status})`);
   } else if (provider === "gemini") {
     const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(key!)}`);
     if (!r.ok) throw new Error(`Gemini رفض الاتصال (${r.status})`);

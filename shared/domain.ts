@@ -312,6 +312,9 @@ export const LLM_PRICE_PER_MTOK: Record<string, { in: number; out: number }> = {
   "claude-opus-4-6": { in: 15, out: 75 },
   "claude-opus-4-7": { in: 15, out: 75 },
   "claude-opus-4-8": { in: 15, out: 75 },
+  // DeepSeek at its peak-hour rates (off-peak is half): the stand-in writer when Claude is unavailable.
+  "deepseek-v4-pro": { in: 1.32, out: 3.96 },
+  "deepseek-flash": { in: 0.3, out: 1.2 },
   "gemini-3-flash-preview": { in: 0.5, out: 3 },
   "gemini-3.8-flash": { in: 0, out: 0 },
   "gemini-3.1-pro-preview": { in: 2, out: 12 },

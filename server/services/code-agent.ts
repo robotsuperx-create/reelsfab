@@ -91,8 +91,9 @@ export async function claudeCodeAvailable() {
 }
 
 export async function agentEngines() {
-  const [api, cli] = await Promise.all([providerConfigured("anthropic").catch(() => false), claudeCodeAvailable()]);
-  return { api: Boolean(api), claudeCode: cli.ok, claudeCodeVersion: cli.version ?? null };
+  // "api" also stands for a DeepSeek key alone: the vault then writes with DeepSeek (see callText).
+  const [api, deepseek, cli] = await Promise.all([providerConfigured("anthropic").catch(() => false), providerConfigured("deepseek").catch(() => false), claudeCodeAvailable()]);
+  return { api: Boolean(api || deepseek), claudeCode: cli.ok, claudeCodeVersion: cli.version ?? null, deepseek: Boolean(deepseek) };
 }
 
 /** One answer from the Claude Code CLI: no tools, our system prompt only, nothing saved. */
@@ -132,8 +133,11 @@ export async function ask(engine: CodeAgentEngine, system: string, prompt: strin
     try {
       return await askClaudeCode(system, prompt, images);
     } catch (e) {
-      // Claude Code signed out on this computer: the key in the vault can still answer, rather than nothing.
-      if (!(e instanceof Error && /غير مسجّل الدخول/.test(e.message)) || !(await providerConfigured("anthropic").catch(() => false))) throw e;
+      // Claude Code signed out or at its limit on this computer: the vault answers instead — the Claude key, or, when
+      // Claude is unavailable there too, a DeepSeek key (callText switches by itself) — rather than nothing.
+      if (!(e instanceof Error && /غير مسجّل الدخول|حدّ الاستعمال/.test(e.message))) throw e;
+      const [claudeKey, deepseekKey] = await Promise.all([providerConfigured("anthropic").catch(() => false), providerConfigured("deepseek").catch(() => false)]);
+      if (!claudeKey && !(deepseekKey && !images.length)) throw e;
       console.warn("[code-agent] Claude Code signed out — answering with the API key");
     }
   }

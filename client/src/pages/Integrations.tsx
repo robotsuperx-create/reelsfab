@@ -22,6 +22,7 @@ const providers = [
   ["pixabay", "Pixabay (مجاني)", "لقطات وصور مجانية للمونتاج والحلقات — المفتاح فوري بعد التسجيل"],
   ["pexels", "Pexels (مجاني)", "لقطات B-roll مجانية — Pexels أوقف إصدار مفاتيح جديدة مؤقتًا منذ 30 سبتمبر 2026"],
   ["ollama", "Ollama (محلي مجاني)", "نماذج نصوص تعمل على جهازك بلا مفتاح"],
+  ["deepseek", "DeepSeek (احتياطي رخيص)", "يكتب السكربتات بدل Claude تلقائيًا حين لا يتوفر Claude (اشتراك منتهٍ أو مفتاح مرفوض)"],
   ["custom", "Custom API", "موصل قابل للتخصيص"],
 ] as const;
 /** Fields each service needs, pre-filled in the form so nothing has to live in .env. */
@@ -40,6 +41,7 @@ const providerFields: Record<string, string[]> = {
   pexels: ["apiKey"],
   pixabay: ["apiKey"],
   ollama: ["baseUrl", "model"],
+  deepseek: ["apiKey", "model"],
   custom: ["apiKey", "testUrl"],
 };
 /** Hints for the non-secret fields (shown as placeholders). */
@@ -57,6 +59,8 @@ const PLACEHOLDERS: Record<string, string> = {
   "speech.extraJson": '{"language":"ar"} — حقول إضافية يحتاجها خادم الاستنساخ (مرجع الصوت…)',
   "ollama.baseUrl": "http://127.0.0.1:11434",
   "ollama.model": "qwen2.5:7b",
+  "deepseek.apiKey": "sk-… من platform.deepseek.com/api_keys",
+  "deepseek.model": "deepseek-v4-pro (الافتراضي) أو deepseek-flash الأرخص",
   "gemini.ttsModel": "gemini-3.1-flash-tts-preview",
   "custom.testUrl": "https://…",
 };
@@ -71,7 +75,7 @@ export default function IntegrationsPage() {
   const test = trpc.integrations.test.useMutation({ onSuccess: r => { utils.integrations.list.invalidate(); r.ok ? toast.success("تم الاتصال بنجاح") : toast.error(r.message); } });
   const remove = trpc.integrations.remove.useMutation({ onSuccess: () => { utils.integrations.list.invalidate(); toast.success("تم حذف التكامل"); } });
   const [form, setForm] = useState<{ id?: number; provider: Provider; label: string; capabilities: string[]; config: Record<string, string> } | null>(null);
-  const start = (provider: Provider, existing?: any) => setForm({ id: existing?.id, provider, label: existing?.label ?? providers.find(p => p[0] === provider)?.[1] ?? provider, capabilities: existing?.capabilities ?? [provider === "higgsfield" ? "video" : provider === "elevenlabs" ? "voice" : provider === "instagram" || provider === "tiktok" || provider === "youtube" ? "social_publish" : provider === "telegram" ? "analytics" : provider === "pexels" || provider === "pixabay" ? "storage" : provider === "speech" ? "voice" : provider === "fal" ? "image" : provider === "ollama" ? "text" : "text"], config: existing ? {} : Object.fromEntries((providerFields[provider] ?? ["apiKey"]).map(k => [k, ""])) });
+  const start = (provider: Provider, existing?: any) => setForm({ id: existing?.id, provider, label: existing?.label ?? providers.find(p => p[0] === provider)?.[1] ?? provider, capabilities: existing?.capabilities ?? [provider === "higgsfield" ? "video" : provider === "elevenlabs" ? "voice" : provider === "instagram" || provider === "tiktok" || provider === "youtube" ? "social_publish" : provider === "telegram" ? "analytics" : provider === "pexels" || provider === "pixabay" ? "storage" : provider === "speech" ? "voice" : provider === "fal" ? "image" : provider === "ollama" || provider === "deepseek" ? "text" : "text"], config: existing ? {} : Object.fromEntries((providerFields[provider] ?? ["apiKey"]).map(k => [k, ""])) });
   const selected = providers.find(p => p[0] === form?.provider);
   return <div>
     <PageHeader kicker="CONTROL PLANE · INTEGRATIONS" title="مركز التكاملات" subtitle="خزنة واحدة مشفرة لكل مزودي الذكاء والصوت والصور والفيديو ومنصات النشر. القيم السرية لا تظهر في الواجهة ولا تُعاد من الخادم." actions={<Button onClick={() => start("anthropic")}><Plus /> إضافة تكامل</Button>} />

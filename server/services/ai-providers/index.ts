@@ -1,6 +1,6 @@
 import { getIntegrationConfig } from "../integration-vault";
 
-export type ProviderName = "openai" | "anthropic" | "gemini" | "ollama";
+export type ProviderName = "openai" | "anthropic" | "gemini" | "ollama" | "deepseek";
 export type ProviderRequest = { provider: ProviderName; model: string; system?: string; prompt: string; /** image URLs or data: URLs for vision checks */ images?: string[]; jsonSchema?: Record<string, unknown>; maxTokens?: number; timeoutMs?: number; /** Claude 5.x reasoning effort; JSON generation defaults to "medium". */ effort?: "low" | "medium" | "high" };
 export type ProviderResult = { provider: ProviderName; model: string; text: string; usage?: { inputTokens?: number; outputTokens?: number } };
 /** A failed call the provider still billed (cut off at max_tokens, refused): callers log its cost. */
@@ -154,6 +154,31 @@ async function callGemini(r: ProviderRequest): Promise<ProviderResult> {
   const data = await res.json(); return { provider: r.provider, model: r.model, text: data.candidates?.[0]?.content?.parts?.map((x: any) => x.text ?? "").join("") ?? "", usage: { inputTokens: data.usageMetadata?.promptTokenCount, outputTokens: data.usageMetadata?.candidatesTokenCount } };
 }
 
+/** DeepSeek's default writer when the vault entry names no model: the strongest one for long Arabic scripts. */
+export const DEEPSEEK_DEFAULT_MODEL = "deepseek-v4-pro";
+
+/**
+ * DeepSeek (OpenAI-compatible chat completions at api.deepseek.com): the studio's cheap stand-in writer when Claude is
+ * not available. Text only (no images); a JSON schema turns on JSON mode with the schema written into the prompt.
+ */
+async function callDeepSeek(r: ProviderRequest): Promise<ProviderResult> {
+  if (r.images?.length) throw new Error("DeepSeek لا يرى الصور؛ الفحص البصري يحتاج Claude أو OpenAI");
+  const config = await getIntegrationConfig("deepseek");
+  const key = config.apiKey;
+  if (!key) throw new Error("أضف مفتاح DeepSeek من مركز التكاملات");
+  const base = (config.baseUrl?.trim() || "https://api.deepseek.com").replace(/\/+$/, "");
+  const model = r.model && r.model !== "default" ? r.model : config.model?.trim() || DEEPSEEK_DEFAULT_MODEL;
+  const messages = [...(r.system ? [{ role: "system", content: r.system }] : []), { role: "user", content: `${r.prompt}${jsonInstruction(r.jsonSchema)}` }];
+  const res = await request(`${base}/chat/completions`, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ model, messages, max_tokens: Math.min(r.maxTokens ?? 8000, 64000), stream: false, ...(r.jsonSchema ? { response_format: { type: "json_object" } } : {}) }),
+  }, Math.max(r.timeoutMs ?? 300_000, 120_000));
+  if (!res.ok) throw new Error(`DeepSeek ${res.status}: ${(await res.text()).slice(0, 300)}`);
+  const data = await res.json();
+  return { provider: "deepseek", model, text: data?.choices?.[0]?.message?.content ?? "", usage: { inputTokens: data?.usage?.prompt_tokens, outputTokens: data?.usage?.completion_tokens } };
+}
+
 /** Local, free models through Ollama (http://127.0.0.1:11434 by default); JSON mode when a schema is requested. */
 async function callOllama(r: ProviderRequest): Promise<ProviderResult> {
   if (r.images?.length) throw new Error("الفحص البصري يحتاج Claude أو OpenAI؛ Ollama هنا للنصوص فقط");
@@ -180,6 +205,7 @@ export async function invokeProvider(r: ProviderRequest): Promise<ProviderResult
       if (r.provider === "openai") return await callOpenAI(r);
       if (r.provider === "gemini") return await callGemini(r);
       if (r.provider === "ollama") return await callOllama(r);
+      if (r.provider === "deepseek") return await callDeepSeek(r);
       throw new Error(`Unknown AI provider: ${r.provider}`);
     } catch (e) { last = e; if (attempt === 0) await sleep(350); }
   }
@@ -196,5 +222,6 @@ export async function providerConfigured(provider: ProviderName) {
   if (provider === "anthropic") return Boolean((await getIntegrationConfig("anthropic")).apiKey);
   if (provider === "gemini") return Boolean((await getIntegrationConfig("gemini")).apiKey);
   if (provider === "ollama") return Boolean((await getIntegrationConfig("ollama")).model);
+  if (provider === "deepseek") return Boolean((await getIntegrationConfig("deepseek")).apiKey);
   return false;
 }

@@ -17,11 +17,12 @@ function estimateMilliCents(model: string, tokensIn: number, tokensOut: number) 
 }
 
 function resolveProvider(model: string): { provider: ProviderName; model: string } {
-  const explicit = model.match(/^(openai|anthropic|gemini|ollama):(.+)$/i);
+  const explicit = model.match(/^(openai|anthropic|gemini|ollama|deepseek):(.+)$/i);
   if (explicit) return { provider: explicit[1].toLowerCase() as ProviderName, model: explicit[2] };
   if (/^gpt[-_]/i.test(model)) return { provider: "openai", model };
   if (/^claude[-_]/i.test(model)) return { provider: "anthropic", model };
   if (/^gemini[-_]/i.test(model)) return { provider: "gemini", model };
+  if (/^deepseek[-_]/i.test(model)) return { provider: "deepseek", model };
   return { provider: "anthropic", model };
 }
 
@@ -45,8 +46,32 @@ function flattenMessages(messages: Message[]) {
   return { lines, images };
 }
 
+/**
+ * Claude is the writer; when it cannot answer (no key, key refused, out of credit, or still failing after its retries)
+ * and a DeepSeek key is in the vault, DeepSeek answers instead — text only, image checks still need Claude.
+ */
+async function deepseekStandIn(model: string, images: boolean, why: unknown) {
+  if (images || resolveProvider(model).provider !== "anthropic") return false;
+  // Only when Claude itself is unavailable, not when an answer was merely malformed.
+  const message = why instanceof Error ? why.message : String(why);
+  if (!/غير مضبوط|رصيد|مرفوض|401|403|429|5\d\d|authentication|credit|billing|insufficient|overloaded|rate.?limit|timeout|fetch failed|ECONN|ENOTFOUND/i.test(message)) return false;
+  if (!(await providerConfigured("deepseek").catch(() => false))) return false;
+  console.warn(`[ai] Claude unavailable (${why instanceof Error ? why.message.slice(0, 120) : String(why)}) — DeepSeek answers`);
+  return true;
+}
+
 /** Calls the configured provider (Claude by default) and returns parsed JSON; logs the cost. */
-export async function callJson<T>(opts: {
+export async function callJson<T>(opts: Parameters<typeof callJsonOnce>[0]): Promise<T> {
+  const hasImages = flattenMessages(opts.messages).images.length > 0;
+  try {
+    return await callJsonOnce<T>(opts);
+  } catch (e) {
+    if (await deepseekStandIn(opts.model, hasImages, e)) return callJsonOnce<T>({ ...opts, model: "deepseek:default" });
+    throw e;
+  }
+}
+
+async function callJsonOnce<T>(opts: {
   model: string;
   messages: Message[];
   schemaName: string;
@@ -100,7 +125,7 @@ export async function callJson<T>(opts: {
   const text = result.text;
   const tokensIn = result.usage?.inputTokens ?? 0;
   const tokensOut = result.usage?.outputTokens ?? 0;
-  const billedModel = target.provider === "ollama" ? `ollama:${result.model}` : target.model;
+  const billedModel = target.provider === "ollama" ? `ollama:${result.model}` : target.provider === "deepseek" ? result.model : target.model;
   const cleaned = text.trim().replace(/^```(?:json)?\s*/i, "").replace(/```\s*$/i, "");
   let parsed: T;
   try {
@@ -119,12 +144,21 @@ export async function callJson<T>(opts: {
  * Free-text generation (HTML, prose) on the configured provider, with the same cost log as callJson.
  * Used by the code → video agent, which writes whole HTML files rather than JSON.
  */
-export async function callText(opts: { model: string; system: string; prompt: string; images?: string[]; maxTokens?: number; description: string; refType?: string; refId?: number; userId?: number; timeoutMs?: number }) {
+export async function callText(opts: Parameters<typeof callTextOnce>[0]): Promise<string> {
+  try {
+    return await callTextOnce(opts);
+  } catch (e) {
+    if (await deepseekStandIn(opts.model, Boolean(opts.images?.length), e)) return callTextOnce({ ...opts, model: "deepseek:default" });
+    throw e;
+  }
+}
+
+async function callTextOnce(opts: { model: string; system: string; prompt: string; images?: string[]; maxTokens?: number; description: string; refType?: string; refId?: number; userId?: number; timeoutMs?: number }) {
   const target = resolveProvider(opts.model);
   if (!(await providerConfigured(target.provider))) throw new Error(`مفتاح ${target.provider} غير مضبوط. أضفه من مركز التكاملات.`);
   try {
     const result = await invokeProvider({ provider: target.provider, model: target.model, system: opts.system, prompt: opts.prompt, images: opts.images, maxTokens: opts.maxTokens ?? 16000, timeoutMs: opts.timeoutMs ?? 300_000, effort: "medium" });
-    await recordLlmCost(opts, target.provider === "ollama" ? `ollama:${result.model}` : target.model, result.usage?.inputTokens ?? 0, result.usage?.outputTokens ?? 0);
+    await recordLlmCost(opts, target.provider === "ollama" ? `ollama:${result.model}` : target.provider === "deepseek" ? result.model : target.model, result.usage?.inputTokens ?? 0, result.usage?.outputTokens ?? 0);
     return result.text;
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
