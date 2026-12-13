@@ -477,3 +477,14 @@ describe("the channel's board: opening, closing and a person's card", () => {
     expect(plan.cues.some(c => c.name === "hit")).toBe(true);
   });
 });
+describe("a lesson always writes on the studio's board", () => {
+  it("puts a lesson painted elsewhere back in the studio's classroom", () => {
+    const s = cinemaScriptSchema.parse({
+      title: "r", format: "16:9", lang: "ar", look: "illustrated",
+      backdrops: [{ id: "classroom-return", draw: { kind: "custom", time: "day", prompt: "A classroom with a blackboard on the left wall, desks, a window" } }],
+      lines: [{ say: "لنعد إلى اللوحة الأولى", shots: [{ type: "scene", src: "draw:classroom-return", lesson: true }], board: [{ text: "حرب واحدة", kind: "title" }] }],
+    });
+    const plan = compileCinema(s, s.lines.map(l => estimateTiming(l.say)));
+    expect((plan.shots[0].draw as { kind: string }).kind).toBe("classroom");
+  });
+});

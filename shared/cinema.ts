@@ -502,6 +502,9 @@ export function compileCinema(script: CinemaScript, timings: LineTiming[], opts?
         shot.bgId = id;
         // A copy: the server prepares each shot's map in place, and the script's own backdrops must stay as written.
         shot.draw = b?.draw ? structuredClone(b.draw) : { kind: "study", time: "day" };
+        // The chalk is laid out on the studio's own classroom board: a lesson on any other place (a painted classroom
+        // whose board sits elsewhere) would write across the walls and windows.
+        if (s.lesson && (shot.draw as { kind?: string }).kind !== "classroom") shot.draw = { kind: "classroom", time: (shot.draw as { time?: string }).time === "night" ? "night" : "day" };
         if (s.photos?.length) shot.need = { photos: s.photos.map(p => ({ wiki: p.wiki, query: p.query })) };
       } else if (s.type === "scene") shot.need = { src: s.src, ...(s.photos?.length ? { photos: s.photos.map(p => ({ wiki: p.wiki, query: p.query })) } : {}) };
       if (s.type === "bars" && s.bars?.some(b => b.country)) shot.need = { barCountries: s.bars.map(b => b.country ?? "") };
