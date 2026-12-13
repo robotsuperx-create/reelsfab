@@ -224,7 +224,7 @@ export async function openverseImage(query: string, orientation: "portrait" | "l
   }
   return null;
 }
-async function cutout(file: string, out: string) {
+export async function cutout(file: string, out: string) {
   try {
     await run(PY, [join(TOOLS, "cutout.py"), file, out], { timeout: 240_000 });
     return existsSync(out);
@@ -232,7 +232,7 @@ async function cutout(file: string, out: string) {
     return false;
   }
 }
-async function depthMap(file: string, out: string) {
+export async function depthMap(file: string, out: string) {
   if (process.env.CINEMA_NO_DEPTH) return false;
   try {
     await run(PY, [join(TOOLS, "depth.py"), file, out], { timeout: 300_000 });
@@ -336,7 +336,7 @@ export async function sceneBackground(src: string, dir: string, cache: Map<strin
 }
 
 /** One archival photo for a scene: the Wikipedia article's free lead picture, else a free stock/Openverse photo. */
-async function archivalPhoto(want: { wiki?: string; query?: string }, dir: string, name: string, userId: number | null, log: (s: string) => Promise<void>) {
+export async function archivalPhoto(want: { wiki?: string; query?: string }, dir: string, name: string, userId: number | null, log: (s: string) => Promise<void>) {
   if (want.wiki) {
     try {
       const r = await importWikiImage(want.wiki, userId);
