@@ -1,7 +1,11 @@
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 import { CINEMA_FORMATS, CINEMA_MUSIC, cinemaScriptSchema } from "../../shared/cinema";
-import { BOARD_SERIES, CINEMA_SERIES, CINEMA_SERIES_INFO, type CinemaSeries } from "../../shared/cinema-series";
+import { BOARD_SERIES, CINEMA_SERIES, CINEMA_SERIES_INFO, PHOTO_BOARD_SERIES, type CinemaSeries } from "../../shared/cinema-series";
+import { buildDossier, dossierBrief } from "../services/cinema/dossier";
+import { outputDir } from "../output";
+import { writeFile } from "node:fs/promises";
+import { join } from "node:path";
 import { CINEMA_CHANNELS, channelOfSeries, nextShortSlots } from "../../shared/cinema-channels";
 import type { CodeAgentEngine } from "../../shared/code-video";
 import { memberProcedure } from "../procedures";
@@ -97,11 +101,23 @@ export function queueCinema(input: z.infer<typeof startInput>, engine: CodeAgent
     userId,
     options: { format: input.format, seconds: input.seconds, voice, music, engine, series, facts: input.facts },
     // Over 2.5 minutes the director plans chapters first, then writes them one by one (a quiz is written in one go).
-    write: job => (input.seconds > 150 && series !== "quiz" ? writeLongCinema : writeCinemaScript)({
-      idea: input.idea, seconds: input.seconds, format: input.format, lang, series,
-      ask: (system, prompt, what) => ask(engine, system, prompt, { id: 0, userId, what, refType: "cinema" }),
-      log: async line => { job.log.push(line); },
-    }),
+    write: async job => {
+      const askIt = (system: string, prompt: string, what: string) => ask(engine, system, prompt, { id: 0, userId, what, refType: "cinema" });
+      const log = async (line: string) => { job.log.push(line); };
+      let idea = input.idea;
+      // The photo channels gather the story's dossier first (verified Wikipedia titles + the timeline of moments);
+      // the writer then tells the story from it. A failed dossier never stops the episode.
+      if (series && PHOTO_BOARD_SERIES.includes(series)) {
+        try {
+          const d = await buildDossier(input.idea, askIt, { lang, log });
+          await writeFile(join(outputDir(), "cinema", job.id, "dossier.json"), JSON.stringify(d, null, 1), "utf8").catch(() => undefined);
+          idea = `${input.idea}\n\n${dossierBrief(d)}`;
+        } catch (e) {
+          await log(`› ملف الصور لم يكتمل (${e instanceof Error ? e.message.slice(0, 100) : e}) — يكتب المخرج بدونه`);
+        }
+      }
+      return (input.seconds > 150 && series !== "quiz" ? writeLongCinema : writeCinemaScript)({ idea, seconds: input.seconds, format: input.format, lang, series, ask: askIt, log });
+    },
   });
 }
 
