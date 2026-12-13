@@ -134,14 +134,18 @@ export async function refillPhotos(id: string, o: { map?: Record<string, string 
     for (const [m, p] of want.entries()) {
       const kept = have.find(h => keyOf(h) === keyOf(p) && (h.pin ?? -1) === (p.pin ?? -1));
       if (kept) { next.push(kept); continue; }
-      if (!own(p) && lostScene.length && !take(lostScene, keyOf(p))) continue; // never asked for, or found under another shot
+      // Only what the log says went missing (anything else was found and shown elsewhere), and only a photo that
+      // comes up while its shot is still on screen.
+      const when = typeof p.pin === "number" && pins[p.pin] ? pins[p.pin].at : p.at;
+      if (typeof when === "number" && (when < film[q].start - 0.05 || when >= film[q].end - 0.3)) continue;
+      if (!own(p) && job.log?.length && !take(lostScene, keyOf(p))) continue;
       const got = await fetchOne(p, `rf${tag}s${k}p${m}`);
       if (!got) { still.push(keyOf(p)); continue; }
       credits.push(got.credit);
       filled.push(keyOf(p));
       added++;
       // A pinned photo comes up with its pin, wherever the board's timing moved the pin to.
-      next.push({ ...p, at: typeof p.pin === "number" && pins[p.pin] ? pins[p.pin].at : p.at, img: got.rel });
+      next.push({ ...p, at: when, img: got.rel });
     }
     if (added) { film[q] = { ...film[q], photos: next }; touch(film[q].start, film[q].end); }
   }
