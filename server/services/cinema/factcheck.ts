@@ -5,6 +5,7 @@
  */
 import { cinemaScriptSchema, type CinemaScript } from "../../../shared/cinema";
 import { extractJsonObject } from "../../../shared/code-craft/storyboard";
+import { wikiFetch as sharedWikiFetch } from "../wiki-fetch";
 
 export type Ask = (system: string, prompt: string, what: string) => Promise<string>;
 export type FactVerdict = "supported" | "contradicted" | "unverified" | "unchecked";
@@ -13,27 +14,8 @@ export type FactReport = { claims: FactClaim[]; fixed: boolean; sources: string[
 
 const UA = { "User-Agent": "ReellllLocaL/1.0 (https://github.com/robotsuperx-create/reelsfab; fact check)", "Api-User-Agent": "ReellllLocaL/1.0 fact check" };
 
-/** Wikipedia asks bots to go slowly and back off on 429/503: one request at a time, retried with growing pauses. */
-let lastCall = 0;
-async function wikiFetch(u: URL): Promise<Response | null> {
-  for (let attempt = 0; attempt < 4; attempt++) {
-    const wait = lastCall + 350 - Date.now();
-    if (wait > 0) await new Promise(r => setTimeout(r, wait));
-    lastCall = Date.now();
-    try {
-      const r = await fetch(u, { headers: UA, signal: AbortSignal.timeout(20_000) });
-      if (r.status === 429 || r.status >= 500) {
-        const after = Number(r.headers.get("retry-after")) || [2, 5, 10, 20][attempt];
-        await new Promise(res => setTimeout(res, after * 1000));
-        continue;
-      }
-      return r;
-    } catch {
-      await new Promise(res => setTimeout(res, [1, 3, 6, 10][attempt] * 1000));
-    }
-  }
-  return null;
-}
+/** Wikipedia asks bots to go slowly and back off on 429/503: the studio's one paced, retried door to it. */
+const wikiFetch = (u: URL) => sharedWikiFetch(u, { ua: UA["User-Agent"], gapMs: 350, timeoutMs: 20_000 });
 
 /** Plain text of an English Wikipedia article (redirects followed), or null. */
 export async function wikiText(title: string, lang = "en"): Promise<{ title: string; url: string; text: string } | null> {

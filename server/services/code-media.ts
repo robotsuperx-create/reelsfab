@@ -21,6 +21,7 @@ import { requireDb } from "../db";
 import { mediaPut, storageDownload, storageKeyFromUrl } from "../storage";
 import { mapGeometry, type MapGeo } from "./code-maps";
 import { importStockPhoto, importStockVideo, searchStockPhotos, searchStockVideos, stockProviders, type StockPhoto, type StockVideo } from "./stock";
+import { lastWikiRefusal, wikiFetch } from "./wiki-fetch";
 
 export type MediaChoice = { stock: boolean; library: boolean };
 export type PrepareOptions = MediaChoice & {
@@ -109,11 +110,17 @@ const WIKI_UA = "ReellllLocaL-studio/1.0 (code-video; local)";
 export async function importWikiImage(title: string, userId: number | null) {
   const db = await requireDb();
   const id = `pi:${title.trim().replace(/\s+/g, "_")}`;
-  const [existing] = await db.select().from(assets).where(sql`${assets.meta}->>'source' = 'wikipedia' and ${assets.meta}->>'sourceId' = ${id}`).limit(1);
+  // The library is only a cache here: a database hiccup must not cost the picture (13 Dec: "Failed query" → no mosque).
+  const [existing] = await db.select().from(assets).where(sql`${assets.meta}->>'source' = 'wikipedia' and ${assets.meta}->>'sourceId' = ${id}`).limit(1).catch(() => [] as AssetRow[]);
   if (existing) return { asset: existing, credit: (existing.meta as { credit?: string } | null)?.credit ?? `Wikipedia: ${title}` };
+  // Paced and retried (Wikimedia refuses bursts with 429): a refusal used to look exactly like "no free picture".
+  const refusedBefore = lastWikiRefusal;
+  let refused = false;
   const get = async (url: string) => {
-    const r = await fetch(url, { headers: { "user-agent": WIKI_UA, accept: "application/json" } });
-    return r.ok ? ((await r.json()) as Record<string, unknown>) : null;
+    const r = await wikiFetch(url, { ua: WIKI_UA, accept: "application/json" });
+    if (!r) { refused = true; return null; }
+    if (!r.ok) { if (r.status === 403 || r.status === 429) refused = true; return null; }
+    try { return (await r.json()) as Record<string, unknown>; } catch { return null; }
   };
   // The article's page image: Wikipedia's own choice of a FREE lead picture (logos and non-free files are left out),
   // already scaled to the size asked for.
@@ -145,9 +152,13 @@ export async function importWikiImage(title: string, userId: number | null) {
     if (f && ii?.thumburl) page = { title: f.title?.replace(/^File:/, "").replace(/\.[a-z]+$/i, ""), fullurl: ii.descriptionurl, thumbnail: { source: ii.thumburl, width: ii.thumbwidth ?? 0, height: ii.thumbheight ?? 0 } };
   }
   const src = page?.thumbnail?.source;
-  if (!src) return null;
+  if (!src) {
+    if (refused) throw new Error(`ويكيبيديا رفضت الطلب (${lastWikiRefusal || refusedBefore || "شبكة"}) — ليست «لا صورة حرة»`);
+    return null;
+  }
   const orig = page?.original;
-  const r = await fetch(src, { headers: { "user-agent": WIKI_UA } });
+  const r = await wikiFetch(src, { ua: WIKI_UA });
+  if (!r) throw new Error(`تنزيل صورة ويكيبيديا رُفض (${lastWikiRefusal || "شبكة"})`);
   if (!r.ok) return null;
   const buf = Buffer.from(await r.arrayBuffer());
   if (!buf.length || buf.length > 20 * 1024 * 1024) return null;
@@ -156,6 +167,7 @@ export async function importWikiImage(title: string, userId: number | null) {
   const hash = createHash("sha1").update(id).digest("hex").slice(0, 10);
   const put = await mediaPut(`stills/wiki-${hash}.${type.includes("png") ? "png" : type.includes("webp") ? "webp" : "jpg"}`, buf, type);
   const credit = `Wikipedia / Wikimedia Commons: ${page?.title ?? title}`;
+  const fallback = () => [{ url: put.url, storageKey: put.key, mimeType: type, kind: "other", meta: { source: "wikipedia", sourceId: id, credit } } as unknown as AssetRow];
   const [row] = await db
     .insert(assets)
     .values({
@@ -172,7 +184,8 @@ export async function importWikiImage(title: string, userId: number | null) {
       meta: { source: "wikipedia", sourceId: id, sourceUrl: page?.fullurl, credit, query: title },
       createdBy: userId,
     })
-    .returning();
+    .returning()
+    .catch(fallback);
   return { asset: row, credit };
 }
 
@@ -224,7 +237,7 @@ export async function prepareStoryboard(input: Storyboard, o: PrepareOptions): P
       }
       if (ref.wiki && slot.kind === "photo") {
         if (!o.stock) { drop.push(slot); continue; }
-        const w = await importWikiImage(ref.wiki, o.userId ?? null);
+        const w = await importWikiImage(ref.wiki, o.userId ?? null).catch((e: unknown) => { notes.push(`صورة ويكيبيديا «${ref.wiki}»: ${e instanceof Error ? e.message.slice(0, 100) : e}`); return null; });
         if (w) {
           ref.key = keyOf(w.asset);
           ref.credit = w.credit;

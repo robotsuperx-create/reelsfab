@@ -5,6 +5,8 @@
  * its moments; each title is then checked on Wikipedia (it exists, under which title, and whether it has a free lead
  * picture). The writer then writes the episode from the verified dossier: every titled photo it asks for exists.
  */
+import { wikiFetch } from "../wiki-fetch";
+
 const WIKI_UA = "ReellllLocaL-studio/1.0 (dossier; local)";
 
 export type DossierItem = { title: string; kind: "person" | "place" | "event" | "organisation" | "document" | "object"; role: string; photo: boolean };
@@ -23,7 +25,7 @@ export async function checkTitles(titles: string[], fetcher: typeof fetch = fetc
   for (let i = 0; i < titles.length; i += 50) {
     const batch = titles.slice(i, i + 50);
     const url = `https://en.wikipedia.org/w/api.php?action=query&prop=pageimages&piprop=thumbnail&pithumbsize=300&redirects=1&format=json&formatversion=2&titles=${encodeURIComponent(batch.join("|"))}`;
-    const r = await fetcher(url, { headers: { "user-agent": WIKI_UA, accept: "application/json" } }).catch(() => null);
+    const r = await wikiFetch(url, { ua: WIKI_UA, accept: "application/json", fetcher });
     if (!r?.ok) continue;
     const j = (await r.json()) as { query?: { normalized?: { from: string; to: string }[]; redirects?: { from: string; to: string }[]; pages?: { title: string; missing?: boolean; thumbnail?: unknown }[] } };
     const step = (m: { from: string; to: string }[] | undefined, t: string) => m?.find(x => x.from === t)?.to ?? t;
