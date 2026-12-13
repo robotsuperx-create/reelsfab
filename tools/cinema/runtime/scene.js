@@ -937,11 +937,11 @@ function teacherX(s, t, lay) {
   }
   return Math.max(rest, Math.min(W * 0.86, x));
 }
-function drawTeacher(ctx, s, t, lay, hand) {
+function drawTeacher(ctx, s, t, lay, hand, atX) {
   // A grown man in front of a big board: about two thirds of the frame's height from the shoulders down.
   const u = (H / 1000) * 1.42;
-  const x = teacherX(s, t, lay);
-  const moving = Math.abs(teacherX(s, t + 0.05, lay) - x) > 1.5 * u;
+  const x = atX ?? teacherX(s, t, lay);
+  const moving = atX == null && Math.abs(teacherX(s, t + 0.05, lay) - x) > 1.5 * u;
   const bob = moving ? Math.abs(Math.sin(t * 7)) * 6 * u : Math.sin(t * 1.4) * 1.2 * u;
   const shY = H * 0.56 - bob, headY = shY - 66 * u;
   const shirt = "#7fa6c9", shirtD = "#5d83a6", pants = "#2f3540", hair = "#1d1a18", skin = "#c79a72";
@@ -1090,11 +1090,12 @@ function evidenceLayout(s) {
   const r = rng(4242 + n * 7);
   s._ev = pins.map((p, i) => {
     const big = i === 0;
-    let x = 0.5, y = 0.53;
+    // The host stands at the left of the wall, so the wall leans right.
+    let x = 0.585, y = 0.53;
     if (i > 0) {
       // The others around the first one, on an ellipse, starting at the left and going round over the top.
       const k = n - 1, a = Math.PI * (1.08 + (2 * (i - 1)) / Math.max(k, 1)) + (r() - 0.5) * 0.12;
-      x = 0.5 + Math.cos(a) * 0.35 + (r() - 0.5) * 0.015; y = 0.53 + Math.sin(a) * 0.28 + (r() - 0.5) * 0.015;
+      x = 0.585 + Math.cos(a) * 0.31 + (r() - 0.5) * 0.015; y = 0.53 + Math.sin(a) * 0.28 + (r() - 0.5) * 0.015;
     }
     // Kept whole on the wall: clear of the edges, of the case title at the top right and of the subtitles below.
     const z = evSize(big);
@@ -1227,6 +1228,15 @@ function drawEvidence(ctx, s, t) {
   lay.forEach((k, i) => { if (i) drawPin(ctx, k, t, i); });
   if (lay[0]) drawPin(ctx, lay[0], t, 0);
   ctx.restore();
+  // The channel's host, from behind, beside the wall: he points at each new pin for a moment.
+  const shown = lay.filter(k => t >= k.at && t < k.at + 1.8).pop();
+  let hand = null;
+  if (shown) {
+    // Where the pin is on screen, through the camera's lean.
+    const p = evidencePoint(shown), sx = W / 2 + (p.x - fx * W) * z, sy = H / 2 + (p.y + evSize(shown.big).fh * 0.45 - fy * H) * z;
+    hand = { x: sx, y: sy };
+  }
+  drawTeacher(ctx, s, t, [], hand, W * 0.105);
   drawEvidenceLight(ctx);
   // The case file's name, typed on a paper strip at the top.
   if (s.evTitle) {
