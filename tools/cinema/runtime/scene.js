@@ -1076,8 +1076,168 @@ function drawMapMarks(ctx, s, t) {
   }
 }
 
+/* ------------------------------------------------------------------ the investigation board */
+/*
+ * A dark corkboard under a desk lamp, like a detective's wall: polaroids pinned one by one with red pushpins, a
+ * marker caption under each, yellow notes beside some, and red string pulled from pin to pin. The camera leans in
+ * on each new pin, then steps back to the whole wall.
+ */
+function evidenceLayout(s) {
+  if (s._ev) return s._ev;
+  const pins = s.pins || [], n = pins.length;
+  const r = rng(4242 + n * 7);
+  const pos = pins.map((p, i) => {
+    if (i === 0) return { x: 0.5, y: 0.47, big: true };
+    // The others around the first one, on an ellipse, starting at the top left and going round.
+    const k = n - 1, a = Math.PI * (1.1 + (2 * (i - 1)) / Math.max(k, 1)) + (r() - 0.5) * 0.18;
+    return { x: 0.5 + Math.cos(a) * (k > 5 ? 0.36 : 0.33) + (r() - 0.5) * 0.02, y: 0.5 + Math.sin(a) * (k > 5 ? 0.33 : 0.3) + (r() - 0.5) * 0.02, big: false };
+  });
+  const photoOf = i => (s.photos || []).find(ph => ph.pin === i && ph.image);
+  s._ev = pins.map((p, i) => ({ ...p, ...pos[i], rot: (r() - 0.5) * 9 * D, photo: photoOf(i) }));
+  return s._ev;
+}
+function evidencePoint(k) {
+  const w = (k.big ? 0.165 : 0.125) * W;
+  return { x: k.x * W, y: k.y * H - w * 0.62 };
+}
+function drawCork(ctx) {
+  ctx.fillStyle = "#231c17"; ctx.fillRect(-W * 0.2, -H * 0.2, W * 1.4, H * 1.4);
+  const r = rng(77);
+  for (let k = 0; k < 2600; k++) {
+    ctx.fillStyle = r() < 0.5 ? "rgba(70,52,38,.55)" : "rgba(12,9,7,.5)";
+    const sz = (1 + r() * 2.6) * U;
+    ctx.fillRect(-W * 0.2 + r() * W * 1.4, -H * 0.2 + r() * H * 1.4, sz, sz);
+  }
+  // Old pin holes and torn paper corners left from earlier cases.
+  for (let k = 0; k < 40; k++) { ctx.fillStyle = "rgba(0,0,0,.6)"; ctx.beginPath(); ctx.arc(r() * W, r() * H, 1.6 * U, 0, 6.283); ctx.fill(); }
+  for (let k = 0; k < 7; k++) {
+    ctx.save(); ctx.translate(r() * W, r() * H); ctx.rotate((r() - 0.5) * 1.2);
+    ctx.fillStyle = "rgba(220,205,170,.10)"; ctx.fillRect(-30 * U, -18 * U, 60 * U, 36 * U); ctx.restore();
+  }
+}
+function drawEvidenceLight(ctx) {
+  // The lamp above the wall, and the dark around it.
+  const g = ctx.createRadialGradient(W * 0.5, H * 0.18, H * 0.05, W * 0.5, H * 0.45, H * 0.95);
+  g.addColorStop(0, "rgba(255,214,150,.20)"); g.addColorStop(0.45, "rgba(255,200,130,.06)"); g.addColorStop(1, "rgba(0,0,0,.62)");
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+}
+function drawString(ctx, a, b, q) {
+  if (q <= 0) return;
+  const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2 + Math.hypot(b.x - a.x, b.y - a.y) * 0.06;
+  const ex = (1 - q) * (1 - q) * a.x + 2 * (1 - q) * q * mx + q * q * b.x, ey = (1 - q) * (1 - q) * a.y + 2 * (1 - q) * q * my + q * q * b.y;
+  const cx = lerp(a.x, mx, q), cy = lerp(a.y, my, q);
+  ctx.save();
+  ctx.lineCap = "round";
+  ctx.strokeStyle = "rgba(0,0,0,.45)"; ctx.lineWidth = 4 * U;
+  ctx.beginPath(); ctx.moveTo(a.x + 3 * U, a.y + 5 * U); ctx.quadraticCurveTo(cx + 3 * U, cy + 5 * U, ex + 3 * U, ey + 5 * U); ctx.stroke();
+  ctx.strokeStyle = "#c81d25"; ctx.lineWidth = 3.4 * U;
+  ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.quadraticCurveTo(cx, cy, ex, ey); ctx.stroke();
+  ctx.strokeStyle = "rgba(255,140,140,.35)"; ctx.lineWidth = 1.2 * U;
+  ctx.beginPath(); ctx.moveTo(a.x, a.y - 1 * U); ctx.quadraticCurveTo(cx, cy - 1 * U, ex, ey - 1 * U); ctx.stroke();
+  ctx.restore();
+}
+function drawPin(ctx, k, t, i) {
+  if (t < k.at) return;
+  const e = t - k.at, q = out3(e / 0.45);
+  const w = (k.big ? 0.165 : 0.125) * W, img = k.photo && k.photo.image;
+  const ih = img ? Math.min(w * 1.25, (w * (img.naturalHeight || img.height)) / (img.naturalWidth || img.width)) : w * 0.62;
+  const pad = w * 0.06, bottom = w * 0.28, fw = w + pad * 2, fh = ih + pad + bottom;
+  ctx.save();
+  ctx.translate(k.x * W, k.y * H);
+  ctx.rotate(lerp(k.rot * 2.6, k.rot, q));
+  const z = lerp(1.25, 1, q); ctx.scale(z, z);
+  ctx.globalAlpha *= clamp(e / 0.18);
+  ctx.shadowColor = "rgba(0,0,0,.6)"; ctx.shadowBlur = 22 * U; ctx.shadowOffsetY = 10 * U * q;
+  ctx.fillStyle = img ? "#f4f1ea" : "#efe3c2";
+  ctx.fillRect(-fw / 2, -fh / 2, fw, fh);
+  ctx.shadowColor = "transparent";
+  if (img) {
+    ctx.save();
+    ctx.beginPath(); ctx.rect(-w / 2, -fh / 2 + pad, w, ih); ctx.clip();
+    ctx.filter = "saturate(.8) contrast(1.06)";
+    const iw2 = img.naturalWidth || img.width, ih2 = img.naturalHeight || img.height, sc = Math.max(w / iw2, ih / ih2);
+    ctx.drawImage(img, -iw2 * sc / 2, -fh / 2 + pad + ih / 2 - ih2 * sc / 2, iw2 * sc, ih2 * sc);
+    ctx.filter = "none";
+    ctx.restore();
+    ctx.strokeStyle = "rgba(0,0,0,.35)"; ctx.lineWidth = 1.2 * U; ctx.strokeRect(-w / 2, -fh / 2 + pad, w, ih);
+  } else {
+    // A plain card: lines of an index card behind the caption.
+    ctx.strokeStyle = "rgba(160,60,60,.35)"; ctx.lineWidth = 1.5 * U;
+    ctx.beginPath(); ctx.moveTo(-fw / 2 + 6 * U, -fh / 2 + pad + ih * 0.18); ctx.lineTo(fw / 2 - 6 * U, -fh / 2 + pad + ih * 0.18); ctx.stroke();
+    ctx.strokeStyle = "rgba(60,90,160,.18)";
+    for (let l = 1; l < 5; l++) { ctx.beginPath(); ctx.moveTo(-fw / 2 + 6 * U, -fh / 2 + pad + ih * (0.18 + l * 0.18)); ctx.lineTo(fw / 2 - 6 * U, -fh / 2 + pad + ih * (0.18 + l * 0.18)); ctx.stroke(); }
+  }
+  // The caption in black marker on the white border (or big on a plain card).
+  const fs = Math.max(20 * U, Math.min((k.big ? 46 : 36) * U, w * 0.17));
+  ctx.font = `700 ${img ? fs : fs * 1.15}px ${HAND}`; ctx.direction = "rtl"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.fillStyle = "#15120f";
+  let cap = k.caption, tw = ctx.measureText(cap).width;
+  if (tw > fw * 0.94) ctx.font = `700 ${(img ? fs : fs * 1.15) * (fw * 0.94) / tw}px ${HAND}`;
+  ctx.fillText(cap, 0, img ? fh / 2 - bottom / 2 : -fh / 2 + pad + ih * 0.55);
+  // The red pushpin.
+  const py = -fh / 2 + pad * 0.4;
+  ctx.fillStyle = "rgba(0,0,0,.35)"; ctx.beginPath(); ctx.ellipse(4 * U, py + 6 * U, 9 * U, 5 * U, 0, 0, 6.283); ctx.fill();
+  const g = ctx.createRadialGradient(-3 * U, py - 3 * U, 1 * U, 0, py, 11 * U);
+  g.addColorStop(0, "#ff6b6b"); g.addColorStop(1, "#9b0f16");
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, py, 10 * U, 0, 6.283); ctx.fill();
+  ctx.restore();
+  // A yellow note beside it.
+  if (k.note && e > 0.3) {
+    const qn = out3((e - 0.3) / 0.4);
+    ctx.save();
+    ctx.translate(k.x * W + (k.x < 0.5 ? -1 : 1) * (fw * 0.55), k.y * H + fh * 0.32);
+    ctx.rotate((i % 2 ? 6 : -5) * D); ctx.scale(lerp(0.6, 1, qn), lerp(0.6, 1, qn)); ctx.globalAlpha *= qn;
+    const nf = 26 * U; ctx.font = `700 ${nf}px ${HAND}`; ctx.direction = "rtl"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    const nw = Math.min(W * 0.16, ctx.measureText(k.note).width + nf * 1.2), nh = nf * 2.1;
+    ctx.shadowColor = "rgba(0,0,0,.5)"; ctx.shadowBlur = 12 * U; ctx.shadowOffsetY = 5 * U;
+    ctx.fillStyle = "#f2d64b"; ctx.fillRect(-nw / 2, -nh / 2, nw, nh);
+    ctx.shadowColor = "transparent"; ctx.fillStyle = "#1c1915";
+    const mt = ctx.measureText(k.note).width; if (mt > nw * 0.9) ctx.font = `700 ${nf * (nw * 0.9) / mt}px ${HAND}`;
+    ctx.fillText(k.note, 0, 0);
+    ctx.restore();
+  }
+}
+function drawEvidence(ctx, s, t) {
+  const lay = evidenceLayout(s);
+  for (const [i, k] of lay.entries()) k.photo = (s.photos || []).find(ph => ph.pin === i && ph.image);
+  // The camera leans toward the newest pin for a moment, then steps back to the whole wall.
+  let fx = 0.5, fy = 0.5, z = 1;
+  const recent = lay.filter(k => t >= k.at && t < k.at + 2.2).pop();
+  if (recent) { const e = t - recent.at, k = e < 0.6 ? inOut(e / 0.6) : e > 1.5 ? 1 - inOut((e - 1.5) / 0.7) : 1; fx = lerp(0.5, recent.x, k * 0.55); fy = lerp(0.5, recent.y, k * 0.55); z = lerp(1, 1.14, k); }
+  z *= 1 + Math.min(0.03, Math.max(0, t - s.start) * 0.002);
+  ctx.save();
+  ctx.translate(W / 2, H / 2); ctx.scale(z, z); ctx.translate(-fx * W, -fy * H);
+  drawCork(ctx);
+  // Strings first (under the photos), each pulled once both its pins are up.
+  for (const [a, b] of s.links || []) {
+    const A = lay[a], B = lay[b];
+    if (!A || !B) continue;
+    const t0 = Math.max(A.at, B.at) + 0.35;
+    drawString(ctx, evidencePoint(A), evidencePoint(B), out3((t - t0) / 0.7));
+  }
+  lay.forEach((k, i) => { if (i) drawPin(ctx, k, t, i); });
+  if (lay[0]) drawPin(ctx, lay[0], t, 0);
+  ctx.restore();
+  drawEvidenceLight(ctx);
+  // The case file's name, typed on a paper strip at the top.
+  if (s.evTitle) {
+    const e = t - s.start, q = out3((e - 0.2) / 0.5);
+    if (q > 0) {
+      ctx.save();
+      const fs = 40 * U; ctx.font = `700 ${fs}px ${HAND}`; ctx.direction = "rtl"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      const tw = ctx.measureText(s.evTitle).width + fs * 1.6;
+      ctx.translate(W * 0.5, H * 0.075); ctx.rotate(-1.2 * D); ctx.globalAlpha *= q;
+      ctx.shadowColor = "rgba(0,0,0,.55)"; ctx.shadowBlur = 14 * U; ctx.shadowOffsetY = 6 * U;
+      ctx.fillStyle = "#ece4cf"; ctx.fillRect(-tw / 2, -fs * 0.85, tw, fs * 1.7);
+      ctx.shadowColor = "transparent"; ctx.fillStyle = "#8f1419"; ctx.fillText(s.evTitle, 0, fs * 0.05);
+      ctx.restore();
+    }
+  }
+}
+
 /* ------------------------------------------------------------------ one scene, whole */
 export function drawScene(ctx, s, t, alpha = 1) {
+  if (s.evidence) { ctx.save(); ctx.globalAlpha = alpha; drawEvidence(ctx, s, t); ctx.restore(); return; }
   if (s.draw) s.image = backdropOf(s);
   if (!s.image) return;
   ctx.save();

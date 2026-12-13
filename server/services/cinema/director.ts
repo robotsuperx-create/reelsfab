@@ -124,6 +124,7 @@ export function scriptProblems(s: CinemaScript, seconds: number, series?: Cinema
       for (const f of sh.figures ?? []) if (f.kind === "noble" && (f.say || f.beats?.length || f.speaks)) out.push(`line ${i + 1}: a "noble" figure never speaks, says or acts — keep it still and dignified`);
       if (series && ILLUSTRATED_SERIES.includes(series)) {
         if (sh.type !== "scene") { if (!MOTION_SHOTS.includes(sh.type)) out.push(`line ${i + 1}: "${sh.type}" is not used in this show — scenes, lessons and the motion-graphics shots (${MOTION_SHOTS.join(", ")})`); }
+        else if (sh.evidence) { for (const p of sh.evidence.pins) check(p.at, "pin at"); }
         else if (!sh.src?.startsWith("draw:")) out.push(`line ${i + 1}: a scene's "src" is "draw:<backdrop id>" (places are painted in code)`);
         else if (s.backdrops && !s.backdrops.some(b => b.id === sh.src!.slice(5) && b.draw)) out.push(`line ${i + 1}: backdrop "${sh.src.slice(5)}" is not in "backdrops" with its "draw" — add it there`);
       }

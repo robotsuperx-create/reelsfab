@@ -513,7 +513,7 @@ for (const s of shots) {
     $("cards").appendChild(el);
     s.el = el;
   }
-  if (s.type === "scene" && !s.draw) {
+  if (s.type === "scene" && !s.draw && !s.evidence) {
     try { s.image = await loadImg(s.img); } catch { s.type = "dark"; }
   }
   if (s.type === "scene" && s.photos?.length) {
@@ -1145,7 +1145,7 @@ function drawYearBar(now, active) {
   for (let j = 0; j < marks.length; j++) if (marks[j].t <= now) k = j;
   if (k < 0) return;
   // The bar steps aside for cards that own the top of the frame, and for the board.
-  const busy = ["quiz", "bars", "line", "timeline"].includes(active.type) || active.lesson;
+  const busy = ["quiz", "bars", "line", "timeline"].includes(active.type) || active.lesson || active.evidence;
   const vis = clamp((now - marks[0].t) / 0.6) * (busy ? 0 : 1) * clamp((plan.duration - now) / 0.6);
   if (vis <= 0.01) return;
   const prev = k > 0 ? marks[k - 1].y : marks[k].y, y = lerp(prev, marks[k].y, E.inOut((now - marks[k].t) / 1.1));

@@ -488,3 +488,26 @@ describe("a lesson always writes on the studio's board", () => {
     expect((plan.shots[0].draw as { kind: string }).kind).toBe("classroom");
   });
 });
+describe("the investigation board", () => {
+  it("pins photos one by one, ties them with string, adds pins from later lines and holds until the last is seen", () => {
+    const s = cinemaScriptSchema.parse({
+      title: "e", format: "16:9", lang: "ar", look: "illustrated",
+      backdrops: [{ id: "city", draw: { kind: "city" } }],
+      lines: [
+        { say: "في الثالث عشر من يونيو استشهد رئيس الأركان محمد باقري", shots: [{ type: "scene", evidence: { title: "شهداء 13 يونيو", pins: [{ caption: "13 يونيو 2025" }, { wiki: "Mohammad Bagheri (commander)", caption: "محمد باقري", note: "رئيس الأركان", at: "محمد" }] } }] },
+        { say: "وحسين سلامي قائد الحرس وأمير علي حاجي زاده", pins: [{ wiki: "Hossein Salami", caption: "حسين سلامي", at: "وحسين" }, { wiki: "Amir Ali Hajizadeh", caption: "حاجي زاده", at: "وأمير" }] },
+        { say: "ثم نعود إلى المدينة", shots: [{ type: "scene", src: "draw:city" }] },
+      ],
+    });
+    expect(scriptProblems(s, 10, "story").filter(p => /src|pin/.test(p))).toEqual([]);
+    const plan = compileCinema(s, s.lines.map(l => estimateTiming(l.say)));
+    const ev = plan.shots.find(x => x.evidence) as { pins: { caption: string; at: number }[]; links: number[][]; photos: { pin: number }[]; end: number; draw?: unknown };
+    expect(ev.pins.map(p => p.caption)).toEqual(["13 يونيو 2025", "محمد باقري", "حسين سلامي", "حاجي زاده"]);
+    expect(ev.links).toEqual([[0, 1], [0, 2], [0, 3]]);
+    expect(ev.photos.map(p => p.pin)).toEqual([1, 2, 3]);
+    expect(ev.draw).toBeUndefined();
+    expect(ev.end).toBeGreaterThan(ev.pins[3].at + 2);
+    const need = plan.needs.find(n => (n as { photos?: unknown[] }).photos?.length === 3);
+    expect(need).toBeTruthy();
+  });
+});

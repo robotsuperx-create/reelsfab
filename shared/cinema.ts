@@ -225,6 +225,27 @@ const shotSchema = z.object({
     tint: z.enum(["sepia", "bw", "natural"]).default("natural"),
     at: word,
   })).max(3).optional(),
+  /**
+   * scene: the investigation board (owner, 13 Dec 2026: a core look of the channel) — a dark corkboard under a lamp
+   * where real photographs and notes are pinned one by one and tied with red string, like a detective's wall.
+   * Pin 0 sits in the middle; strings run from it to the others unless "links" says which pins are tied.
+   */
+  evidence: z.object({
+    title: z.string().trim().max(40).optional(),
+    pins: z.array(z.lazy(() => pinSchema)).min(1).max(8),
+    links: z.array(z.tuple([z.number().int().min(0).max(11), z.number().int().min(0).max(11)])).max(16).optional(),
+  }).optional(),
+});
+/** One item pinned on the investigation board: a real photo (or a plain card) with a marker caption. */
+const pinSchema = z.object({
+  wiki: z.string().trim().max(120).optional(),
+  query: z.string().trim().max(80).optional(),
+  caption: z.string().trim().min(1).max(30),
+  /** A short note on a sticky paper beside it ("قائد الأركان"، "2004"). */
+  note: z.string().trim().max(40).optional(),
+  /** Pins added from a later line: the pin it is tied to (default the board's first pin). */
+  link: z.number().int().min(0).max(11).optional(),
+  at: word,
 });
 const textSchema = z.object({
   text: z.string().trim().max(100).default(""),
@@ -274,6 +295,8 @@ export const cinemaScriptSchema = z.object({
     shots: z.array(shotSchema).max(3).default([]),
     texts: z.array(textSchema).max(6).default([]),
     /** Lines the teacher writes on the board of the current lesson shot, each starting on its word. */
+    /** More pins on the investigation board already on screen, each on its word. */
+    pins: z.array(pinSchema).max(4).optional(),
     board: z.array(z.object({
       text: z.string().trim().min(1).max(60),
       kind: z.enum(BOARD_ITEMS).default("line"),
@@ -496,7 +519,17 @@ export function compileCinema(script: CinemaScript, timings: LineTiming[], opts?
       if (s.type === "photo" || s.type === "globe" || s.type === "assemble" || s.type === "flag" || ((s.type === "newspaper" || s.type === "quiz") && (s.wiki || s.query))) {
         shot.need = { wiki: s.wiki, query: s.query, cutout: s.type === "photo" ? s.cutout !== false : false, country: s.country, arcsFrom: s.arcsFrom, highlight: s.highlight };
       }
-      if (s.type === "scene" && s.src?.startsWith("draw:")) {
+      if (s.type === "scene" && s.evidence) {
+        // The investigation board: drawn by the studio itself (no place), its photographs fetched like scene photos.
+        shot.evidence = true;
+        shot.frame = { x: 0.5, y: 0.5, zoom: 1 };
+        if (s.evidence.title) shot.evTitle = s.evidence.title;
+        shot.pins = s.evidence.pins.map((p, n) => ({ caption: p.caption, ...(p.note ? { note: p.note } : {}), at: p.at ? at(i, p.at, start + 0.5 + n * 0.7) : +(start + 0.5 + n * 0.7).toFixed(3) }));
+        shot.links = s.evidence.links ?? s.evidence.pins.slice(1).map((_, n) => [0, n + 1]);
+        shot.photos = s.evidence.pins.flatMap((p, n) => (p.wiki || p.query ? [{ pin: n, wiki: p.wiki, query: p.query, at: (shot.pins as { at: number }[])[n].at }] : []));
+        shot.need = { photos: (shot.photos as { wiki?: string; query?: string }[]).map(p => ({ wiki: p.wiki, query: p.query })) };
+        for (const p of shot.pins as { at: number }[]) cues.push({ t: +(p.at + 0.28).toFixed(3), name: "hit", gain: 0.5 });
+      } else if (s.type === "scene" && s.src?.startsWith("draw:")) {
         const id = s.src.slice(5);
         const b = script.backdrops?.find(x => x.id === id);
         shot.bgId = id;
@@ -579,6 +612,24 @@ export function compileCinema(script: CinemaScript, timings: LineTiming[], opts?
         t0 = a + dur;
       }
     }
+    // More pins on the investigation board still on screen, each tied to the pin it names (the first by default).
+    const board = shots[shots.length - 1];
+    if (line.pins?.length && board?.evidence) {
+      const pins = board.pins as { caption: string; note?: string; at: number }[];
+      const photos = board.photos as { pin: number; wiki?: string; query?: string; at: number }[];
+      const want = ((board.need as { photos?: { wiki?: string; query?: string }[] } | undefined)?.photos ?? []);
+      let t0 = ls + 0.2;
+      for (const p of line.pins) {
+        if (pins.length >= 12) break;
+        const a = +Math.max(p.at ? at(i, p.at, t0) : t0, pins.length ? pins[pins.length - 1].at + 0.45 : 0).toFixed(3);
+        const n = pins.push({ caption: p.caption, ...(p.note ? { note: p.note } : {}), at: a }) - 1;
+        (board.links as [number, number][]).push([Math.min(p.link ?? 0, n - 1), n]);
+        if (p.wiki || p.query) { photos.push({ pin: n, wiki: p.wiki, query: p.query, at: a }); want.push({ wiki: p.wiki, query: p.query }); }
+        cues.push({ t: +(a + 0.28).toFixed(3), name: "hit", gain: 0.5 });
+        t0 = a + 0.6;
+      }
+      board.need = { photos: want };
+    }
     // A chapter card sits on a picture; over a document, newspaper, chart, timeline or quiz card it would collide
     // with the card's own heading, so there the chapter only marks the video's chapters list.
     const firstShot = line.shots[0]?.type;
@@ -637,8 +688,10 @@ export function compileCinema(script: CinemaScript, timings: LineTiming[], opts?
   // A lesson stays on screen until its last line is written and read; the next shot waits for it, and one that would
   // only flash between the board and the shot after it is dropped.
   for (let k = 0; k < shots.length; k++) {
-    const items = shots[k].board as { text: string; at: number; dur: number }[] | undefined;
-    if (!shots[k].lesson || !items?.length) continue;
+    // The investigation board, like a lesson, stays until its last pin is up and has been seen.
+    const pinned = shots[k].evidence ? (shots[k].pins as { caption: string; at: number }[]).map(p => ({ text: p.caption, at: p.at, dur: 0.9 })) : undefined;
+    const items = pinned ?? (shots[k].board as { text: string; at: number; dur: number }[] | undefined);
+    if ((!shots[k].lesson && !shots[k].evidence) || !items?.length) continue;
     const last = items[items.length - 1];
     const hold = +Math.min(duration - 0.25, Math.max(...items.map(b => b.at + b.dur)) + boardReadSeconds(last.text) + 1).toFixed(3);
     const moveCut = (from: number, to: number | null) => {
@@ -802,7 +855,9 @@ export function cuesOfPlan(page: { shots: Record<string, unknown>[]; texts: Reco
     if (num(shot.redactAt) != null) cues.push({ t: shot.redactAt as number, name: "glitch", gain: 0.5 });
     for (const ev of (shot.events as { at: number }[] | undefined) ?? []) cues.push({ t: ev.at, name: "pop", gain: 0.7 });
     for (const b of (shot.bars as { at: number }[] | undefined) ?? []) cues.push({ t: b.at, name: "whoosh-soft", gain: 0.45 });
-    if (shot.type === "scene") {
+    if (shot.type === "scene" && shot.evidence) {
+      for (const p of ((shot.pins ?? []) as { at: number }[])) cues.push({ t: +(p.at + 0.28).toFixed(3), name: "hit", gain: 0.5 });
+    } else if (shot.type === "scene") {
       for (const p of ((shot.photos ?? []) as { at: number; pin?: boolean }[])) { cues.push({ t: p.at, name: "whoosh-soft", gain: 0.5 }); if (p.pin) cues.push({ t: +(p.at + 0.32).toFixed(3), name: "hit", gain: 0.55 }); }
       for (const l of ((shot.labels ?? []) as { at: number; kind: string; text: string }[])) cues.push(l.kind === "chalk" ? { t: l.at, name: "chalk", gain: 0.55, dur: chalkSeconds(l.text) } : { t: l.at, name: l.kind === "stamp" ? "impact" : "pop", gain: l.kind === "stamp" ? 0.9 : 0.45 });
       for (const b of ((shot.board ?? []) as { at: number; dur: number }[])) cues.push({ t: b.at, name: "chalk", gain: 0.55, dur: b.dur });

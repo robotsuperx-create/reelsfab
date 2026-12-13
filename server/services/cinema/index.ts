@@ -371,7 +371,8 @@ async function resolveNeeds(plan: ReturnType<typeof compileCinema>, dir: string,
     const shot = plan.shots[n.shot];
     const type = shot.type as string;
     if (type === "scene") {
-      if (!shot.draw) {
+      // The investigation board is drawn by the studio itself: only its photographs are fetched.
+      if (!shot.draw && !shot.evidence) {
         try {
           if (!n.src) throw new Error("لا خلفية");
           shot.img = await sceneBackground(n.src, dir, bgs, bgKey);
