@@ -62,6 +62,19 @@ export function nearArabic(x: string, y: string) {
 /** Numbers in words and digits are the same thing to a listener: "274" said as "two hundred seventy-four" is fine. */
 const SMALL = "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen".split(" ");
 const NUMWORD = /^(zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand|million|billion|trillion|and|percent|point)$/;
+/**
+ * Arabic number words (after wordKey: no vowels, ا for hamza, ه for ة), with "و" (and) and "ال" (the) in front. Whisper
+ * writes a spoken year as one figure ("ألفٍ وتسعِمئةٍ واثنين وثمانين" → "1982"), which used to read as four misses and
+ * filled the list before the film's real slips were reached.
+ */
+const ARNUM = new Set(("واحد واحده اثنان اثنين اثنتان اثنتين ثلاث ثلاثه اربع اربعه خمس خمسه ست سته سبع سبعه ثمان ثماني ثمانيه تسع تسعه عشر عشره " +
+  "احد احدي عشرون عشرين ثلاثون ثلاثين اربعون اربعين خمسون خمسين ستون ستين سبعون سبعين ثمانون ثمانين تسعون تسعين " +
+  "مئه مائه مئتان مئتين مايتان ثلاثمئه اربعمئه خمسمئه ستمئه سبعمئه ثمانمئه تسعمئه ثلاثمائه اربعمائه خمسمائه ستمائه سبعمائه ثمانمائه تسعمائه " +
+  "الف الفا الفين الفان الاف مليون ملايين مليار مليارات بالمئه بالمائه").split(" "));
+export function arabicNumberWord(k: string) {
+  const w = wordKey(k);
+  return [w, w.replace(/^و/, ""), w.replace(/^ال/, ""), w.replace(/^وال/, ""), w.replace(/^و?ب?ال?/, "")].some(x => ARNUM.has(x));
+}
 /** British and American spellings are the same word to the ear. */
 const us = (k: string) => k.replace(/ise/g, "ize").replace(/our/g, "or").replace(/tre(s?)$/, "ter$1").replace(/ll/g, "l");
 /** Words as a listener hears them: "385,000" → "385000", "two-thirds" → "two" "thirds", Whisper's ",000" glued back. */
@@ -78,7 +91,7 @@ function spokenEq(exp: string, heard: string) {
   const e = wordKey(exp), h = wordKey(heard);
   if (e === h || us(e) === us(h) || nearArabic(e, h)) return true;
   // "a hundred" written as words and heard as "100" (or the reverse) is the same thing said.
-  if ((/\d/.test(h) && NUMWORD.test(e)) || (/\d/.test(e) && NUMWORD.test(h))) return true;
+  if ((/\d/.test(h) && (NUMWORD.test(e) || arabicNumberWord(exp))) || (/\d/.test(e) && (NUMWORD.test(h) || arabicNumberWord(heard)))) return true;
   if (/^\d+$/.test(e) && SMALL[Number(e)] === h) return true;
   if (/^\d+$/.test(h) && SMALL[Number(h)] === e) return true;
   return false;
@@ -96,7 +109,9 @@ export async function voiceCheck(script: CinemaScript, files: string[], transcri
       return { skipped: `Whisper: ${e instanceof Error ? e.message.slice(0, 120) : e}` };
     }
     const { wrong } = alignWords(expected, heard);
-    const real = wrong.filter(w => !spokenEq(expected[w.i], w.heard));
+    // A number said in words and written by Whisper as one figure: the other words of that number come out "missing".
+    const figures = heard.some(h => /\d/.test(h));
+    const real = wrong.filter(w => !spokenEq(expected[w.i], w.heard) && !(figures && arabicNumberWord(expected[w.i]) && (w.heard === "—" || /\d/.test(w.heard))));
     errors += real.length;
     total += expected.length;
     // Names and numbers matter; a dropped "the" does not.
@@ -105,7 +120,7 @@ export async function voiceCheck(script: CinemaScript, files: string[], transcri
       if (/\d/.test(word) || /^[A-Z\u0600-\u06FF]/.test(word) || wordKey(word).length >= 6) misses.push({ line: k + 1, expected: word, heard: w.heard });
     }
   }
-  return { wer: total ? +(errors / total).toFixed(3) : 0, misses: misses.slice(0, 40), engine: "whisper" };
+  return { wer: total ? +(errors / total).toFixed(3) : 0, misses: misses.slice(0, 300), engine: "whisper" };
 }
 
 /* ------------------------------------------------------------------ the file */

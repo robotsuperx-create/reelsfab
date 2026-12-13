@@ -140,6 +140,23 @@ describe("arabic voice check", () => {
   });
 });
 
+describe("arabic numbers in the voice check", () => {
+  it("hears a year said in words and written as one figure as the same thing, and still reports a changed name", async () => {
+    const { voiceCheck } = await import("./cinema/qc");
+    const { cinemaScriptSchema } = await import("../../shared/cinema");
+    const script = cinemaScriptSchema.parse({ title: "t", format: "16:9", lines: [
+      { say: "في عامِ ألفٍ وتسعِمئةٍ واثنين وثمانين، تأسّس حزبُ الله.", shots: [] },
+      { say: "ستُّ منشآتٍ نوويّة في نطنز.", shots: [] },
+      { say: "وصل الشهيد قاسم سليماني إلى بغداد.", shots: [] },
+    ] });
+    const heard = ["في عام 1982 تأسس حزب الله", "6 منشآت نووية في نطنز", "وصل الشهيد قاسم سليماني إلى دمشق"];
+    const r = await voiceCheck(script, ["a", "b", "c"], async f => heard[["a", "b", "c"].indexOf(f)].split(" ").map(word => ({ word })));
+    if (!("misses" in r)) throw new Error("skipped");
+    expect(r.misses.filter(m => m.line < 3)).toEqual([]);
+    expect(r.misses.map(m => m.line)).toEqual([3]);
+  });
+});
+
 describe("logic series", () => {
   it("knows which backdrops a script still needs and flags non-scene shots", async () => {
     const { cinemaScriptSchema, sceneBackdropsUsed } = await import("../../shared/cinema");
