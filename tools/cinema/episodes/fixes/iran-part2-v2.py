@@ -105,7 +105,7 @@ edit(p1, "قتلَه دراجانِ", "الشهيدُ مجيد شهرياري، 
 edit(p1, "وقُتلَ زوّارٌ أبرياء", "سقطتِ القذائفُ حولَها، وانفجرتْ سياراتٌ مفخخة، واستُشهدَ زوّارٌ أبرياء.", "سَقَطَتِ الْقَذَائِفُ حَوْلَهَا، وَانْفَجَرَتْ سَيَّارَاتٌ مُفَخَّخَةٌ، وَاسْتُشْهِدَ زُوَّارٌ أَبْرِيَاءُ.")
 
 # The players, after the files list and before the first file.
-for id in ("nakba-road", "map-resistance-all", "beirut-dahiyeh", "south-lebanon", "lebanon-2006", "gaza-alley-dawn", "gaza-street-night", "aid-trucks-queue",
+for id in ("najaf-fatwa", "nakba-road", "map-resistance-all", "beirut-dahiyeh", "south-lebanon", "lebanon-2006", "gaza-alley-dawn", "gaza-street-night", "aid-trucks-queue",
            "islamic-jihad-office", "map-gaza-new", "convoy-road", "hashd-volunteers", "sanaa-old-city", "sanaa-rally", "bab-al-mandab", "lebanon-parliament",
            "bint-jbeil", "east-beirut-1960", "najaf-seminary", "hizb-1992", "funeral-hadi", "liberation-road"):
     need(P[0], id)
@@ -472,6 +472,7 @@ l["shots"] = [sc("rafah-armchair-ruin"), sc("rafah-armchair-ruin", at="رمى", 
 edit(p3, "غارةٌ إسرائيليةٌ دمّرتْ قنصليةَ إيرانَ", "غارةٌ إسرائيليةٌ دمّرتْ قنصليةَ إيرانَ في دمشق، واستُشهدَ فيها قادةٌ كبار.",
      "غَارَةٌ إِسْرَائِيلِيَّةٌ دَمَّرَتْ قُنْصُلِيَّةَ إِيرَانَ فِي دِمَشْقَ، وَاسْتُشْهِدَ فِيهَا قَادَةٌ كِبَارٌ.")
 reanchor(p3[find(p3, "واستُشهدَ فيها قادةٌ كبار")], "وقتلتْ", "واستُشهدَ")
+reanchor(p3[find(p3, "واستُشهدَ فيها قادةٌ كبار")], "كبارًا", "كبار")
 edit(p3, "سقطَ الآلافُ قتلى", "سقطَ الآلاف، بينهم مئاتُ الشهداءِ من رجالِ الأمن، بحسبِ الأرقامِ الإيرانيةِ الرسمية.",
      "سَقَطَ الْآلَافُ، بَيْنَهُمْ مِئَاتُ الشُّهَدَاءِ مِنْ رِجَالِ الْأَمْنِ، بِحَسَبِ الْأَرْقَامِ الْإِيرَانِيَّةِ الرَّسْمِيَّةِ.")
 
