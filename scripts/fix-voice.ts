@@ -15,7 +15,7 @@ import { promisify } from "node:util";
 import { agentEngines, ask } from "../server/services/code-agent";
 import { getCinemaJob } from "../server/services/cinema";
 import { outputDir } from "../server/output";
-import type { CinemaScript } from "../shared/cinema";
+import { wordKey, type CinemaScript } from "../shared/cinema";
 
 const run = promisify(execFile);
 const [id, flag] = process.argv.slice(2);
@@ -37,25 +37,38 @@ const listing = misses.map(m => `line ${m.line}: «${script.lines[m.line - 1]?.s
 const raw = await ask(engine, "You are a strict Arabic and English voice-over director. Answer with JSON only.", `A text-to-speech narrator read these lines; a speech recogniser then heard some words differently. Most differences are the recogniser's noise (numbers written as words, a dropped article, a spelling variant, a word split in two). Keep ONLY the narrator's real slips: a proper name or foreign word pronounced wrongly, or a vowel/consonant that changes the word.
 For each real slip give the word exactly as written in the line ("word") and how the voice must read it ("speak"): full Arabic vowels (tashkeel) for Arabic, or a phonetic Arabic/English spelling that a voice engine reads correctly (e.g. «إِبْسْتِين» for إبستين, "Ep-steen" style is not allowed in Arabic lines).
 ${listing}
-JSON: {"slips":[{"line":<n>,"word":"<as written>","speak":"<as it must sound>","why":"<≤ 8 words>"}]}`, { id: 0, userId: null, what: "مراجعة نطق المعلّق", refType: "cinema" });
-const slips = ((JSON.parse(raw.slice(raw.indexOf("{"), raw.lastIndexOf("}") + 1)) as { slips?: { line: number; word: string; speak: string; why: string }[] }).slips ?? [])
+"name": true only for a proper name or foreign word (learnt for every later film); false for an ordinary Arabic word, whose vowels depend on its sentence (fixed in this line only).
+JSON: {"slips":[{"line":<n>,"word":"<as written>","speak":"<as it must sound>","name":true|false,"why":"<≤ 8 words>"}]}`, { id: 0, userId: null, what: "مراجعة نطق المعلّق", refType: "cinema" });
+const slips = ((JSON.parse(raw.slice(raw.indexOf("{"), raw.lastIndexOf("}") + 1)) as { slips?: { line: number; word: string; speak: string; name?: boolean; why: string }[] }).slips ?? [])
   .filter(s => script.lines[s.line - 1]?.say.includes(s.word.replace(/[ً-ْ]/g, "")) || script.lines[s.line - 1]?.say.includes(s.word));
 if (!slips.length) { console.log(`✓ ${misses.length} differences heard, none is a real slip of the narrator`); process.exit(0); }
-for (const s of slips) console.log(`line ${s.line}: «${s.word}» → «${s.speak}» (${s.why})`);
+for (const s of slips) console.log(`line ${s.line}: «${s.word}» → «${s.speak}»${s.name ? " [name: learnt]" : " [this line only]"} (${s.why})`);
 if (!apply) { console.log("(report only — run again with --apply to fix)"); process.exit(0); }
 
-// 1. The pronunciation list learns each word (keys are written without vowels, as the list expects).
+// 1. The pronunciation list learns names and foreign words (keys are written without vowels, as the list expects).
+//    An ordinary word is not learnt: its vowels depend on the sentence ("حقّ" is حقٌّ here, حقِّ there).
 const lexFile = join(process.cwd(), "tools/cinema/pronounce.json");
-const lex = JSON.parse((await readFile(lexFile, "utf8")).replace(/^﻿/, "")) as Record<string, string>;
-for (const s of slips) lex[s.word.replace(/[ً-ْٰ]/g, "")] = s.speak;
+const lex = JSON.parse((await readFile(lexFile, "utf8")).replace(/^\uFEFF/, "")) as Record<string, string>;
+for (const s of slips) if (s.name) lex[s.word.replace(/[ً-ْٰ]/g, "")] = s.speak;
 await writeFile(lexFile, `${JSON.stringify(lex, null, 1)}\n`, "utf8");
+/** The line as the voice reads it, with this line's ordinary words written the way they must sound. */
+const spoken = (n: number) => {
+  const line = script.lines[n];
+  let text = line.speak ?? line.say;
+  for (const s of slips.filter(x => x.line - 1 === n && !x.name)) {
+    const key = wordKey(s.word);
+    text = text.split(/(\s+)/).map(tok => (wordKey(tok) === key ? tok.replace(/[\p{L}\p{M}]+/u, s.speak.replace(/[^\p{L}\p{M}]/gu, "")) : tok)).join("");
+  }
+  return text;
+};
 
 // 2. Each line voiced again with the list applied (the text on screen does not change), then its picture re-recorded.
 const ranges: [number, number][] = [];
 for (const n of [...new Set(slips.map(s => s.line - 1))].sort((a, b) => a - b)) {
   const line = script.lines[n];
   const spec = join(dir, `fix-voice-line${n}.json`);
-  await writeFile(spec, JSON.stringify({ say: line.say, ...(line.speak ? { speak: line.speak } : {}) }), "utf8");
+  const speak = spoken(n);
+  await writeFile(spec, JSON.stringify({ say: line.say, ...(speak !== line.say ? { speak } : {}) }), "utf8");
   try {
     const { stdout } = await run(process.execPath, ["--import", "tsx", "scripts/revoice-line.ts", id, String(n), spec], { maxBuffer: 16 * 1024 * 1024 });
     const m = stdout.match(/patch-cinema\.ts \S+ ([\d.]+)-([\d.]+)/);
