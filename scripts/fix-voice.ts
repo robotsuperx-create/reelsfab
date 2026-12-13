@@ -1,0 +1,76 @@
+/**
+ * The narrator's slips, found and fixed (owner, 13 Dec 2026: "always check what the speaker says — he sometimes makes
+ * mistakes"). The final check already hears every line again and lists the words heard differently (qc.json); here
+ * the writer separates the voice's real slips (a name said wrong, a foreign word, a vowel that changes the meaning) from
+ * the listener's noise, writes each slipped word the way it must sound into the studio's pronunciation list
+ * (tools/cinema/pronounce.json — every later film benefits), then voices those lines again and re-records their
+ * stretch of picture. Without --apply it only reports.
+ *   tsx scripts/fix-voice.ts <job id> [--apply]
+ */
+import "dotenv/config";
+import { execFile } from "node:child_process";
+import { readFile, writeFile } from "node:fs/promises";
+import { join } from "node:path";
+import { promisify } from "node:util";
+import { agentEngines, ask } from "../server/services/code-agent";
+import { getCinemaJob } from "../server/services/cinema";
+import { outputDir } from "../server/output";
+import type { CinemaScript } from "../shared/cinema";
+
+const run = promisify(execFile);
+const [id, flag] = process.argv.slice(2);
+const apply = flag === "--apply";
+const dir = join(outputDir(), "cinema", id);
+const job = await getCinemaJob(id);
+if (!job?.script) throw new Error("no such job");
+const script = job.script as CinemaScript;
+const qc = JSON.parse(await readFile(join(dir, "qc.json"), "utf8").catch(() => "{}")) as { voice?: { misses?: { line: number; expected: string; heard: string }[] } };
+const misses = qc.voice?.misses ?? [];
+if (!misses.length) { console.log("✓ no words heard differently — nothing to fix"); process.exit(0); }
+
+const e = await agentEngines();
+const found = e.claudeCode ? "claude-code" : e.api ? "api" : null;
+if (!found) throw new Error("no writer available");
+const engine = found;
+
+const listing = misses.map(m => `line ${m.line}: «${script.lines[m.line - 1]?.say ?? ""}» — written «${m.expected}», heard «${m.heard}»`).join("\n");
+const raw = await ask(engine, "You are a strict Arabic and English voice-over director. Answer with JSON only.", `A text-to-speech narrator read these lines; a speech recogniser then heard some words differently. Most differences are the recogniser's noise (numbers written as words, a dropped article, a spelling variant, a word split in two). Keep ONLY the narrator's real slips: a proper name or foreign word pronounced wrongly, or a vowel/consonant that changes the word.
+For each real slip give the word exactly as written in the line ("word") and how the voice must read it ("speak"): full Arabic vowels (tashkeel) for Arabic, or a phonetic Arabic/English spelling that a voice engine reads correctly (e.g. «إِبْسْتِين» for إبستين, "Ep-steen" style is not allowed in Arabic lines).
+${listing}
+JSON: {"slips":[{"line":<n>,"word":"<as written>","speak":"<as it must sound>","why":"<≤ 8 words>"}]}`, { id: 0, userId: null, what: "مراجعة نطق المعلّق", refType: "cinema" });
+const slips = ((JSON.parse(raw.slice(raw.indexOf("{"), raw.lastIndexOf("}") + 1)) as { slips?: { line: number; word: string; speak: string; why: string }[] }).slips ?? [])
+  .filter(s => script.lines[s.line - 1]?.say.includes(s.word.replace(/[ً-ْ]/g, "")) || script.lines[s.line - 1]?.say.includes(s.word));
+if (!slips.length) { console.log(`✓ ${misses.length} differences heard, none is a real slip of the narrator`); process.exit(0); }
+for (const s of slips) console.log(`line ${s.line}: «${s.word}» → «${s.speak}» (${s.why})`);
+if (!apply) { console.log("(report only — run again with --apply to fix)"); process.exit(0); }
+
+// 1. The pronunciation list learns each word (keys are written without vowels, as the list expects).
+const lexFile = join(process.cwd(), "tools/cinema/pronounce.json");
+const lex = JSON.parse((await readFile(lexFile, "utf8")).replace(/^﻿/, "")) as Record<string, string>;
+for (const s of slips) lex[s.word.replace(/[ً-ْٰ]/g, "")] = s.speak;
+await writeFile(lexFile, `${JSON.stringify(lex, null, 1)}\n`, "utf8");
+
+// 2. Each line voiced again with the list applied (the text on screen does not change), then its picture re-recorded.
+const ranges: [number, number][] = [];
+for (const n of [...new Set(slips.map(s => s.line - 1))].sort((a, b) => a - b)) {
+  const line = script.lines[n];
+  const spec = join(dir, `fix-voice-line${n}.json`);
+  await writeFile(spec, JSON.stringify({ say: line.say, ...(line.speak ? { speak: line.speak } : {}) }), "utf8");
+  try {
+    const { stdout } = await run(process.execPath, ["--import", "tsx", "scripts/revoice-line.ts", id, String(n), spec], { maxBuffer: 16 * 1024 * 1024 });
+    const m = stdout.match(/patch-cinema\.ts \S+ ([\d.]+)-([\d.]+)/);
+    if (m) ranges.push([Number(m[1]), Number(m[2])]);
+    console.log(`✓ line ${n + 1} voiced again`);
+  } catch (err) {
+    console.log(`✗ line ${n + 1}: ${(err as { stderr?: string }).stderr?.split("\n").find(Boolean) ?? err}`);
+  }
+}
+if (!ranges.length) process.exit(0);
+// Overlapping stretches are recorded once.
+ranges.sort((a, b) => a[0] - b[0]);
+const merged: [number, number][] = [];
+for (const r of ranges) { const last = merged.at(-1); if (last && r[0] <= last[1]) last[1] = Math.max(last[1], r[1]); else merged.push([...r]); }
+const spec = merged.map(([a, b]) => `${a}-${b}`).join(",");
+await run(process.execPath, ["--import", "tsx", "scripts/patch-cinema.ts", id, spec], { maxBuffer: 16 * 1024 * 1024 });
+console.log(`✓ ${slips.length} slips fixed on ${merged.length} stretches (${spec}); the list now has ${Object.keys(lex).length} words`);
+process.exit(0);

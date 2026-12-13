@@ -15,8 +15,9 @@ import { CHANNEL_BRAND, MAX_EPISODE_SECONDS, type CinemaSeries } from "../shared
 const [outFile, scriptFile, series = "story", onlyPiece] = process.argv.slice(2);
 const outline = JSON.parse((await readFile(outFile, "utf8")).replace(/^﻿/, "")) as Outline;
 const e = await agentEngines();
-const engine = e.claudeCode ? "claude-code" : e.api ? "api" : null;
-if (!engine) throw new Error("no writer: sign in to Claude Code or add the Anthropic key in the Integrations page");
+const found = e.claudeCode ? "claude-code" : e.api ? "api" : null;
+if (!found) throw new Error("no writer: sign in to Claude Code, or add the Anthropic key (or a DeepSeek key) in the Integrations page");
+const engine = found;
 async function writeOne(outline: Outline, scriptFile: string, chapterFrom = 1) {
 const seconds = outline.chapters.reduce((a, c) => a + c.seconds, 0);
 const t0 = Date.now();
