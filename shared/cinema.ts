@@ -20,6 +20,20 @@ export const BOARD_PER_SLATE = 5;
 export const boardWriteSeconds = (text: string) => Math.min(4.2, 0.5 + [...text].length * 0.09);
 /** Reading time after a line is written: about 2.5 words a second, never under two seconds. */
 export const boardReadSeconds = (text: string) => Math.max(2, text.trim().split(/\s+/).length * 0.4 + 1);
+/** The two boards side by side: the slate is narrower there, so it holds fewer lines before a fresh one. */
+export const DUO_PER_SLATE = 4;
+/** Seconds the host takes to cross from one board to the other. */
+export const DUO_WALK = 1.0;
+/**
+ * Which way a board reads: right to left as soon as it has Arabic letters, left to right when its words are Latin only
+ * (the English channels). Everything on the board follows it: the chalk's direction, the side of a pinned photo, the
+ * side the host stands on, the case title of the investigation board.
+ */
+export function boardDirection(texts: (string | undefined)[]): "rtl" | "ltr" {
+  const all = texts.filter(Boolean).join(" ");
+  if (/[؀-ۿݐ-ݿﭐ-﷿ﹰ-﻿]/.test(all)) return "rtl";
+  return /[A-Za-zÀ-ɏ]/.test(all) ? "ltr" : "rtl";
+}
 /** The channel's opening at the board, before the narration starts. */
 export const INTRO_SECONDS = 7.5;
 const OUTRO_BOARD_ID = "channel-board";
@@ -105,6 +119,12 @@ const shotSchema = z.object({
    * board stays until every line has been written and read.
    */
   lesson: z.boolean().optional(),
+  /**
+   * scene: the TWO BOARDS — the chalk slate and the investigation board side by side on one wall, the host walking
+   * between them: he writes the lesson's lines ("board" items) on the slate, crosses to the wall to point at each new
+   * pin, and back. Give the shot both "lesson": true and "evidence" (or "duo": true with "evidence").
+   */
+  duo: z.boolean().optional(),
   /** ink: the old picture drowns in a spreading ink blot and the new one is born out of it (chapter turns, big jumps). */
   transition: z.enum(["flash", "fade", "cut", "dissolve", "ink"]).optional(),
   // globe
@@ -360,6 +380,93 @@ export type CompiledPlan = {
   needs: { shot: number; src?: string; photos?: { wiki?: string; query?: string }[]; wiki?: string; query?: string; cutout?: boolean; country?: string; arcsFrom?: string[]; highlight?: { country: string; color: string }[]; barCountries?: string[] }[];
 };
 
+/** Where the host of the two boards is: in the middle between them, writing at the slate, or pointing at a pin. */
+export type DuoHostSpot = { at: "mid" | "chalk" | "pins"; from: number; to: number; item?: number; pin?: number };
+/**
+ * The host's way between the two boards. He writes each chalk line at the slate and points at each new pin on the
+ * investigation board; crossing takes DUO_WALK seconds, so with `shift` a chalk line that comes too soon after a pin
+ * waits for him (its chalk sound with it). A pin is never moved: it lands on its word and he points at it once he is
+ * there. Long quiet moments send him back to the middle. Without `shift` the places are only read (a walk with too
+ * little time is simply quicker). Returns the places in time order; between two of them he walks.
+ */
+function duoTrack(shot: Record<string, unknown>, cues: CompiledPlan["cues"], shift: boolean): DuoHostSpot[] {
+  const start = shot.start as number;
+  const end = typeof shot.end === "number" ? shot.end : Infinity;
+  const board = (shot.board ?? []) as { at: number; dur: number; kind: string }[];
+  const pins = (shot.pins ?? []) as { at: number }[];
+  const r = (v: number) => +v.toFixed(3);
+  // Items already up when the shot opens (a continued board's question, the pins it keeps) need no walk.
+  const doneChalk = new Set<number>(), donePin = new Set<number>();
+  board.forEach((b, i) => { if (b.at <= start + 0.05) doneChalk.add(i); });
+  pins.forEach((p, i) => { if (p.at <= start + 0.05) donePin.add(i); });
+  const moveChalk = (i: number, to: number) => {
+    let t = to;
+    for (let j = i; j < board.length; j++) {
+      const b = board[j];
+      if (j > i && b.at >= t) break;
+      const old = b.at;
+      b.at = r(t);
+      const c = cues.find(x => x.name === "chalk" && Math.abs(x.t - old) < 1e-6);
+      if (c) c.t = b.at;
+      t = b.at + b.dur + 0.25;
+    }
+  };
+  const spots: DuoHostSpot[] = [];
+  let cur: DuoHostSpot | null = null;
+  const push = (s: DuoHostSpot) => { s.from = r(s.from); s.to = r(Math.max(s.to, s.from)); spots.push(s); cur = s; return s; };
+  const idle = 2 * DUO_WALK + 1.5;
+  for (let guard = 0; guard < 400; guard++) {
+    let ci = -1, pi = -1;
+    for (let i = 0; i < board.length; i++) if (!doneChalk.has(i)) { ci = i; break; }
+    for (let i = 0; i < pins.length; i++) if (!donePin.has(i) && (pi < 0 || pins[i].at < pins[pi].at)) pi = i;
+    if (ci < 0 && pi < 0) break;
+    const c = cur as DuoHostSpot | null;
+    if (ci >= 0 && (pi < 0 || board[ci].at <= pins[pi].at)) {
+      const b = board[ci];
+      if (!c) {
+        // He starts at the slate when it is written on at once, else in the middle.
+        if (b.at - start > DUO_WALK + 1.5) push({ at: "mid", from: start, to: b.at - DUO_WALK });
+      } else if (c.at === "chalk") {
+        // Line after line at the slate (the runtime walks him along it); a long pause sends him to the middle.
+        if (b.at - c.to > idle) push({ at: "mid", from: c.to + DUO_WALK, to: b.at - DUO_WALK });
+      } else {
+        // From the wall (or the middle) to the slate: he points a moment at least, then crosses.
+        const leave = c.at === "pins" ? Math.max(c.from, pins[c.pin!].at) + 0.9 : c.from + 0.3;
+        if (shift && b.at < leave + DUO_WALK) { moveChalk(ci, leave + DUO_WALK); continue; }
+        const hold = c.at === "pins" ? pins[c.pin!].at + 1.8 : Infinity;
+        c.to = r(Math.max(c.from, Math.min(Math.max(leave, Math.min(hold, b.at - DUO_WALK)), b.at - 0.3)));
+      }
+      push({ at: "chalk", from: b.at, to: b.at + b.dur, item: ci });
+      doneChalk.add(ci);
+      continue;
+    }
+    const p = pins[pi];
+    if (c && c.at === "chalk" && p.at - c.to > idle) push({ at: "mid", from: c.to + DUO_WALK, to: p.at - 0.4 });
+    const c2 = cur as DuoHostSpot | null;
+    if (!c2) {
+      if (p.at - start > DUO_WALK + 1.5) push({ at: "mid", from: start, to: p.at - 0.4 });
+      push({ at: "pins", from: Math.max(start, p.at - (p.at - start > DUO_WALK + 1.5 ? 0 : 0.4)), to: p.at + 1.8, pin: pi });
+    } else if (c2.at === "pins") {
+      // Already at the wall: from one pin to the next, each pointed at for a moment.
+      const from = Math.max(p.at, c2.from + 0.6);
+      c2.to = r(from);
+      push({ at: "pins", from, to: from + 1.8, pin: pi });
+    } else if (c2.at === "chalk") {
+      const arrive = c2.to + DUO_WALK;
+      push({ at: "pins", from: arrive, to: Math.max(arrive + 0.9, p.at + 1.8), pin: pi });
+    } else {
+      c2.to = r(Math.max(c2.from, Math.min(c2.to, p.at - 0.4)));
+      push({ at: "pins", from: Math.max(p.at, c2.to + 0.3), to: p.at + 1.8, pin: pi });
+    }
+    donePin.add(pi);
+  }
+  const last = cur as DuoHostSpot | null;
+  if (!last) return [{ at: "mid", from: r(start), to: r(Number.isFinite(end) ? end : start + 1) }];
+  // At the end he steps back to the middle so both boards can be read, if there is time to.
+  if (Number.isFinite(end) && last.at !== "mid" && end - last.to > DUO_WALK + 1) push({ at: "mid", from: last.to + DUO_WALK, to: end });
+  return spots;
+}
+
 /**
  * Times every shot and text from the voice: lines follow each other with a short pause; a cue word resolves to the
  * moment that word starts. Pictures and countries stay as references for the server to resolve.
@@ -489,7 +596,7 @@ export function compileCinema(script: CinemaScript, timings: LineTiming[], opts?
       if (s.type === "scene") {
         shot.transition = s.transition ?? "dissolve";
         shot.frame = s.frame ?? { x: 0.5, y: 0.5, zoom: 1 };
-        if (s.lesson) { shot.lesson = true; shot.board = []; shot.frame = { x: 0.5, y: 0.5, zoom: 1 }; }
+        if (s.lesson || (s.duo && s.evidence)) { shot.lesson = true; shot.board = []; shot.frame = { x: 0.5, y: 0.5, zoom: 1 }; }
         // Characters and signs: each may enter on its own word; a speech bubble opens on its word.
         const end = i + 1 < lineStarts.length ? lineStarts[i + 1] + 1 : start + 60;
         const lineWords = timings[i].words.map(w => [+(lineStarts[i] + w.s).toFixed(3), +(lineStarts[i] + w.s + Math.max(0.12, w.d * 0.92)).toFixed(3)] as [number, number]).filter(([a, b]) => b > start && a < end);
@@ -507,7 +614,7 @@ export function compileCinema(script: CinemaScript, timings: LineTiming[], opts?
         shot.labels = (s.labels ?? []).map((l, n) => ({ ...l, at: l.at ? at(i, l.at, start + 0.5 + n * 0.35) : start + 0.5 + n * 0.35 }));
         if (s.photos?.length) shot.photos = s.photos.map((p, n) => ({ ...p, at: p.at ? at(i, p.at, start + 0.3 + n * 0.5) : start + 0.3 + n * 0.5 }));
         // A person's card at the board: his photograph pinned to the slate on the right, the chalk beside it.
-        if (s.lesson && s.photos?.length) {
+        if (s.lesson && s.photos?.length && !s.evidence) {
           shot.photos = (shot.photos as Record<string, unknown>[]).slice(0, 1).map(p => ({ ...p, style: "pinned", x: 0.77, y: 0.39, w: 0.19, maxH: 0.44, tint: p.tint ?? "natural", pin: true }));
           cues.push({ t: +(((shot.photos as { at: number }[])[0].at) + 0.32).toFixed(3), name: "hit", gain: 0.55 });
         }
@@ -529,6 +636,13 @@ export function compileCinema(script: CinemaScript, timings: LineTiming[], opts?
         shot.photos = s.evidence.pins.flatMap((p, n) => (p.wiki || p.query ? [{ pin: n, wiki: p.wiki, query: p.query, at: (shot.pins as { at: number }[])[n].at }] : []));
         shot.need = { photos: (shot.photos as { wiki?: string; query?: string }[]).map(p => ({ wiki: p.wiki, query: p.query })) };
         for (const p of shot.pins as { at: number }[]) cues.push({ t: +(p.at + 0.28).toFixed(3), name: "hit", gain: 0.5 });
+        if (shot.lesson) {
+          // The two boards on one wall (drawn by the studio); the classroom is kept for the vertical frame, where the
+          // two boards take the screen in turn.
+          shot.duo = true;
+          shot.bgId = OUTRO_BOARD_ID;
+          shot.draw = { kind: "classroom", time: "night" };
+        }
       } else if (s.type === "scene" && s.src?.startsWith("draw:")) {
         const id = s.src.slice(5);
         const b = script.backdrops?.find(x => x.id === id);
@@ -592,7 +706,7 @@ export function compileCinema(script: CinemaScript, timings: LineTiming[], opts?
       let t0 = Math.max(ls, lesson.start as number);
       for (const b of line.board) {
         // A full slate: the teacher goes on writing on a fresh board in the same classroom.
-        if (b.kind !== "strike" && items.filter(x => x.kind !== "strike").length >= BOARD_PER_SLATE) {
+        if (b.kind !== "strike" && items.filter(x => x.kind !== "strike").length >= (lesson.duo ? DUO_PER_SLATE : BOARD_PER_SLATE)) {
           const cue = b.at ? at(i, b.at, t0 + 0.2) : t0 + 0.2;
           const start = +Math.max(t0, cue - 0.5).toFixed(3);
           // The lesson's question stays at the top of the new board (already written when it comes up).
@@ -600,6 +714,14 @@ export function compileCinema(script: CinemaScript, timings: LineTiming[], opts?
           const fresh: Record<string, unknown> = { ...lesson, board: title ? [{ text: title.text, kind: "title", at: start, dur: 0.01 }] : [], start, transition: "dissolve", continued: true, numFrom: ((lesson.numFrom as number) ?? 0) + items.filter(x => x.kind === "num").length };
           if (lesson.draw) fresh.draw = structuredClone(lesson.draw);
           delete fresh.end; delete fresh.need;
+          if (lesson.duo) {
+            // The two boards: the slate is wiped, the investigation board stays as it is (its own copy, its photos
+            // fetched for it too).
+            fresh.pins = structuredClone(lesson.pins);
+            fresh.links = structuredClone(lesson.links);
+            fresh.photos = structuredClone(lesson.photos);
+            fresh.need = { photos: (fresh.photos as { wiki?: string; query?: string }[]).map(p => ({ wiki: p.wiki, query: p.query })) };
+          }
           shots.push(fresh);
           lesson = fresh;
           items = fresh.board as typeof items;
@@ -685,14 +807,18 @@ export function compileCinema(script: CinemaScript, timings: LineTiming[], opts?
     for (const b of board) cues.push({ t: b.at, name: "chalk", gain: 0.6, dur: b.dur });
     cues.push({ t: +(name.at + name.dur).toFixed(2), name: "impact", gain: 0.7 });
   }
+  // The two boards: the host needs time to cross from the wall to the slate, so a line of chalk waits for him.
+  for (const s of shots) if (s.duo) duoTrack(s, cues, true);
   // A lesson stays on screen until its last line is written and read; the next shot waits for it, and one that would
   // only flash between the board and the shot after it is dropped.
   for (let k = 0; k < shots.length; k++) {
     // The investigation board, like a lesson, stays until its last pin is up and has been seen.
     const pinned = shots[k].evidence ? (shots[k].pins as { caption: string; at: number }[]).map(p => ({ text: p.caption, at: p.at, dur: 0.9 })) : undefined;
-    const items = pinned ?? (shots[k].board as { text: string; at: number; dur: number }[] | undefined);
+    const chalk = shots[k].board as { text: string; at: number; dur: number }[] | undefined;
+    // Both boards: whichever finishes last (chalk or pin) is the one read before the cut.
+    const items = shots[k].duo ? [...(chalk ?? []), ...(pinned ?? [])] : pinned ?? chalk;
     if ((!shots[k].lesson && !shots[k].evidence) || !items?.length) continue;
-    const last = items[items.length - 1];
+    const last = shots[k].duo ? items.reduce((a, b) => (b.at + b.dur >= a.at + a.dur ? b : a)) : items[items.length - 1];
     const hold = +Math.min(duration - 0.25, Math.max(...items.map(b => b.at + b.dur)) + boardReadSeconds(last.text) + 1).toFixed(3);
     const moveCut = (from: number, to: number | null) => {
       const c = cues.findIndex(x => x.t === from && (x.name === "whoosh" || x.name === "whoosh-soft"));
@@ -721,12 +847,37 @@ export function compileCinema(script: CinemaScript, timings: LineTiming[], opts?
             t1 = it.at + it.dur + 0.25;
           }
         }
+        // An investigation board that has to wait: its pins come up once it is on screen, one after another, rather
+        // than all at once when it appears (a continued board keeps the pins it already had).
+        const nextPins = shots[k + 1].evidence && !shots[k + 1].continued ? shots[k + 1].pins as { at: number }[] : undefined;
+        if (nextPins?.length) {
+          let t2 = hold + 0.5;
+          const photos = (shots[k + 1].photos ?? []) as { pin: number; at: number }[];
+          nextPins.forEach((p, n) => {
+            const old = p.at;
+            p.at = +Math.max(p.at, t2).toFixed(3);
+            const c = cues.find(x => x.name === "hit" && Math.abs(x.t - (old + 0.28)) < 1e-3);
+            if (c) c.t = +(p.at + 0.28).toFixed(3);
+            for (const ph of photos) if (ph.pin === n) ph.at = p.at;
+            t2 = p.at + 0.45;
+          });
+        }
         break;
       }
     }
   }
   shots.forEach((s, k) => { s.end = k + 1 < shots.length ? shots[k + 1].start : duration; });
   if (!shots.length) shots.push({ type: "dark", start: 0, end: duration });
+  // The two boards: where the host is, moment by moment (the runtime walks him between these places).
+  for (const s of shots) if (s.duo) s.host = duoTrack(s, cues, false);
+  // Which way each board reads (English channels write left to right): a person's photo then goes on the left.
+  for (const s of shots) {
+    if (!s.lesson && !s.evidence) continue;
+    const words = [...((s.board ?? []) as { text: string }[]).map(b => b.text), ...((s.pins ?? []) as { caption: string; note?: string }[]).flatMap(p => [p.caption, p.note]), s.evTitle as string | undefined];
+    if (boardDirection(words) !== "ltr") continue;
+    s.dir = "ltr";
+    for (const p of (s.photos ?? []) as { style?: string; x?: number }[]) if (p.style === "pinned" && typeof p.x === "number") p.x = +(1 - p.x).toFixed(3);
+  }
   // Items cued on words late in a line must still be readable before the shot cuts away: bars and timeline nodes
   // that would land in the last moments are pulled earlier, evenly, and a trend line finishes before the cut.
   for (const s of shots) {
@@ -857,6 +1008,8 @@ export function cuesOfPlan(page: { shots: Record<string, unknown>[]; texts: Reco
     for (const b of (shot.bars as { at: number }[] | undefined) ?? []) cues.push({ t: b.at, name: "whoosh-soft", gain: 0.45 });
     if (shot.type === "scene" && shot.evidence) {
       for (const p of ((shot.pins ?? []) as { at: number }[])) cues.push({ t: +(p.at + 0.28).toFixed(3), name: "hit", gain: 0.5 });
+      // The two boards: the slate's chalk too.
+      if (shot.duo) for (const b of ((shot.board ?? []) as { at: number; dur: number }[])) cues.push({ t: b.at, name: "chalk", gain: 0.55, dur: b.dur });
     } else if (shot.type === "scene") {
       for (const p of ((shot.photos ?? []) as { at: number; pin?: boolean }[])) { cues.push({ t: p.at, name: "whoosh-soft", gain: 0.5 }); if (p.pin) cues.push({ t: +(p.at + 0.32).toFixed(3), name: "hit", gain: 0.55 }); }
       for (const l of ((shot.labels ?? []) as { at: number; kind: string; text: string }[])) cues.push(l.kind === "chalk" ? { t: l.at, name: "chalk", gain: 0.55, dur: chalkSeconds(l.text) } : { t: l.at, name: l.kind === "stamp" ? "impact" : "pop", gain: l.kind === "stamp" ? 0.9 : 0.45 });

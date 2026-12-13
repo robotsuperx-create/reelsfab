@@ -106,9 +106,12 @@ export function scriptProblems(s: CinemaScript, seconds: number, series?: Cinema
   const uses = new Map<string, number>();
   for (const l of s.lines) for (const sh of l.shots) if (sh.type === "scene" && sh.src?.startsWith("draw:")) uses.set(sh.src.slice(5), (uses.get(sh.src.slice(5)) ?? 0) + 1);
   for (const [id, n] of uses) if (n > 3) out.push(`backdrop "${id}" is used ${n} times — at most 3; paint new places (custom backdrops) for the other shots`);
-  let inLesson = false;
+  let inLesson = false, onWall = false;
   s.lines.forEach((l, i) => {
-    if (l.shots.length) inLesson = !!l.shots[l.shots.length - 1].lesson;
+    if (l.shots.length) inLesson = !!l.shots[l.shots.length - 1].lesson || !!(l.shots[l.shots.length - 1].duo && l.shots[l.shots.length - 1].evidence);
+    if (l.shots.length) onWall = !!l.shots[l.shots.length - 1].evidence;
+    if (l.pins?.length && !onWall) out.push(`line ${i + 1}: "pins" need the investigation board on screen — open it with {"type":"scene","evidence":{…}} (or the two boards, with "lesson":true too) on this line or an earlier one, with no shot in between`);
+    for (const sh of l.shots) if (sh.evidence && (sh.lesson || sh.duo) && (sh.photos?.length || sh.figures?.length || sh.labels?.length || sh.src)) out.push(`line ${i + 1}: the two boards hold only chalk ("board") and pins — no "src", figures, labels or photos (people go on the wall as pins)`);
     for (const b of l.board ?? []) if (b.at && findWord(l.say.split(/\s+/).filter(Boolean), b.at) < 0) out.push(`line ${i + 1}: board "at" "${b.at}" is not a word of its "say"`);
     if (l.board?.length && !inLesson) out.push(`line ${i + 1}: "board" items need a lesson on screen — open one with {"type":"scene","src":"draw:<classroom id>","lesson":true} on this line or an earlier one, with no shot in between`);
     for (const sh of l.shots) if (sh.lesson && (sh.figures?.length || sh.labels?.length || (sh.photos?.length ?? 0) > 1)) out.push(`line ${i + 1}: a lesson shot has no figures or labels and at most one photo (the person pinned on the board) — the teacher and the board are drawn by the studio`);
@@ -116,6 +119,7 @@ export function scriptProblems(s: CinemaScript, seconds: number, series?: Cinema
     const check = (cue: string | undefined, what: string) => {
       if (cue && cue !== "end" && findWord(words, cue) < 0) out.push(`line ${i + 1}: ${what} "${cue}" is not a word of its "say"`);
     };
+    for (const p of l.pins ?? []) check(p.at, "pin at");
     for (const sh of l.shots) {
       check(sh.at, "shot at"); check(sh.arcsAt, "arcsAt"); check(sh.pulseAt, "pulseAt"); check(sh.cracksAt, "cracksAt"); check(sh.shatterAt, "shatterAt"); check(sh.fillAt, "fillAt");
       for (const f of sh.figures ?? []) { check(f.at, "figure at"); check(f.sayAt, "sayAt"); for (const b of f.beats ?? []) check(b.at, "beat at"); }
