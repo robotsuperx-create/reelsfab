@@ -84,3 +84,30 @@ describe("cinema scripts", () => {
   });
 });
 
+
+describe("compiling leaves the script as written", () => {
+  it("does not add a later line's pin strings to the script's own investigation board", async () => {
+    const { cinemaScriptSchema: schema, compileCinema: compile, estimateTiming: est } = await import("../../shared/cinema");
+    const script = schema.parse({
+      title: "t", lang: "ar", format: "16:9", look: "illustrated",
+      lines: [
+        { say: "لوحة التحقيق الأولى هنا", shots: [{ type: "scene", src: "board", evidence: { title: "الشبكة", pins: [{ caption: "أ" }, { caption: "ب" }], links: [[0, 1]] } }] },
+        { say: "ثم يظهر اسم جديد على اللوحة", shots: [], pins: [{ caption: "ج" }] },
+      ],
+    });
+    const before = JSON.stringify(script);
+    const plan = compile(script, script.lines.map(l => est(l.say)));
+    expect(JSON.stringify(script)).toBe(before);
+    const board = plan.shots.find(s => s.evidence) as { links: number[][] } | undefined;
+    expect(board?.links.length).toBe(2);
+  });
+});
+
+describe("scripts saved before the compile stopped mutating them", () => {
+  it("still read: strings that point past the board's own pins are dropped", async () => {
+    const { cinemaScriptSchema: schema } = await import("../../shared/cinema");
+    const links = [[0, 1], ...Array.from({ length: 20 }, (_, n) => [0, n + 2])];
+    const s = schema.parse({ title: "t", lang: "ar", format: "16:9", lines: [{ say: "لوحة", shots: [{ type: "scene", src: "board", evidence: { pins: [{ caption: "أ" }, { caption: "ب" }], links } }] }] });
+    expect(s.lines[0].shots[0].evidence?.links).toEqual([[0, 1]]);
+  });
+});

@@ -251,11 +251,21 @@ const shotSchema = z.object({
    * where real photographs and notes are pinned one by one and tied with red string, like a detective's wall.
    * Pin 0 sits in the middle; strings run from it to the others unless "links" says which pins are tied.
    */
-  evidence: z.object({
-    title: z.string().trim().max(40).optional(),
-    pins: z.array(z.lazy(() => pinSchema)).min(1).max(8),
-    links: z.array(z.tuple([z.number().int().min(0).max(11), z.number().int().min(0).max(11)])).max(16).optional(),
-  }).optional(),
+  evidence: z.preprocess(
+    // Jobs saved before 13 Dec carry strings that later lines' pins added to the script (compile used to mutate it):
+    // those point past the board's own pins and are dropped, so the saved script still reads.
+    v => {
+      const e = v as { pins?: unknown[]; links?: unknown[] } | undefined;
+      if (!e || !Array.isArray(e.links) || !Array.isArray(e.pins)) return v;
+      const n = e.pins.length;
+      return { ...e, links: e.links.filter(l => Array.isArray(l) && l.every(x => typeof x !== "number" || x < n)) };
+    },
+    z.object({
+      title: z.string().trim().max(40).optional(),
+      pins: z.array(z.lazy(() => pinSchema)).min(1).max(8),
+      links: z.array(z.tuple([z.number().int().min(0).max(11), z.number().int().min(0).max(11)])).max(16).optional(),
+    }).optional(),
+  ),
 });
 /** One item pinned on the investigation board: a real photo (or a plain card) with a marker caption. */
 const pinSchema = z.object({
@@ -633,7 +643,9 @@ export function compileCinema(script: CinemaScript, timings: LineTiming[], opts?
         shot.frame = { x: 0.5, y: 0.5, zoom: 1 };
         if (s.evidence.title) shot.evTitle = s.evidence.title;
         shot.pins = s.evidence.pins.map((p, n) => ({ caption: p.caption, ...(p.note ? { note: p.note } : {}), at: p.at ? at(i, p.at, start + 0.5 + n * 0.7) : +(start + 0.5 + n * 0.7).toFixed(3) }));
-        shot.links = s.evidence.links ?? s.evidence.pins.slice(1).map((_, n) => [0, n + 1]);
+        // A copy: later lines add their pins' strings to it, and the script itself must stay as written (a second
+        // compile of the same script, e.g. refill-photos, would otherwise find too many strings).
+        shot.links = s.evidence.links ? s.evidence.links.map(l => [...l]) : s.evidence.pins.slice(1).map((_, n) => [0, n + 1]);
         shot.photos = s.evidence.pins.flatMap((p, n) => (p.wiki || p.query ? [{ pin: n, wiki: p.wiki, query: p.query, at: (shot.pins as { at: number }[])[n].at }] : []));
         shot.need = { photos: (shot.photos as { wiki?: string; query?: string }[]).map(p => ({ wiki: p.wiki, query: p.query })) };
         for (const p of shot.pins as { at: number }[]) cues.push({ t: +(p.at + 0.28).toFixed(3), name: "hit", gain: 0.5 });
