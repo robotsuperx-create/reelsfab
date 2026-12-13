@@ -111,7 +111,7 @@ export function scriptProblems(s: CinemaScript, seconds: number, series?: Cinema
     if (l.shots.length) inLesson = !!l.shots[l.shots.length - 1].lesson;
     for (const b of l.board ?? []) if (b.at && findWord(l.say.split(/\s+/).filter(Boolean), b.at) < 0) out.push(`line ${i + 1}: board "at" "${b.at}" is not a word of its "say"`);
     if (l.board?.length && !inLesson) out.push(`line ${i + 1}: "board" items need a lesson on screen — open one with {"type":"scene","src":"draw:<classroom id>","lesson":true} on this line or an earlier one, with no shot in between`);
-    for (const sh of l.shots) if (sh.lesson && (sh.figures?.length || sh.labels?.length || sh.photos?.length)) out.push(`line ${i + 1}: a lesson shot has no figures, labels or photos — the teacher and the board are drawn by the studio`);
+    for (const sh of l.shots) if (sh.lesson && (sh.figures?.length || sh.labels?.length || (sh.photos?.length ?? 0) > 1)) out.push(`line ${i + 1}: a lesson shot has no figures or labels and at most one photo (the person pinned on the board) — the teacher and the board are drawn by the studio`);
     const words = l.say.split(/\s+/).filter(Boolean);
     const check = (cue: string | undefined, what: string) => {
       if (cue && cue !== "end" && findWord(words, cue) < 0) out.push(`line ${i + 1}: ${what} "${cue}" is not a word of its "say"`);
@@ -278,6 +278,8 @@ export type Outline = {
   joined?: boolean;
   /** Set by splitOutline on a joined piece: it carries on a piece before it (`before` = how that one ended) / goes on into `next`. */
   continued?: boolean; continues?: boolean; before?: string; next?: string;
+  /** The title of the episode after this one (the closing board names it). */
+  nextEpisode?: string;
   /** Planned seconds per piece of a joined film (the writer runs ~1.2× long, so 900 ≈ an 18-minute render). */
   pieceSeconds?: number;
 };

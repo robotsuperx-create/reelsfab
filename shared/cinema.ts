@@ -20,6 +20,17 @@ export const BOARD_PER_SLATE = 5;
 export const boardWriteSeconds = (text: string) => Math.min(4.2, 0.5 + [...text].length * 0.09);
 /** Reading time after a line is written: about 2.5 words a second, never under two seconds. */
 export const boardReadSeconds = (text: string) => Math.max(2, text.trim().split(/\s+/).length * 0.4 + 1);
+/** The channel's opening at the board, before the narration starts. */
+export const INTRO_SECONDS = 7.5;
+const OUTRO_BOARD_ID = "channel-board";
+/** The closing board's chalk: the channel's name, the next episode, the call to subscribe. */
+function outroItems(o: { name: string; next?: string }) {
+  return [
+    { text: o.name, kind: "title" as const },
+    ...(o.next ? [{ text: "الحلقة القادمة", kind: "line" as const }, { text: o.next, kind: "box" as const }] : []),
+    { text: "اشترك ليصلك الجديد", kind: "line" as const },
+  ];
+}
 export const BACKDROP_KINDS = ["city", "street", "desert", "mountains", "sea", "port", "oilfield", "camp", "market", "office", "warroom", "hall", "courtroom", "study", "lab", "classroom", "chess", "scales", "crossroads", "map", "custom"] as const;
 export const MAP_REGIONS = ["middle-east", "mena", "gulf", "levant", "yemen", "red-sea", "iran", "arabia", "north-africa", "europe", "world", "hormuz"] as const;
 export const drawSpecSchema = z.object({
@@ -272,6 +283,12 @@ export const cinemaScriptSchema = z.object({
     })).max(4).optional(),
   })).min(1).max(1200),
   hold: z.number().min(0).max(4).default(1.3),
+  /** The channel's opening before the first line: its host writes the channel's name at the board (no voice). */
+  intro: z.object({ name: z.string().trim().min(1).max(20), tagline: z.string().trim().max(40).optional() }).optional(),
+  /** The channel's closing on the last line: the board with the name, the next episode and the call to subscribe. */
+  outro: z.object({ name: z.string().trim().min(1).max(20), next: z.string().trim().max(40).optional() }).optional(),
+  /** First chapter number of this video (a piece of a joined film goes on counting from the piece before). */
+  chapterFrom: z.number().int().min(1).max(99).optional(),
 });
 export type CinemaScript = z.infer<typeof cinemaScriptSchema>;
 export type CinemaShot = z.infer<typeof shotSchema>;
@@ -326,7 +343,17 @@ export type CompiledPlan = {
  */
 export function compileCinema(script: CinemaScript, timings: LineTiming[], opts?: { lead?: number; gap?: number }): CompiledPlan {
   const { w, h } = CINEMA_SIZE[script.format];
-  const lead = opts?.lead ?? 0.35, gap = opts?.gap ?? 0.3;
+  // The channel's closing is the last line's picture: its board, written while the narrator says that line.
+  if (script.outro && script.lines.length) {
+    const lastLine = script.lines[script.lines.length - 1];
+    script = {
+      ...script,
+      backdrops: [...(script.backdrops ?? []).filter(b => b.id !== OUTRO_BOARD_ID), { id: OUTRO_BOARD_ID, draw: { kind: "classroom", time: "night" } as DrawSpec }],
+      lines: [...script.lines.slice(0, -1), { ...lastLine, shots: [{ type: "scene", src: `draw:${OUTRO_BOARD_ID}`, lesson: true, transition: "ink" } as CinemaShot], texts: [], board: outroItems(script.outro) }],
+    };
+  }
+  const intro = script.intro ? INTRO_SECONDS : 0;
+  const lead = (opts?.lead ?? 0.35) + intro, gap = opts?.gap ?? 0.3;
   const lineStarts: number[] = [];
   const lineEnds: number[] = [];
   let t = lead;
@@ -344,7 +371,13 @@ export function compileCinema(script: CinemaScript, timings: LineTiming[], opts?
     lineEnds.push(t + spoken);
     t += spoken;
   });
-  const duration = +(t + script.hold).toFixed(2);
+  let duration = +(t + script.hold).toFixed(2);
+  if (script.outro && lineStarts.length) {
+    // The closing board is written from the last line's start, item after item, then read.
+    const items = outroItems(script.outro);
+    const written = items.reduce((a, b) => a + boardWriteSeconds(b.text) + 0.25, 0.2);
+    duration = Math.max(duration, +(lineStarts[lineStarts.length - 1] + written + boardReadSeconds(items[items.length - 1].text) + 1.4).toFixed(2));
+  }
   const at = (i: number, cue: string | undefined, fallback: number) => {
     const words = timings[i].words.map(x => x.w);
     const k = findWord(words, cue);
@@ -360,7 +393,7 @@ export function compileCinema(script: CinemaScript, timings: LineTiming[], opts?
   const texts: Record<string, unknown>[] = [];
   const cues: CompiledPlan["cues"] = [];
   const needs: CompiledPlan["needs"] = [];
-  let chapterNo = 1;
+  let chapterNo = script.chapterFrom ?? 1;
   let quizNo = 0;
   let lesson: Record<string, unknown> | null = null;
   const quizTotal = script.lines.filter(l => l.shots.some(s => s.type === "quiz")).length;
@@ -450,6 +483,11 @@ export function compileCinema(script: CinemaScript, timings: LineTiming[], opts?
         });
         shot.labels = (s.labels ?? []).map((l, n) => ({ ...l, at: l.at ? at(i, l.at, start + 0.5 + n * 0.35) : start + 0.5 + n * 0.35 }));
         if (s.photos?.length) shot.photos = s.photos.map((p, n) => ({ ...p, at: p.at ? at(i, p.at, start + 0.3 + n * 0.5) : start + 0.3 + n * 0.5 }));
+        // A person's card at the board: his photograph pinned to the slate on the right, the chalk beside it.
+        if (s.lesson && s.photos?.length) {
+          shot.photos = (shot.photos as Record<string, unknown>[]).slice(0, 1).map(p => ({ ...p, style: "pinned", x: 0.77, y: 0.39, w: 0.19, maxH: 0.44, tint: p.tint ?? "natural", pin: true }));
+          cues.push({ t: +(((shot.photos as { at: number }[])[0].at) + 0.32).toFixed(3), name: "hit", gain: 0.55 });
+        }
       }
       if (s.points?.length) { shot.points = s.points; shot.endAt = s.endAt ? at(i, s.endAt, lineEnds[i]) : lineEnds[i]; }
       for (const k of ["prefix", "suffix", "decimals", "note"] as const) if (s[k] !== undefined) shot[k] = s[k];
@@ -580,7 +618,19 @@ export function compileCinema(script: CinemaScript, timings: LineTiming[], opts?
   });
   // Shots run back to back: each until the next one starts.
   shots.sort((a, b) => (a.start as number) - (b.start as number));
-  if (shots.length) shots[0].start = 0;
+  if (shots.length) shots[0].start = intro;
+  if (script.intro) {
+    // The channel's opening: the host writes the name big at the board, underlines it, the tagline under it; then
+    // the episode is born out of an ink blot.
+    const name = { text: script.intro.name, kind: "logo", at: 0.9, dur: +Math.max(1.2, boardWriteSeconds(script.intro.name)).toFixed(2) };
+    const board: { text: string; kind: string; at: number; dur: number }[] = [name];
+    if (script.intro.tagline) board.push({ text: script.intro.tagline, kind: "line", at: +(name.at + name.dur + 0.35).toFixed(2), dur: +boardWriteSeconds(script.intro.tagline).toFixed(2) });
+    shots.unshift({ type: "scene", start: 0, transition: "fade", lesson: true, intro: true, frame: { x: 0.5, y: 0.5, zoom: 1 }, bgId: OUTRO_BOARD_ID, draw: { kind: "classroom", time: "night" }, figures: [], labels: [], board });
+    if (shots[1]) { shots[1].transition = "ink"; cues.push({ t: Math.max(0, (shots[1].start as number) - 0.4), name: "swell", gain: 0.5, dur: 0.7 }); }
+    cues.push({ t: 0, name: "swell", gain: 0.6, dur: 2.4 });
+    for (const b of board) cues.push({ t: b.at, name: "chalk", gain: 0.6, dur: b.dur });
+    cues.push({ t: +(name.at + name.dur).toFixed(2), name: "impact", gain: 0.7 });
+  }
   // A lesson stays on screen until its last line is written and read; the next shot waits for it, and one that would
   // only flash between the board and the shot after it is dropped.
   for (let k = 0; k < shots.length; k++) {
@@ -728,6 +778,11 @@ export function cuesOfPlan(page: { shots: Record<string, unknown>[]; texts: Reco
   const num = (v: unknown) => (typeof v === "number" ? v : null);
   for (const shot of page.shots) {
     const start = shot.start as number;
+    if (shot.intro) {
+      const b = (shot.board ?? []) as { at: number; dur: number }[];
+      cues.push({ t: 0, name: "swell", gain: 0.6, dur: 2.4 });
+      if (b[0]) cues.push({ t: +(b[0].at + b[0].dur).toFixed(2), name: "impact", gain: 0.7 });
+    }
     cues.push({ t: start, name: shot.transition === "flash" ? "whoosh" : "whoosh-soft", gain: 0.8 });
     if (shot.transition === "ink") cues.push({ t: Math.max(0, start - 0.4), name: "swell", gain: 0.5, dur: 0.7 });
     if (num(shot.markAt) != null) cues.push({ t: shot.markAt as number, name: "chalk", gain: 0.4, dur: 0.9 });
@@ -745,7 +800,7 @@ export function cuesOfPlan(page: { shots: Record<string, unknown>[]; texts: Reco
     for (const ev of (shot.events as { at: number }[] | undefined) ?? []) cues.push({ t: ev.at, name: "pop", gain: 0.7 });
     for (const b of (shot.bars as { at: number }[] | undefined) ?? []) cues.push({ t: b.at, name: "whoosh-soft", gain: 0.45 });
     if (shot.type === "scene") {
-      for (const p of ((shot.photos ?? []) as { at: number }[])) cues.push({ t: p.at, name: "whoosh-soft", gain: 0.5 });
+      for (const p of ((shot.photos ?? []) as { at: number; pin?: boolean }[])) { cues.push({ t: p.at, name: "whoosh-soft", gain: 0.5 }); if (p.pin) cues.push({ t: +(p.at + 0.32).toFixed(3), name: "hit", gain: 0.55 }); }
       for (const l of ((shot.labels ?? []) as { at: number; kind: string; text: string }[])) cues.push(l.kind === "chalk" ? { t: l.at, name: "chalk", gain: 0.55, dur: chalkSeconds(l.text) } : { t: l.at, name: l.kind === "stamp" ? "impact" : "pop", gain: l.kind === "stamp" ? 0.9 : 0.45 });
       for (const b of ((shot.board ?? []) as { at: number; dur: number }[])) cues.push({ t: b.at, name: "chalk", gain: 0.55, dur: b.dur });
       for (const f of ((shot.figures ?? []) as { at: number; pose: string; sayAt?: number }[])) {

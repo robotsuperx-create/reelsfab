@@ -583,7 +583,8 @@ function drawPhoto(ctx, p, n, t) {
   const e = t - p.at, q = out3(e / 0.5);
   const iw = p.image.naturalWidth || p.image.width, ih = p.image.naturalHeight || p.image.height;
   let w = (p.w || 0.34) * W, h = (w * ih) / iw;
-  if (h > H * 0.62) { h = H * 0.62; w = (h * iw) / ih; }
+  const maxH = H * (p.maxH || 0.62);
+  if (h > maxH) { h = maxH; w = (h * iw) / ih; }
   const style = p.style || "frame";
   const bd = (style === "board" ? 0.06 : 0.045) * w, bottom = style === "polaroid" ? 0.2 * w : bd;
   const fw = w + bd * 2, fh = h + bd + bottom;
@@ -803,28 +804,36 @@ function drawPlaque(ctx, l, t) {
  * to the left of the board so every word can be read. The board text stays until the shot ends.
  */
 const BOARD = { right: 0.885, left: 0.27, top: 0.12, bottom: 0.68, rest: 0.15 };
+// A person's card: the photograph is pinned on the right of the slate, so the chalk keeps to its left.
+const PINNED_RIGHT = 0.635;
+const scaleOf = k => (k.kind === "logo" ? 2.3 : k.kind === "title" ? 1.25 : 1);
 function lessonLayout(ctx, s) {
   if (s._lesson) return s._lesson;
   const items = (s.board || []).filter(b => b.kind !== "strike");
-  const maxW = (BOARD.right - BOARD.left) * W;
+  const right = (s.photos && s.photos.length ? PINNED_RIGHT : BOARD.right) * W;
+  const maxW = right - BOARD.left * W;
+  // The channel's opening is centred on the slate; a lesson starts at its top right.
+  const centred = !!s.intro;
   // Large chalk with air between the lines (a slate holds a title and four lines; more go on a fresh board).
   let fs = 80 * U;
-  const lineH = k => (k.kind === "title" ? 1.25 : 1) * fs * 1.62;
+  const lineH = k => scaleOf(k) * fs * (k.kind === "logo" ? 1.35 : 1.62);
   // Shrink the whole lesson until it fits between the top and bottom of the slate.
   for (let n = 0; n < 12; n++) {
     const total = items.reduce((a, k) => a + lineH(k), 0);
     if (total <= (BOARD.bottom - BOARD.top) * H) break;
     fs *= 0.92;
   }
-  let y = BOARD.top * H, num = s.numFrom || 0;
+  const total = items.reduce((a, k) => a + lineH(k), 0);
+  let y = centred ? BOARD.top * H + Math.max(0, ((BOARD.bottom - BOARD.top) * H - total) / 2) : BOARD.top * H, num = s.numFrom || 0;
+  const mid = ((BOARD.left + BOARD.right) / 2) * W;
   const lay = items.map(k => {
-    const size = (k.kind === "title" ? 1.25 : 1) * fs;
+    const size = scaleOf(k) * fs;
     const lead = k.kind === "num" || k.kind === "arrow" || k.kind === "line" ? size * 1.1 : 0;
     ctx.font = `700 ${size}px ${HAND}`;
     let tw = ctx.measureText(k.text).width, sz = size;
     if (tw + lead > maxW) { sz = size * (maxW - lead) / tw; ctx.font = `700 ${sz}px ${HAND}`; tw = ctx.measureText(k.text).width; }
     const h = lineH(k);
-    const row = { ...k, size: sz, tw, lead, y: y + h / 2, right: BOARD.right * W - lead, n: k.kind === "num" ? ++num : 0 };
+    const row = { ...k, size: sz, tw, lead: centred ? 0 : lead, y: y + h / 2, right: centred ? mid + tw / 2 : right - lead, n: k.kind === "num" ? ++num : 0 };
     y += h;
     return row;
   });
@@ -875,7 +884,7 @@ function drawLesson(ctx, s, t) {
     if (t < k.at) return;
     const q = clamp((t - k.at) / k.dur);
     // Text takes most of the time; a title's underline or a box is drawn in the last part.
-    const deco = k.kind === "title" || k.kind === "box";
+    const deco = k.kind === "title" || k.kind === "box" || k.kind === "logo";
     const qt = deco ? clamp(q / 0.78) : q, qd = deco ? clamp((q - 0.78) / 0.22) : 0;
     if (k.lead) {
       const cx = k.right + k.lead * 0.55;
@@ -890,6 +899,11 @@ function drawLesson(ctx, s, t) {
     }
     const edge = chalkText(ctx, k.text, k.right, k.y, k.size, i * 3, qt);
     if (k.kind === "title") chalkStroke(ctx, [[k.right, k.y + k.size * 0.72], [k.right - k.tw * 0.5, k.y + k.size * 0.76], [k.right - k.tw, k.y + k.size * 0.7]], qd, 5);
+    // The channel's name: a long double stroke under it, the second one shorter, like a signature.
+    if (k.kind === "logo") {
+      chalkStroke(ctx, [[k.right + k.size * 0.15, k.y + k.size * 0.62], [k.right - k.tw * 0.5, k.y + k.size * 0.68], [k.right - k.tw - k.size * 0.15, k.y + k.size * 0.6]], qd, 9);
+      chalkStroke(ctx, [[k.right - k.tw * 0.2, k.y + k.size * 0.8], [k.right - k.tw * 0.8, k.y + k.size * 0.83]], clamp((qd - 0.5) * 2), 6);
+    }
     if (k.kind === "box") {
       const p = 18 * U, x0 = k.right + p, x1 = k.right - k.tw - p, y0 = k.y - k.size * 0.75, y1 = k.y + k.size * 0.75;
       chalkStroke(ctx, [[x0, y0], [x1, y0], [x1, y1], [x0, y1], [x0, y0]], qd, 5);

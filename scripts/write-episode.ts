@@ -10,14 +10,14 @@ import { existsSync } from "node:fs";
 import { readFile, writeFile } from "node:fs/promises";
 import { agentEngines, ask } from "../server/services/code-agent";
 import { splitOutline, writeLongCinema, type Outline } from "../server/services/cinema/director";
-import { MAX_EPISODE_SECONDS, type CinemaSeries } from "../shared/cinema-series";
+import { CHANNEL_BRAND, MAX_EPISODE_SECONDS, type CinemaSeries } from "../shared/cinema-series";
 
 const [outFile, scriptFile, series = "story", onlyPiece] = process.argv.slice(2);
 const outline = JSON.parse((await readFile(outFile, "utf8")).replace(/^﻿/, "")) as Outline;
 const e = await agentEngines();
 const engine = e.claudeCode ? "claude-code" : e.api ? "api" : null;
 if (!engine) throw new Error("no writer: sign in to Claude Code or add the Anthropic key in the Integrations page");
-async function writeOne(outline: Outline, scriptFile: string) {
+async function writeOne(outline: Outline, scriptFile: string, chapterFrom = 1) {
 const seconds = outline.chapters.reduce((a, c) => a + c.seconds, 0);
 const t0 = Date.now();
 const log = async (l: string) => console.log(`[${Math.round((Date.now() - t0) / 1000)}s] ${l}`);
@@ -45,6 +45,11 @@ if (existsSync(scriptFile)) {
   const used = new Set(script.lines.flatMap(l => l.shots.map(s => s.src ?? "")).filter(s => s.startsWith("draw:")).map(s => s.slice(5)));
   for (const b of prior) if (used.has(b.id) && !have.has(b.id)) (script.backdrops ??= []).push(b as never);
 }
+// The channel's opening on the film's first piece, its closing on the last; chapters count on across the pieces.
+const brand = CHANNEL_BRAND[series as CinemaSeries];
+if (brand && !outline.continued) script.intro = { name: brand.name, ...(brand.tagline ? { tagline: brand.tagline } : {}) };
+if (brand && !outline.continues) script.outro = { name: brand.name, ...(outline.nextEpisode ? { next: outline.nextEpisode.slice(0, 40) } : {}) };
+if (chapterFrom > 1) script.chapterFrom = chapterFrom;
 await writeFile(scriptFile, JSON.stringify(script, null, 1), "utf8");
 const words = script.lines.reduce((a, l) => a + l.say.split(/\s+/).length, 0);
 console.log(`✓ ${script.lines.length} lines, ${words} words (~${Math.round(words / 1.77 / 60)} min), ${script.backdrops?.length ?? 0} backdrops → ${scriptFile}`);
@@ -61,6 +66,6 @@ for (const [k, ep] of episodes.entries()) {
   }
   if (onlyPiece && Number(onlyPiece) !== k + 1) continue;
   console.log(`… ${ep.title}${episodes.length > 1 ? ` (${k + 1}/${episodes.length})` : ""} → ${file}`);
-  await writeOne(ep, file);
+  await writeOne(ep, file, 1 + episodes.slice(0, k).reduce((a, x) => a + x.chapters.length, 0));
 }
 process.exit(0);

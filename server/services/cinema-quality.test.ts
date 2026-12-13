@@ -431,3 +431,49 @@ describe("roomy boards and upload-size films", () => {
     expect(args.join(" ")).toMatch(/-maxrate \d+k/);
   });
 });
+describe("the channel's board: opening, closing and a person's card", () => {
+  const base = {
+    title: "c", format: "16:9", lang: "ar", look: "illustrated",
+    backdrops: [{ id: "board", draw: { kind: "classroom" } }, { id: "city", draw: { kind: "city" } }],
+  };
+  it("opens on the channel's name at the board, the voice after it, and closes on the board with the next episode", () => {
+    const s = cinemaScriptSchema.parse({
+      ...base, intro: { name: "عمق", tagline: "القصة من جذورها" }, outro: { name: "عمق", next: "محور المقاومة" }, chapterFrom: 26,
+      lines: [
+        { say: "في الثامن من أكتوبر فتح حزب الله جبهة", chapter: "جبهات الإسناد", shots: [{ type: "scene", src: "draw:city" }] },
+        { say: "اشترك في القناة وانتظر الحلقة المقبلة", shots: [{ type: "flag", country: "IR" }] },
+      ],
+    });
+    const plan = compileCinema(s, s.lines.map(l => estimateTiming(l.say)));
+    const first = plan.shots[0] as { intro?: boolean; start: number; end: number; board: { text: string; kind: string }[] };
+    expect(first.intro).toBe(true);
+    expect(first.board.map(b => b.text)).toEqual(["عمق", "القصة من جذورها"]);
+    expect(first.board[0].kind).toBe("logo");
+    expect(plan.lineStarts[0]).toBeGreaterThanOrEqual(7.5);
+    expect(plan.shots[1].transition).toBe("ink");
+    // The closing replaces the last line's picture (no long flag at the end) and the film runs until it is read.
+    const last = plan.shots[plan.shots.length - 1] as { lesson?: boolean; type: string; board: { text: string; at: number; dur: number }[] };
+    expect(last.lesson).toBe(true);
+    expect(plan.shots.some(x => x.type === "flag")).toBe(false);
+    expect(last.board.map(b => b.text)).toEqual(["عمق", "الحلقة القادمة", "محور المقاومة", "اشترك ليصلك الجديد"]);
+    const written = Math.max(...last.board.map(b => b.at + b.dur));
+    expect(plan.duration).toBeGreaterThan(written + 2);
+    expect(plan.texts.find(t => t.style === "kicker")?.text).toBe("26 — جبهات الإسناد");
+  });
+  it("pins a person's photograph on the board and keeps the chalk to its left", () => {
+    const s = cinemaScriptSchema.parse({
+      ...base,
+      lines: [
+        { say: "يحيى السنوار ولد في خان يونس", shots: [{ type: "scene", src: "draw:board", lesson: true, photos: [{ wiki: "Yahya Sinwar", caption: "يحيى السنوار", at: "يحيى" }] }], board: [{ text: "يحيى السنوار", kind: "title" }, { text: "ولد عام 1962 في خان يونس", kind: "line", at: "ولد" }] },
+        { say: "ثم نعود إلى المدينة", shots: [{ type: "scene", src: "draw:city" }] },
+      ],
+    });
+    expect(scriptProblems(s, 10, "story").filter(p => /lesson shot/.test(p))).toEqual([]);
+    const plan = compileCinema(s, s.lines.map(l => estimateTiming(l.say)));
+    const card = plan.shots.find(x => x.lesson) as { photos: { style: string; pin: boolean; x: number }[] };
+    expect(card.photos).toHaveLength(1);
+    expect(card.photos[0]).toMatchObject({ style: "pinned", pin: true });
+    expect(card.photos[0].x).toBeGreaterThan(0.7);
+    expect(plan.cues.some(c => c.name === "hit")).toBe(true);
+  });
+});
