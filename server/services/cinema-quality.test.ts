@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cinemaScriptSchema, compileCinema, estimateTiming } from "../../shared/cinema";
+import { DUO_WALK, boardDirection, cinemaScriptSchema, compileCinema, cuesOfPlan, estimateTiming, type DuoHostSpot } from "../../shared/cinema";
 import { scriptProblems } from "./cinema/director";
 import { relevantPassages } from "./cinema/factcheck";
 import { chaptersOf, stamp } from "./cinema/package";
@@ -509,5 +509,104 @@ describe("the investigation board", () => {
     expect(ev.end).toBeGreaterThan(ev.pins[3].at + 2);
     const need = plan.needs.find(n => (n as { photos?: unknown[] }).photos?.length === 3);
     expect(need).toBeTruthy();
+  });
+});
+
+describe("the two boards", () => {
+  const duoScript = () => cinemaScriptSchema.parse({
+    title: "d", format: "16:9", lang: "ar", look: "illustrated",
+    backdrops: [{ id: "city", draw: { kind: "city" } }],
+    lines: [
+      { say: "من هو يحيى السنوار؟ لنضع ما نعرفه على السبورتين", shots: [{ type: "scene", lesson: true, evidence: { title: "ملف السنوار", pins: [{ caption: "يحيى السنوار", wiki: "Yahya Sinwar", at: "يحيى" }] } }], board: [{ text: "يحيى السنوار", kind: "title", at: "هو" }] },
+      { say: "ولد في خان يونس عام اثنين وستين، في مخيم للاجئين", board: [{ text: "1962 خان يونس", kind: "num", at: "ولد" }] },
+      { say: "ومن حوله رجال: محمد الضيف قائد القسام، وإسماعيل هنية", pins: [{ caption: "محمد الضيف", note: "قائد القسام", at: "محمد" }, { caption: "إسماعيل هنية", at: "وإسماعيل" }] },
+      { say: "وبعد أن ذكرنا الرجال نعود إلى السبورة: سجن أكثر من عشرين سنة", board: [{ text: "22 سنة في السجن", kind: "num", at: "سجن" }] },
+      { say: "ثم خرج في صفقة وفاء الأحرار، وصار قائدا في غزة", pins: [{ caption: "وفاء الأحرار 2011", at: "صفقة" }] },
+      { say: "وهنا تبدأ قصة أخرى في المدينة", shots: [{ type: "scene", src: "draw:city" }] },
+    ],
+  });
+
+  it("puts the slate and the wall on one shot, the host walking between them on time", () => {
+    const s = duoScript();
+    expect(scriptProblems(s, 10, "story").filter(p => /two boards|need a lesson|pins" need|src/.test(p))).toEqual([]);
+    const plan = compileCinema(s, s.lines.map(l => estimateTiming(l.say)));
+    const duo = plan.shots.find(x => x.duo) as { lesson: boolean; evidence: boolean; start: number; end: number; board: { text: string; at: number; dur: number }[]; pins: { caption: string; at: number }[]; host: DuoHostSpot[]; draw: { kind: string } };
+    expect(duo.lesson && duo.evidence).toBe(true);
+    expect(duo.draw.kind).toBe("classroom");
+    expect(duo.board.map(b => b.text)).toEqual(["يحيى السنوار", "1962 خان يونس", "22 سنة في السجن"]);
+    expect(duo.pins.map(p => p.caption)).toEqual(["يحيى السنوار", "محمد الضيف", "إسماعيل هنية", "وفاء الأحرار 2011"]);
+    // Places in time order, never overlapping; each chalk line is written while he is at the slate.
+    const host = duo.host;
+    for (let k = 1; k < host.length; k++) expect(host[k].from).toBeGreaterThanOrEqual(host[k - 1].to - 1e-6);
+    for (const [i, b] of duo.board.entries()) {
+      const spot = host.find(h => h.at === "chalk" && h.item === i)!;
+      expect(spot.from).toBeCloseTo(b.at, 3);
+      expect(spot.to).toBeCloseTo(b.at + b.dur, 3);
+    }
+    // Every new pin is pointed at, at the wall, once it is up.
+    for (let n = 1; n < duo.pins.length; n++) {
+      const spot = host.find(h => h.at === "pins" && h.pin === n)!;
+      expect(spot).toBeTruthy();
+      expect(spot.to).toBeGreaterThan(Math.max(spot.from, duo.pins[n].at - 1e-6));
+    }
+    // Crossing from the wall to the slate leaves him time to walk.
+    for (let k = 1; k < host.length; k++) if (host[k].at === "chalk" && host[k - 1].at === "pins") expect(host[k].from - host[k - 1].to).toBeGreaterThanOrEqual(DUO_WALK - 1e-6);
+    // The board waits for its last line or pin to be read.
+    const lastEnd = Math.max(...duo.board.map(b => b.at + b.dur), ...duo.pins.map(p => p.at + 0.9));
+    expect(duo.end).toBeGreaterThan(lastEnd + 1.5);
+    // The chalk and the pins have their sounds, also when a finished plan's cues are rebuilt.
+    const chalk = plan.cues.filter(c => c.name === "chalk").length, hits = plan.cues.filter(c => c.name === "hit").length;
+    expect(chalk).toBeGreaterThanOrEqual(3);
+    expect(hits).toBeGreaterThanOrEqual(4);
+    const again = cuesOfPlan(plan);
+    expect(again.filter(c => c.name === "chalk").length).toBe(chalk);
+  });
+
+  it("leaves lessons and investigation boards of older scripts as they were", () => {
+    const s = cinemaScriptSchema.parse({
+      title: "o", format: "16:9", lang: "ar", look: "illustrated",
+      backdrops: [{ id: "board", draw: { kind: "classroom" } }],
+      lines: [
+        { say: "ما معنى التخصيب؟ لنشرحه على السبورة.", shots: [{ type: "scene", src: "draw:board", lesson: true }], board: [{ text: "تخصيب اليورانيوم", kind: "title", at: "التخصيب؟" }] },
+        { say: "ثم ننظر إلى الأسماء", shots: [{ type: "scene", evidence: { pins: [{ caption: "نطنز" }, { caption: "فوردو", at: "الأسماء" }] } }] },
+      ],
+    });
+    const plan = compileCinema(s, s.lines.map(l => estimateTiming(l.say)));
+    expect(plan.shots.some(x => x.duo || x.host || x.dir)).toBe(false);
+  });
+
+  it("tells pins without a wall", () => {
+    const s = cinemaScriptSchema.parse({
+      title: "p", format: "16:9", lang: "ar", look: "illustrated",
+      backdrops: [{ id: "city", draw: { kind: "city" } }],
+      lines: [{ say: "في المدينة رجل اسمه محمد", shots: [{ type: "scene", src: "draw:city" }], pins: [{ caption: "محمد", at: "محمد" }] }],
+    });
+    expect(scriptProblems(s, 10, "story").some(p => p.includes('"pins" need the investigation board'))).toBe(true);
+  });
+});
+
+describe("boards in Latin letters read left to right", () => {
+  it("detects the direction of a board from its words", () => {
+    expect(boardDirection(["Who was Pablo Escobar?", "Born 1949, Rionegro"])).toBe("ltr");
+    expect(boardDirection(["يحيى السنوار", "1962"])).toBe("rtl");
+    expect(boardDirection(["Case 1987", "ملف"])).toBe("rtl");
+    expect(boardDirection(["1962", ""])).toBe("rtl");
+    expect(boardDirection(["Économie", "€"])).toBe("ltr");
+  });
+
+  it("an English card pins the photo on the left of the slate; an Arabic one stays on the right", () => {
+    const card = (lang: "en" | "ar", name: string, line: string) => cinemaScriptSchema.parse({
+      title: "c", format: "16:9", lang, look: "illustrated",
+      backdrops: [{ id: "board", draw: { kind: "classroom" } }],
+      lines: [{ say: `${name} ${line}`, shots: [{ type: "scene", src: "draw:board", lesson: true, photos: [{ wiki: "Some Person", caption: name, at: name.split(" ")[0] }] }], board: [{ text: name, kind: "title" }, { text: line, kind: "line", at: line.split(" ")[0] }] }],
+    });
+    const en = compileCinema(card("en", "Jane Doe", "born in 1950 in Leeds"), [estimateTiming("Jane Doe born in 1950 in Leeds")]);
+    const ar = compileCinema(card("ar", "يحيى السنوار", "ولد عام 1962 في خان يونس"), [estimateTiming("يحيى السنوار ولد عام 1962 في خان يونس")]);
+    const e = en.shots.find(x => x.lesson) as { dir?: string; photos: { x: number }[] };
+    const a = ar.shots.find(x => x.lesson) as { dir?: string; photos: { x: number }[] };
+    expect(e.dir).toBe("ltr");
+    expect(e.photos[0].x).toBeCloseTo(0.23, 3);
+    expect(a.dir).toBeUndefined();
+    expect(a.photos[0].x).toBeCloseTo(0.77, 3);
   });
 });
