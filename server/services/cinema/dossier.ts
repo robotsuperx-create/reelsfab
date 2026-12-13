@@ -7,7 +7,7 @@
  */
 import { wikiFetch } from "../wiki-fetch";
 
-const WIKI_UA = "ReellllLocaL-studio/1.0 (dossier; local)";
+const WIKI_UA = "ReellllLocaL-studio/1.0 (https://github.com/robotsuperx-create/reelsfab; dossier)";
 
 export type DossierItem = { title: string; kind: "person" | "place" | "event" | "organisation" | "document" | "object"; role: string; photo: boolean };
 export type Dossier = { topic: string; items: DossierItem[]; timeline: { date: string; moment: string; title?: string }[]; dropped: string[] };

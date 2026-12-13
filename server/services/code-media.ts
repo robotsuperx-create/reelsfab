@@ -102,7 +102,7 @@ export async function libraryForDirector(limit = 40) {
   return { text: lines.join("\n"), logoKey: logo ? keyOf(logo) : null, count: pick.length };
 }
 
-const WIKI_UA = "ReellllLocaL-studio/1.0 (code-video; local)";
+const WIKI_UA = "ReellllLocaL-studio/1.0 (https://github.com/robotsuperx-create/reelsfab; code-video)";
 /**
  * The lead picture of a Wikipedia article (a person's portrait, a landmark, a company logo…), stored once in the
  * library with its credit. Tries the English article, then a search for the closest one.

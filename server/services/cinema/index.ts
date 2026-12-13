@@ -203,7 +203,7 @@ export async function openverseImage(query: string, orientation: "portrait" | "l
   url.searchParams.set("aspect_ratio", orientation === "portrait" ? "tall" : "wide");
   url.searchParams.set("size", "large");
   url.searchParams.set("page_size", "8");
-  const r = await fetch(url, { headers: { "User-Agent": "ReellllLocaL/1.0 (studio)" }, signal: AbortSignal.timeout(20_000) });
+  const r = await fetch(url, { headers: { "User-Agent": "ReellllLocaL/1.0 (https://github.com/robotsuperx-create/reelsfab; studio)" }, signal: AbortSignal.timeout(20_000) });
   if (!r.ok) throw new Error(`Openverse ${r.status}`);
   const data = (await r.json()) as { results?: { url?: string; title?: string; creator?: string; license?: string; license_version?: string; foreign_landing_url?: string; width?: number }[] };
   for (const it of data.results ?? []) {
