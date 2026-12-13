@@ -66,6 +66,7 @@ export async function serveCinema(dir: string): Promise<{ url: string; server: S
     try {
       let p = decodeURIComponent(new URL(req.url ?? "/", "http://x").pathname);
       if (p === "/") p = "/index.html";
+      if (p === "/favicon.ico") { res.writeHead(204); res.end(); return; }
       let file: string | null = null;
       if (p === "/index.html" || p === "/cinema.js" || p === "/scene.js" || p === "/backdrops.js" || p === "/paint.html") file = join(RUNTIME, p.slice(1));
       else if (p.startsWith("/lib/")) file = libPath(p.slice(5));
@@ -98,7 +99,14 @@ export async function recordCinema(o: RecordOptions): Promise<{ frames: number; 
     const open = async () => {
       const p = await browser.newPage({ viewport: { width: o.width, height: o.height }, deviceScaleFactor: 1 });
       p.on("pageerror", e => errors.push(String(e.message ?? e).slice(0, 300)));
-      p.on("console", m => { if (m.type() === "error") errors.push(m.text().slice(0, 300)); });
+      // "Failed to load resource: 404" said nothing about WHICH file; the failed response names it (the favicon does not count).
+      p.on("console", m => { if (m.type() === "error" && !/^Failed to load resource/.test(m.text())) errors.push(m.text().slice(0, 300)); });
+      p.on("response", r => {
+        if (r.status() < 400 || /\/favicon\.ico$/.test(r.url())) return;
+        let path = r.url();
+        try { path = decodeURIComponent(new URL(path).pathname); } catch { /* keep the raw address */ }
+        errors.push(`${r.status()} ${path.slice(-120)}`);
+      });
       await p.goto(url, { waitUntil: "load", timeout: 120_000 });
       await p.waitForFunction(() => (window as unknown as { READY?: boolean }).READY === true, null, { timeout: 180_000 }).catch(() => undefined);
       const ready = await p.evaluate(() => (window as unknown as { READY?: boolean }).READY === true);
