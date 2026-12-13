@@ -1,13 +1,17 @@
 /**
- * Corrects one spoken line of a finished cinema film without rendering it again: the line is voiced anew, its
- * subtitles and on-screen words are rebuilt in plan.json, the sound is mixed again and only that stretch of it is
- * laid into the final film (crossfaded, the rest of the sound untouched). The new line must fit the old one's time.
- * Then the picture of that stretch is re-recorded with the new words: the patch-cinema command it prints.
- *   tsx scripts/revoice-line.ts <job id> <line index> <line.json: { "say", "speak", "texts"? }>
+ * Corrects spoken lines of a finished cinema film without rendering it again: each line is voiced anew, its subtitles
+ * and on-screen words are rebuilt in plan.json, the sound is mixed again ONCE and only those stretches of it are laid
+ * into the final film (crossfaded, the rest of the sound untouched). A new line must fit the old one's time.
+ * Then the picture of those stretches is re-recorded with the new words: the patch-cinema command it prints.
+ *   tsx scripts/revoice-line.ts <job id> <line index> <line.json> [<line index> <line.json> …]
+ *   line.json: { "say", "speak"?, "texts"? }
+ * One backup of the film is kept (final.before-revoice.mp4, the first time only): a backup per line filled the disk
+ * on a 23-minute film (460 MB each).
  */
 import "dotenv/config";
 import { execFile } from "node:child_process";
-import { copyFile, mkdtemp, readFile, rename, rm, writeFile } from "node:fs/promises";
+import { existsSync } from "node:fs";
+import { copyFile, mkdir, mkdtemp, readFile, rename, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { promisify } from "node:util";
 import { compileCinema, cuesOfPlan, type CinemaScript } from "../shared/cinema";
@@ -16,90 +20,101 @@ import { getCinemaJob, mix, voiceLines } from "../server/services/cinema";
 import type { Cue } from "../server/worker/sound/soundtrack";
 
 const run = promisify(execFile);
-const [id, idx, spec] = process.argv.slice(2);
-const n = Number(idx);
+const [id, ...rest] = process.argv.slice(2);
+if (!id || rest.length < 2 || rest.length % 2) throw new Error("usage: tsx scripts/revoice-line.ts <job id> <line index> <line.json> [<line index> <line.json> …]");
 const dir = join(outputDir(), "cinema", id);
 const job = await getCinemaJob(id);
 if (!job?.script || !job.lineStarts?.length) throw new Error("no script or line starts for this job");
 const script = job.script as CinemaScript;
-const fresh = JSON.parse((await readFile(spec, "utf8")).replace(/^﻿/, "")) as { say: string; speak?: string; texts?: CinemaScript["lines"][number]["texts"] };
-const line = { ...script.lines[n], say: fresh.say, ...(fresh.speak ? { speak: fresh.speak } : {}), ...(fresh.texts ? { texts: fresh.texts } : {}) };
-const start = job.lineStarts[n];
-const next = job.lineStarts[n + 1];
-if (start == null || next == null) throw new Error("only a line with a line after it can be corrected here");
+const lineStarts = job.lineStarts;
+type Text = Record<string, unknown> & { at: number; until: number; words?: { w: string; at: number }[] };
+const plan = JSON.parse(await readFile(join(dir, "plan.json"), "utf8")) as { shots: Record<string, unknown>[]; texts: Text[]; subs?: { a: number; b: number; text: string }[]; duration: number; hush?: { t: number; dur: number }[] };
+if (!existsSync(join(dir, "plan.before-revoice.json"))) await copyFile(join(dir, "plan.json"), join(dir, "plan.before-revoice.json"));
 
-// 1. The new voice, in the film's own voice and settings.
 const tmp = await mkdtemp(join(dir, "revoice-"));
-const mini = { ...script, lines: [line] } as CinemaScript;
-const voiced = await voiceLines(mini, tmp);
-const timing = voiced.timings[0];
-const last = timing.words[timing.words.length - 1];
-const spoken = last ? last.s + last.d : timing.seconds;
-const room = next - start;
-console.log(`new line speaks ${spoken.toFixed(2)} s; its place holds ${room.toFixed(2)} s with the pause`);
-if (start + spoken + 0.12 > next) throw new Error(`too long by ${(start + spoken + 0.12 - next).toFixed(2)} s — shorten the line`);
+const done: { n: number; start: number; next: number; from: number; to: number }[] = [];
+for (let k = 0; k < rest.length; k += 2) {
+  const n = Number(rest[k]);
+  const fresh = JSON.parse((await readFile(rest[k + 1], "utf8")).replace(/^﻿/, "")) as { say: string; speak?: string; texts?: CinemaScript["lines"][number]["texts"] };
+  const line = { ...script.lines[n], say: fresh.say, ...(fresh.speak ? { speak: fresh.speak } : {}), ...(fresh.texts ? { texts: fresh.texts } : {}) };
+  const start = lineStarts[n];
+  const next = lineStarts[n + 1];
+  if (start == null || next == null) { console.log(`✗ line ${n}: only a line with a line after it can be corrected here`); continue; }
 
-// 2. Subtitles and on-screen words of that line, compiled as the engine does, moved to the line's place.
-const plan = JSON.parse(await readFile(join(dir, "plan.json"), "utf8")) as { shots: Record<string, unknown>[]; texts: Record<string, unknown>[]; subs?: { a: number; b: number; text: string }[]; duration: number; hush?: { t: number; dur: number }[] };
-await copyFile(join(dir, "plan.json"), join(dir, `plan.before-line${n}.json`));
-const c = compileCinema(mini, [timing]);
-const shift = start - c.lineStarts[0];
-const mine = (t: number) => t >= start && t < next;
-const oldTexts = plan.texts.filter(x => mine(x.at as number));
-const newTexts = c.texts.map(x => {
-  const t = { ...x } as Record<string, unknown> & { at: number; until: number; words?: { w: string; at: number }[] };
-  t.at = +(t.at + shift).toFixed(3);
-  if (t.words) t.words = t.words.map(w => ({ ...w, at: +(w.at + shift).toFixed(3) }));
-  // In the film the line ends where the next begins (alone, the compiler ran it to the end of the clip).
-  t.until = +Math.max(next - 0.15, t.at + 0.6, t.words?.length ? t.words.at(-1)!.at + 1.4 : 0).toFixed(3);
-  return t;
-});
-plan.texts = [...plan.texts.filter(x => !mine(x.at as number)), ...newTexts].sort((a, b) => (a.at as number) - (b.at as number));
-const newSubs = (c.subs ?? []).map(s => ({ ...s, a: +(s.a + shift).toFixed(3), b: +(s.b + shift).toFixed(3) }));
-const subs = [...(plan.subs ?? []).filter(s => !mine(s.a)), ...newSubs].sort((a, b) => a.a - b.a);
-for (let k = 0; k + 1 < subs.length; k++) subs[k].b = Math.min(subs[k].b, +(subs[k + 1].a - 0.02).toFixed(3));
-plan.subs = subs;
+  // 1. The new voice, in the film's own voice and settings.
+  const mini = { ...script, lines: [line] } as CinemaScript;
+  await mkdir(join(tmp, String(n)), { recursive: true });
+  const voiced = await voiceLines(mini, join(tmp, String(n)));
+  const timing = voiced.timings[0];
+  const last = timing.words[timing.words.length - 1];
+  const spoken = last ? last.s + last.d : timing.seconds;
+  if (start + spoken + 0.12 > next) { console.log(`✗ line ${n}: too long by ${(start + spoken + 0.12 - next).toFixed(2)} s — shorten the line`); continue; }
+
+  // 2. Subtitles and on-screen words of that line, compiled as the engine does, moved to the line's place.
+  const c = compileCinema(mini, [timing]);
+  const shift = start - c.lineStarts[0];
+  const mine = (t: number) => t >= start && t < next;
+  const oldTexts = plan.texts.filter(x => mine(x.at));
+  const newTexts = c.texts.map(x => {
+    const t = { ...x } as Text;
+    t.at = +(t.at + shift).toFixed(3);
+    if (t.words) t.words = t.words.map(w => ({ ...w, at: +(w.at + shift).toFixed(3) }));
+    // In the film the line ends where the next begins (alone, the compiler ran it to the end of the clip).
+    t.until = +Math.max(next - 0.15, t.at + 0.6, t.words?.length ? t.words.at(-1)!.at + 1.4 : 0).toFixed(3);
+    return t;
+  });
+  plan.texts = [...plan.texts.filter(x => !mine(x.at)), ...newTexts].sort((a, b) => a.at - b.at);
+  const newSubs = (c.subs ?? []).map(s => ({ ...s, a: +(s.a + shift).toFixed(3), b: +(s.b + shift).toFixed(3) }));
+  const subs = [...(plan.subs ?? []).filter(s => !mine(s.a)), ...newSubs].sort((a, b) => a.a - b.a);
+  for (let j = 0; j + 1 < subs.length; j++) subs[j].b = Math.min(subs[j].b, +(subs[j + 1].a - 0.02).toFixed(3));
+  plan.subs = subs;
+
+  // 3. The voice file of that line (the first original is kept once).
+  if (!existsSync(join(dir, `line${n}.before.mp3`))) await copyFile(join(dir, `line${n}.mp3`), join(dir, `line${n}.before.mp3`));
+  await copyFile(voiced.files[0], join(dir, `line${n}.mp3`));
+  script.lines[n] = line;
+  const ends = [...oldTexts, ...newTexts].map(t => t.until);
+  done.push({ n, start, next, from: +(Math.min(start, ...[...oldTexts, ...newTexts].map(t => t.at)) - 0.3).toFixed(2), to: +(Math.max(next, ...ends) + 0.6).toFixed(2) });
+  console.log(`✓ line ${n + 1} voiced again (${spoken.toFixed(2)} s in ${(next - start).toFixed(2)} s): ${newSubs.map(s => s.text).join(" | ")}`);
+}
+if (!done.length) { await rm(tmp, { recursive: true, force: true }); console.log("nothing voiced again"); process.exit(1); }
 await writeFile(join(dir, "plan.json"), JSON.stringify(plan));
-console.log(`subtitles: ${newSubs.map(s => s.text).join(" | ")}; on-screen words: ${newTexts.map(t => t.text).join(" | ") || "none"}`);
 
-// 3. The voice file of that line, then the whole sound mixed again from the plan.
-await copyFile(join(dir, `line${n}.mp3`), join(dir, `line${n}.before.mp3`));
-await copyFile(voiced.files[0], join(dir, `line${n}.mp3`));
+// 4. The whole sound mixed again once from the plan; only the corrected stretches go into the film's sound, each
+//    with 40 ms crossfades at both ends.
 const files = script.lines.map((_, i) => join(dir, `line${i}.mp3`));
-await mix(dir, files, job.lineStarts, cuesOfPlan(plan) as Cue[], plan.duration, script.music ?? "epic");
-
-// 4. Only the corrected stretch of the new mix goes into the film's sound, with 40 ms crossfades at both ends.
-const a = +(start + 0.03).toFixed(3), b = +(next + 0.02).toFixed(3), x = 0.04;
-const old = join(dir, "old.wav"), out = join(dir, "spliced.wav");
+await mix(dir, files, lineStarts, cuesOfPlan(plan) as Cue[], plan.duration, script.music ?? "epic");
+const old = join(dir, "old.wav"), out = join(dir, "spliced.wav"), x = 0.04;
 await run("ffmpeg", ["-y", "-v", "error", "-i", join(dir, "final.mp4"), "-vn", "-ar", "48000", "-ac", "2", "-c:a", "pcm_s16le", old]);
-const diff = async (from: number, to: number) => {
-  const { stderr } = await run("ffmpeg", ["-v", "info", "-i", old, "-i", join(dir, "mix.wav"), "-filter_complex", `[0:a]atrim=${from}:${to},asetpts=PTS-STARTPTS[o];[1:a]atrim=${from}:${to},asetpts=PTS-STARTPTS,volume=-1[m];[o][m]amix=inputs=2:normalize=0,volumedetect`, "-f", "null", "-"], { maxBuffer: 8 * 1024 * 1024 });
-  return stderr.match(/mean_volume: (-?[\d.]+|-inf) dB/)?.[1] ?? "?";
-};
-console.log(`old vs new sound just before the stretch (mean of the difference): ${await diff(Math.max(0, a - 8), a - 0.2)} dB`);
-const f = [
-  `[0:a]atrim=0:${a + x / 2},asetpts=PTS-STARTPTS[A]`,
-  `[1:a]atrim=${a - x / 2}:${b + x / 2},asetpts=PTS-STARTPTS[B]`,
-  `[0:a]atrim=${b - x / 2},asetpts=PTS-STARTPTS[C]`,
-  `[A][B]acrossfade=d=${x}:c1=tri:c2=tri[AB]`,
-  `[AB][C]acrossfade=d=${x}:c1=tri:c2=tri[out]`,
-];
-await run("ffmpeg", ["-y", "-v", "error", "-i", old, "-i", join(dir, "mix.wav"), "-filter_complex", f.join(";"), "-map", "[out]", "-c:a", "pcm_s16le", out], { maxBuffer: 16 * 1024 * 1024 });
-await copyFile(join(dir, "final.mp4"), join(dir, `final.before-line${n}.mp4`));
+const cuts = done.sort((a, b) => a.start - b.start).map(d => [+(d.start + 0.03).toFixed(3), +(d.next + 0.02).toFixed(3)] as const);
+const parts: string[] = [];
+let edge = 0;
+cuts.forEach(([a, b], k) => {
+  parts.push(`[0:a]atrim=${edge ? edge - x / 2 : 0}:${a + x / 2},asetpts=PTS-STARTPTS[o${k}]`);
+  parts.push(`[1:a]atrim=${a - x / 2}:${b + x / 2},asetpts=PTS-STARTPTS[n${k}]`);
+  edge = b;
+});
+parts.push(`[0:a]atrim=${edge - x / 2},asetpts=PTS-STARTPTS[tail]`);
+const chain = cuts.flatMap((_, k) => [`o${k}`, `n${k}`]).concat("tail");
+let acc = chain[0];
+for (let k = 1; k < chain.length; k++) {
+  const label = k === chain.length - 1 ? "out" : `x${k}`;
+  parts.push(`[${acc}][${chain[k]}]acrossfade=d=${x}:c1=tri:c2=tri[${label}]`);
+  acc = label;
+}
+await run("ffmpeg", ["-y", "-v", "error", "-i", old, "-i", join(dir, "mix.wav"), "-filter_complex", parts.join(";"), "-map", "[out]", "-c:a", "pcm_s16le", out], { maxBuffer: 16 * 1024 * 1024 });
+if (!existsSync(join(dir, "final.before-revoice.mp4"))) await copyFile(join(dir, "final.mp4"), join(dir, "final.before-revoice.mp4"));
 await run("ffmpeg", ["-y", "-v", "error", "-i", join(dir, "final.mp4"), "-i", out, "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", join(dir, "final.revoiced.mp4")]);
 await rename(join(dir, "final.revoiced.mp4"), join(dir, "final.mp4"));
 for (const p of [old, out, join(dir, "mix.wav")]) await rm(p, { force: true });
 await rm(tmp, { recursive: true, force: true });
 
-// 5. The script of the job keeps the corrected line (the QC and any later resume read it).
-script.lines[n] = line;
+// 5. The script of the job keeps the corrected lines (the QC and any later resume read it).
 job.updatedAt = new Date().toISOString();
 await writeFile(join(dir, "job.json"), JSON.stringify(job, null, 1));
 
-// 6. The picture of the stretch must be recorded again with the new subtitles and words.
-const ends = [...oldTexts, ...newTexts].map(t => t.until as number);
-const from = +(Math.min(start, ...[...oldTexts, ...newTexts].map(t => t.at as number)) - 0.3).toFixed(2);
-const to = +(Math.max(next, ...ends) + 0.6).toFixed(2);
-console.log(`✓ line ${n} voiced again in ${join(dir, "final.mp4")} (backups: final.before-line${n}.mp4, line${n}.before.mp3, plan.before-line${n}.json)`);
-console.log(`now: tsx scripts/patch-cinema.ts ${id} ${from}-${to}`);
+// 6. The picture of those stretches must be recorded again with the new subtitles and words.
+const spec = done.map(d => `${d.from}-${d.to}`).join(",");
+console.log(`✓ ${done.length} lines voiced again in ${join(dir, "final.mp4")} (backup: final.before-revoice.mp4)`);
+console.log(`now: tsx scripts/patch-cinema.ts ${id} ${spec}`);
 process.exit(0);

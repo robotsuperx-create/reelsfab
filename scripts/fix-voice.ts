@@ -62,21 +62,23 @@ const spoken = (n: number) => {
   return text;
 };
 
-// 2. Each line voiced again with the list applied (the text on screen does not change), then its picture re-recorded.
+// 2. The lines voiced again in one go (one sound mix, one backup), then their picture re-recorded.
 const ranges: [number, number][] = [];
+const args: string[] = [];
 for (const n of [...new Set(slips.map(s => s.line - 1))].sort((a, b) => a - b)) {
   const line = script.lines[n];
   const spec = join(dir, `fix-voice-line${n}.json`);
   const speak = spoken(n);
   await writeFile(spec, JSON.stringify({ say: line.say, ...(speak !== line.say ? { speak } : {}) }), "utf8");
-  try {
-    const { stdout } = await run(process.execPath, ["--import", "tsx", "scripts/revoice-line.ts", id, String(n), spec], { maxBuffer: 16 * 1024 * 1024 });
-    const m = stdout.match(/patch-cinema\.ts \S+ ([\d.]+)-([\d.]+)/);
-    if (m) ranges.push([Number(m[1]), Number(m[2])]);
-    console.log(`✓ line ${n + 1} voiced again`);
-  } catch (err) {
-    console.log(`✗ line ${n + 1}: ${(err as { stderr?: string }).stderr?.split("\n").find(Boolean) ?? err}`);
-  }
+  args.push(String(n), spec);
+}
+try {
+  const { stdout } = await run(process.execPath, ["--import", "tsx", "scripts/revoice-line.ts", id, ...args], { maxBuffer: 16 * 1024 * 1024 });
+  for (const l of stdout.split("\n")) if (/^[✓✗]/.test(l)) console.log(l);
+  const m = stdout.match(/patch-cinema\.ts \S+ (\S+)/);
+  if (m) for (const r of m[1].split(",")) { const [a, b] = r.split("-").map(Number); ranges.push([a, b]); }
+} catch (err) {
+  console.log(`✗ ${(err as { stderr?: string }).stderr?.split("\n").find(Boolean) ?? err}`);
 }
 if (!ranges.length) process.exit(0);
 // Overlapping stretches are recorded once.
