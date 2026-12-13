@@ -141,7 +141,7 @@ async function kokoroLines(script: CinemaScript, dir: string, voice: string) {
   return { timings, files };
 }
 
-async function voiceLines(script: CinemaScript, dir: string): Promise<{ timings: LineTiming[]; files: string[]; engine: string }> {
+export async function voiceLines(script: CinemaScript, dir: string): Promise<{ timings: LineTiming[]; files: string[]; engine: string }> {
   const files = script.lines.map((_, i) => join(dir, `line${i}.mp3`));
   let fallback = "";
   if (script.voice?.startsWith("kokoro:")) {
@@ -504,7 +504,7 @@ export function dropShots(plan: { shots: Record<string, unknown>[] }) {
 
 /* ------------------------------------------------------------------ sound */
 
-async function mix(dir: string, files: string[], starts: number[], cues: Cue[], duration: number, mood: string) {
+export async function mix(dir: string, files: string[], starts: number[], cues: Cue[], duration: number, mood: string) {
   const { wav } = await designSoundtrack({ durationSec: duration, cues, mood: (mood as never) ?? "epic", seed: 1979 });
   await writeFile(join(dir, "bed.wav"), wav);
   const voice = await voiceTrack(dir, files, starts, duration);
