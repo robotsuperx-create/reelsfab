@@ -78,7 +78,18 @@ async function callAnthropic(r: ProviderRequest): Promise<ProviderResult> {
   let last: Error | null = null;
   for (let attempt = 0; attempt < ANTHROPIC_ATTEMPTS; attempt++) {
     const started = Date.now();
-    const res = await request("https://api.anthropic.com/v1/messages", { method: "POST", headers, body: JSON.stringify(build(useFormat, useEffort)) }, timeoutMs);
+    let res: Response;
+    try {
+      res = await request("https://api.anthropic.com/v1/messages", { method: "POST", headers, body: JSON.stringify(build(useFormat, useEffort)) }, timeoutMs);
+    } catch (e) {
+      // A dropped connection ("fetch failed", reset, DNS) is tried again like an overloaded server; a timeout is not
+      // (it already waited the whole budget).
+      const msg = e instanceof Error ? `${e.message} ${String((e as { cause?: { code?: string } }).cause?.code ?? "")}` : String(e);
+      last = new Error(`Anthropic: ${msg.trim()}`);
+      if (!/fetch failed|ECONNRESET|ECONNREFUSED|ENOTFOUND|EAI_AGAIN|ETIMEDOUT|socket|UND_ERR_(SOCKET|CONNECT)/i.test(msg) || attempt === ANTHROPIC_ATTEMPTS - 1) throw last;
+      await sleep(2_000 * 2 ** attempt);
+      continue;
+    }
     if (res.ok) {
       const data = await res.json();
       const blocks: any[] = Array.isArray(data.content) ? data.content : [];

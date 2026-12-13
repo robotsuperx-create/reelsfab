@@ -79,6 +79,22 @@ describe("Claude provider", () => {
     await expect(invokeProvider({ provider: "anthropic", model: CLAUDE_DEFAULT_MODEL, prompt: "hi" })).rejects.toThrow(/Anthropic 400/);
     expect(seen2).toHaveLength(1);
   });
+
+  it("tries again when the connection drops (fetch failed), but not after a timeout", async () => {
+    process.env.AI_RETRY_FAST = "1";
+    let n = 0;
+    globalThis.fetch = (async () => {
+      if (n++ === 0) throw Object.assign(new TypeError("fetch failed"), { cause: { code: "ECONNRESET" } });
+      return json({ content: [{ type: "text", text: "back" }], usage: {} });
+    }) as unknown as typeof fetch;
+    const r = await invokeProvider({ provider: "anthropic", model: CLAUDE_DEFAULT_MODEL, prompt: "hi" });
+    expect(r.text).toBe("back");
+    expect(n).toBe(2);
+    let m = 0;
+    globalThis.fetch = (async () => { m++; throw new Error("انتهت المهلة"); }) as unknown as typeof fetch;
+    await expect(invokeProvider({ provider: "anthropic", model: CLAUDE_DEFAULT_MODEL, prompt: "hi" })).rejects.toThrow(/المهلة/);
+    expect(m).toBe(1);
+  });
 });
 
 describe("currentClaudeModel", () => {
