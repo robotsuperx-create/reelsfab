@@ -17,6 +17,7 @@ import MontageList, { MontageEditor, MontageFromScript } from "./pages/Montage";
 import VideosPage, { ChannelPage, EpisodePage } from "./pages/Videos";
 import CodeVideoPage from "./pages/CodeVideo";
 import CodeImagePage from "./pages/CodeImage";
+import ChannelsPage from "./pages/Channels";
 import Premium from "./pages/Premium";
 import QcPage from "./pages/Qc";
 import RenderQueue from "./pages/RenderQueue";
@@ -41,6 +42,7 @@ function Router() {
         <Route path="/montage/:id" component={MontageEditor} />
         <Route path="/code-video" component={CodeVideoPage} />
         <Route path="/code-image" component={CodeImagePage} />
+        <Route path="/channels" component={ChannelsPage} />
         <Route path="/videos" component={VideosPage} />
         <Route path="/videos/channel/:id" component={ChannelPage} />
         <Route path="/videos/episode/:id" component={EpisodePage} />

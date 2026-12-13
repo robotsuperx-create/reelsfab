@@ -1,0 +1,68 @@
+import { describe, expect, it } from "vitest";
+import { CINEMA_CHANNELS, channelBySlug, channelOfSeries, nextShortSlots, shortDescription } from "../../shared/cinema-channels";
+import { BOARD_SERIES, CHANNEL_BRAND, CINEMA_SERIES, CINEMA_SERIES_INFO, ILLUSTRATED_SERIES, PHOTO_BOARD_SERIES, SERIES_RULES } from "../../shared/cinema-series";
+import { scriptProblems } from "./cinema/director";
+import { cinemaScriptSchema } from "../../shared/cinema";
+
+describe("story channels", () => {
+  it("every series with a board brand has one channel, and «عمق» is live with its YouTube channel", () => {
+    for (const s of CINEMA_SERIES) if (CHANNEL_BRAND[s]) expect(channelOfSeries(s)?.series).toBe(s);
+    const omq = channelBySlug("omq")!;
+    expect(omq.status).toBe("live");
+    expect(omq.platforms.youtube?.handle).toBe("@omqarabic");
+    expect(omq.platforms.youtube?.channelId).toBe("UCwujWXpIetZ076vx1ZmeJRA");
+    expect(new Set(CINEMA_CHANNELS.map(c => c.slug)).size).toBe(CINEMA_CHANNELS.length);
+  });
+
+  it("the board channels are illustrated, three carry the photo dossier and two are boards only", () => {
+    for (const s of BOARD_SERIES) {
+      expect(ILLUSTRATED_SERIES).toContain(s);
+      expect(SERIES_RULES[s]).toContain("THE TWO BOARDS");
+      expect(CINEMA_SERIES_INFO[s].seconds).toBe(1200);
+    }
+    for (const s of PHOTO_BOARD_SERIES) expect(SERIES_RULES[s]).toContain("PHOTO DOSSIER");
+    for (const s of ["mind", "mystery", "codworld"] as const) expect(SERIES_RULES[s]).toContain("BOARDS ONLY");
+    expect(channelOfSeries("crime")?.language).toBe("en");
+    expect(channelOfSeries("codworld")?.language).toBe("ar");
+  });
+
+  it("spreads a batch of shorts over the day's slots, after now, skipping taken ones", () => {
+    const omq = channelBySlug("omq")!;
+    // 14:30 in Casablanca (UTC+0 in December): the next slots are 16:00 and 19:00, then tomorrow 13:00.
+    const slots = nextShortSlots(omq, 4, new Date("2026-12-13T14:30:00Z"), ["2026-12-13T19:00"]);
+    expect(slots).toEqual(["2026-12-13T16:00", "2026-12-14T13:00", "2026-12-14T16:00", "2026-12-14T19:00"]);
+  });
+
+  it("builds a short's description from its text and the channel's tail", () => {
+    const d = shortDescription(channelBySlug("omq")!, "نص الشورت.", { title: "هيهات منّا الذلّة", url: "https://youtu.be/x" });
+    expect(d).toBe("نص الشورت. القصة الكاملة في حلقة «هيهات منّا الذلّة»: https://youtu.be/x #إيران #عمق #تاريخ #shorts");
+  });
+});
+
+describe("board shows in the director's checks", () => {
+  const base = { title: "Case", format: "16:9", lang: "en", look: "illustrated", backdrops: [{ id: "classroom", draw: { kind: "classroom", time: "night" } }] };
+  it("accepts lines told at the boards without asking for 2–3 scene shots", () => {
+    const script = cinemaScriptSchema.parse({
+      ...base,
+      lines: [
+        { say: "On a cold night in 1971, a man in a dark suit bought a ticket to Seattle.", shots: [{ type: "scene", evidence: { title: "D. B. Cooper", pins: [{ caption: "Flight 305" }, { caption: "The ticket", note: "Nov 24, 1971", at: "ticket" }] } }] },
+        { say: "He paid in cash, ordered a bourbon and lit a cigarette in seat eighteen C.", pins: [{ caption: "Seat 18C", at: "seat" }] },
+        { say: "Then he handed a note to the flight attendant, and everything changed for the crew.", shots: [{ type: "scene", src: "draw:classroom", lesson: true }], board: [{ text: "What the note said", kind: "title", at: "note" }] },
+      ],
+    });
+    const problems = scriptProblems(script, 20, "crime");
+    expect(problems.filter(p => /scene shots|pictures for about|places and/.test(p))).toEqual([]);
+  });
+
+  it("flags a long stretch with nothing new on screen", () => {
+    const say = "This sentence keeps the same picture on the screen for a long while without change.";
+    const script = cinemaScriptSchema.parse({
+      ...base,
+      lines: [
+        { say, shots: [{ type: "scene", src: "draw:classroom", lesson: true }], board: [{ text: "Title", kind: "title", at: "sentence" }] },
+        { say }, { say }, { say },
+      ],
+    });
+    expect(scriptProblems(script, 30, "crime").some(p => /nothing new on screen/.test(p))).toBe(true);
+  });
+});

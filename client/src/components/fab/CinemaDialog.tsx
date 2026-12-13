@@ -32,7 +32,7 @@ const STATUS: Record<string, string> = {
  * for every sentence (3D globe, real photos that shatter, maps that assemble, launches, flags), the voice and the
  * music follow the same beats.
  */
-export function CinemaDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (v: boolean) => void }) {
+export function CinemaDialog({ open, onOpenChange, initialSeries }: { open: boolean; onOpenChange: (v: boolean) => void; initialSeries?: CinemaSeries }) {
   const [idea, setIdea] = useState("");
   const [seconds, setSeconds] = useState("30");
   const [format, setFormat] = useState<"9:16" | "16:9">("9:16");
@@ -45,6 +45,8 @@ export function CinemaDialog({ open, onOpenChange }: { open: boolean; onOpenChan
     setSeries(v);
     if (v) { setFormat("16:9"); setSeconds(String(CINEMA_SERIES_INFO[v].seconds)); setVoice(CINEMA_SERIES_INFO[v].voice); }
   };
+  // Opened from a channel: its series is chosen already (format, length and voice follow).
+  useEffect(() => { if (open && initialSeries) pickSeries(initialSeries); }, [open, initialSeries]); // eslint-disable-line react-hooks/exhaustive-deps
   const ideas = idea.split(/\n+/).map(x => x.trim()).filter(x => x.length >= 8);
   const list = trpc.cinema.list.useQuery(undefined, { enabled: open, refetchInterval: open ? 4000 : false });
   const job = trpc.cinema.get.useQuery({ id: jobId ?? "" }, { enabled: !!jobId && open, refetchInterval: q => (q.state.data && ["done", "failed"].includes(q.state.data.status) ? false : 2000) });

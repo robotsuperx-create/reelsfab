@@ -5,13 +5,25 @@
 /** Owner's rule (11 Dec 2026): a long story is never one video — it is cut into episodes of at most 20 minutes. */
 export const MAX_EPISODE_SECONDS = 1200;
 
-export const CINEMA_SERIES = ["quiz", "whatif", "company", "logic", "story"] as const;
-/** Series drawn in the illustrated style (code-painted places, characters, maps, archival photos). */
-export const ILLUSTRATED_SERIES: readonly CinemaSeries[] = ["logic", "story"];
+import { BOARD_LOOK, BOARDS_ONLY, BUSINESS_METHOD, CODWORLD_METHOD, CRIME_METHOD, ENGLISH_NARRATION, MIND_METHOD, MONEY_METHOD, MYSTERY_METHOD, PHOTO_DOSSIER } from "./board-series";
+
+export const CINEMA_SERIES = ["quiz", "whatif", "company", "logic", "story", "crime", "business", "money", "mind", "mystery", "codworld"] as const;
+/** The board channels (owner, 13 Dec 2026): told at the chalk slate and the investigation board by the host. */
+export const BOARD_SERIES: readonly CinemaSeries[] = ["crime", "business", "money", "mind", "mystery", "codworld"];
+/** Board channels that also show a detailed photo dossier of each story (the others are boards only). */
+export const PHOTO_BOARD_SERIES: readonly CinemaSeries[] = ["crime", "business", "money"];
+/** Series drawn in the illustrated style (code-painted places, characters, maps, archival photos, the boards). */
+export const ILLUSTRATED_SERIES: readonly CinemaSeries[] = ["logic", "story", ...BOARD_SERIES];
 export type CinemaSeries = (typeof CINEMA_SERIES)[number];
 /** A channel's own opening and closing at the board, added to every episode of its series (owner, 13 Dec 2026). */
 export const CHANNEL_BRAND: Partial<Record<CinemaSeries, { name: string; tagline?: string }>> = {
   story: { name: "عمق", tagline: "القصة من جذورها" },
+  crime: { name: "Case Board", tagline: "Every clue, on the board" },
+  business: { name: "Rise & Ruin", tagline: "How empires are built, and lost" },
+  money: { name: "Money Atlas", tagline: "How money really works" },
+  mind: { name: "Mind Board", tagline: "One idea, tested" },
+  mystery: { name: "Lost Files", tagline: "History's unsolved cases" },
+  codworld: { name: "أكاديمية CODWorld", tagline: "من الطلبية حتى الفلوس فيدّك" },
 };
 
 export const CINEMA_SERIES_INFO: Record<CinemaSeries, { label: string; hint: string; music: string; seconds: number; voice: string }> = {
@@ -20,6 +32,12 @@ export const CINEMA_SERIES_INFO: Record<CinemaSeries, { label: string; hint: str
   company: { label: "قصة شركة / تاريخ", hint: "صعود وسقوط بالخرائط والخط الزمني", music: "calm", seconds: 180, voice: "kokoro:am_michael" },
   logic: { label: "المفكك المنطقي", hint: "يفكك الفكرة منطقيًا بالرسم المصوّر — حلقات من 20 دقيقة", music: "calm", seconds: 1200, voice: "ar-SA-HamedNeural" },
   story: { label: "حكاية بمخطط القناة", hint: "يتبع مخطط صاحب القناة فصلًا فصلًا بالرسم المصوّر والخرائط وصور الأرشيف", music: "calm", seconds: 1200, voice: "ar-SA-HamedNeural" },
+  crime: { label: "Case Board: جرائم وقضايا غامضة", hint: "قضية مشهورة على لوحة التحقيق والسبورة، مع ملف صور مفصّل — بالإنجليزية، 20 دقيقة", music: "tense", seconds: 1200, voice: "kokoro:am_adam" },
+  business: { label: "Rise & Ruin: دراسات حالة الشركات", hint: "صعود شركة وسقوطها على السبورتين، مع صور ووثائق — بالإنجليزية، 20 دقيقة", music: "calm", seconds: 1200, voice: "kokoro:am_michael" },
+  money: { label: "Money Atlas: المال والاقتصاد", hint: "آلية مالية واحدة تُشرح على السبورة، مع صور وأرقام — بالإنجليزية، 20 دقيقة", music: "calm", seconds: 1200, voice: "kokoro:am_eric" },
+  mind: { label: "Mind Board: علم النفس وتطوير الذات", hint: "فكرة واحدة مدعومة بالدراسات، بالسبورتين فقط — بالإنجليزية، 20 دقيقة", music: "calm", seconds: 1200, voice: "kokoro:af_heart" },
+  mystery: { label: "Lost Files: ألغاز التاريخ", hint: "لغز تاريخي بين الأدلة والنظريات، بالسبورتين فقط — بالإنجليزية، 20 دقيقة", music: "tense", seconds: 1200, voice: "kokoro:bm_george" },
+  codworld: { label: "أكاديمية CODWorld", hint: "درس للتجار بالدارجة على السبورتين: مشكلة، سببها، أرقام متجر، الحل — 20 دقيقة", music: "upbeat", seconds: 1200, voice: "ar-MA-JamalNeural" },
 };
 
 /** How "المفكك المنطقي" thinks: every idea is taken apart, tested and judged — the method is the show. */
@@ -107,7 +125,24 @@ export const NARRATION_STYLE = `NARRATION STYLE — tell it like the best Arabic
 - Never "في هذه الحلقة/في هذا الفصل ستعرف"; never "هذا ما سنرويه" except at the true end of the episode.
 - Read aloud, consecutive lines must flow as one paragraph; every line is speakable in one breath (≤ 14 words).`;
 
+/** A board channel's full rules: its method, its voice, the two boards, and photos or boards only. */
+const boardRules = (title: string, method: string, narration: string, photos: boolean) => `SERIES: ${title}
+
+${method}
+
+${narration}
+
+${BOARD_LOOK}
+
+${photos ? PHOTO_DOSSIER : BOARDS_ONLY}`;
+
 export const SERIES_RULES: Record<CinemaSeries, string> = {
+  crime: boardRules("CASE BOARD — English episodes of about 20 minutes on famous true-crime cases and unsolved mysteries, told at the two boards with the case's real photos.", CRIME_METHOD, ENGLISH_NARRATION, true),
+  business: boardRules("RISE & RUIN — English episodes of about 20 minutes on how a company rose, fell or came back, told at the two boards with its real photos and documents.", BUSINESS_METHOD, ENGLISH_NARRATION, true),
+  money: boardRules("MONEY ATLAS — English episodes of about 20 minutes that explain one money mechanism, at the two boards with real photos, documents and charts.", MONEY_METHOD, ENGLISH_NARRATION, true),
+  mind: boardRules("MIND BOARD — English episodes of about 20 minutes on one idea from psychology, tested against the studies, at the two boards only.", MIND_METHOD, ENGLISH_NARRATION, false),
+  mystery: boardRules("LOST FILES — English episodes of about 20 minutes on one mystery of history, clue by clue, at the two boards only.", MYSTERY_METHOD, ENGLISH_NARRATION, false),
+  codworld: boardRules("أكاديمية CODWorld — Moroccan Darija lessons of about 20 minutes for cash-on-delivery merchants, at the two boards.", CODWORLD_METHOD, "NARRATION: a friendly senior merchant explaining to a younger one — warm, direct, concrete, short spoken lines (≤ 14 words), no lecture tone, no hype. The studio adds the channel's opening and closing: no greeting, no \"like and subscribe\".", false),
   story: `SERIES: Arabic episodes of up to 20 minutes told from the owner's outline, in the illustrated style.
 
 ${OWNER_STORY_RULES}

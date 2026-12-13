@@ -27,6 +27,7 @@ import {
   Users,
   Cable,
   Paintbrush,
+  Radio,
 } from "lucide-react";
 import type { FormEvent, ReactNode } from "react";
 import { useEffect, useState } from "react";
@@ -88,6 +89,7 @@ const NAV: { group: string; items: { href: string; label: string; icon: typeof G
       { href: "/montage", label: "غرفة المونتاج", icon: Scissors },
       { href: "/code-video", label: "كود ← فيديو", icon: Code2 },
       { href: "/code-image", label: "كود ← صورة", icon: Paintbrush },
+      { href: "/channels", label: "قنوات القصص", icon: Radio },
       { href: "/videos", label: "الفيديوهات الكاملة", icon: Tv },
     ],
   },

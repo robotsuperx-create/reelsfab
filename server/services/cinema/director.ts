@@ -5,7 +5,7 @@
  */
 import { CINEMA_MUSIC, cinemaScriptSchema, compileCinema, drawSpecSchema, estimateTiming, findWord, type CinemaScript } from "../../../shared/cinema";
 import { extractJsonObject } from "../../../shared/code-craft/storyboard";
-import { ILLUSTRATED_SERIES, MAX_EPISODE_SECONDS, RETENTION_RULES, SERIES_RULES, type CinemaSeries } from "../../../shared/cinema-series";
+import { BOARD_SERIES, ILLUSTRATED_SERIES, MAX_EPISODE_SECONDS, RETENTION_RULES, SERIES_RULES, type CinemaSeries } from "../../../shared/cinema-series";
 import { cityInfo } from "./cities";
 
 /** Motion-graphics shots an illustrated episode mixes between its scenes. */
@@ -106,9 +106,18 @@ export function scriptProblems(s: CinemaScript, seconds: number, series?: Cinema
   const uses = new Map<string, number>();
   for (const l of s.lines) for (const sh of l.shots) if (sh.type === "scene" && sh.src?.startsWith("draw:")) uses.set(sh.src.slice(5), (uses.get(sh.src.slice(5)) ?? 0) + 1);
   for (const [id, n] of uses) if (n > 3) out.push(`backdrop "${id}" is used ${n} times — at most 3; paint new places (custom backdrops) for the other shots`);
-  let inLesson = false;
+  const boardShow = !!series && BOARD_SERIES.includes(series);
+  let inLesson = false, onBoard = false;
+  // Board shows: the picture must move (a shot, a chalk line or a pin) at least every ~12 seconds of narration.
+  let still = 0;
+  const wps = s.lang === "ar" ? AR_WORDS_PER_SECOND : 2.4;
   s.lines.forEach((l, i) => {
-    if (l.shots.length) inLesson = !!l.shots[l.shots.length - 1].lesson;
+    if (l.shots.length) { const last = l.shots[l.shots.length - 1]; inLesson = !!last.lesson; onBoard = !!(last.lesson || last.evidence); }
+    if (boardShow) {
+      const moves = l.shots.length + (l.board?.length ?? 0) + (l.pins?.length ?? 0) + l.shots.reduce((a, sh) => a + (sh.evidence?.pins.length ?? 0), 0);
+      still = moves ? 0 : still + l.say.split(/\s+/).filter(Boolean).length;
+      if (still > 12 * wps) { out.push(`line ${i + 1}: about ${Math.round(still / wps)} s with nothing new on screen — add a chalk line, a pin or a shot`); still = 0; }
+    }
     for (const b of l.board ?? []) if (b.at && findWord(l.say.split(/\s+/).filter(Boolean), b.at) < 0) out.push(`line ${i + 1}: board "at" "${b.at}" is not a word of its "say"`);
     if (l.board?.length && !inLesson) out.push(`line ${i + 1}: "board" items need a lesson on screen — open one with {"type":"scene","src":"draw:<classroom id>","lesson":true} on this line or an earlier one, with no shot in between`);
     for (const sh of l.shots) if (sh.lesson && (sh.figures?.length || sh.labels?.length || (sh.photos?.length ?? 0) > 1)) out.push(`line ${i + 1}: a lesson shot has no figures or labels and at most one photo (the person pinned on the board) — the teacher and the board are drawn by the studio`);
@@ -131,7 +140,7 @@ export function scriptProblems(s: CinemaScript, seconds: number, series?: Cinema
     }
     if (series && ILLUSTRATED_SERIES.includes(series) && !l.shots.length && i === 0) out.push("line 1 needs a scene");
     if (series === "story") { const we = speaksAsTheCountry(l.say); if (we) out.push(`line ${i + 1}: "${we}" speaks as the country — the narrator tells its story in the third person (إيران، جنودُها، معها)`); }
-    if (series && ILLUSTRATED_SERIES.includes(series) && words.length >= 10 && l.shots.length < 2 && !inLesson) out.push(`line ${i + 1} (${words.length} words): give it 2–3 scene shots — this show cuts every 3–4 seconds`);
+    if (series && ILLUSTRATED_SERIES.includes(series) && !boardShow && words.length >= 10 && l.shots.length < 2 && !inLesson && !onBoard) out.push(`line ${i + 1} (${words.length} words): give it 2–3 scene shots — this show cuts every 3–4 seconds`);
     for (const t of l.texts) {
       check(t.at, "text at"); check(t.until, "until"); check(t.strikeAt, "strikeAt");
       if (t.text.split(/\s+/).filter(Boolean).length > 5) out.push(`line ${i + 1}: text "${t.text}" has more than 5 words`);
@@ -177,7 +186,7 @@ export function scriptProblems(s: CinemaScript, seconds: number, series?: Cinema
     } catch { /* a script the compiler cannot read is reported by the other checks */ }
   }
   // A new picture every 3–4 seconds outside the board (illustrated shows).
-  if (series && ILLUSTRATED_SERIES.includes(series) && seconds >= 40) {
+  if (series && ILLUSTRATED_SERIES.includes(series) && !BOARD_SERIES.includes(series) && seconds >= 40) {
     let on = false, boardWords = 0;
     for (const l of s.lines) { if (l.shots.length) on = !!l.shots[l.shots.length - 1].lesson; if (on) boardWords += l.say.split(/\s+/).filter(Boolean).length; }
     const open = Math.max(0, seconds - boardWords / AR_WORDS_PER_SECOND);
@@ -323,7 +332,7 @@ ${o.series ? `${SERIES_RULES[o.series]}
 
 ${RETENTION_RULES}
 
-` : ""}The first shot of every chapter's first line is a photo, globe or launch (the chapter title card sits on it).
+` : ""}${o.series && BOARD_SERIES.includes(o.series) ? "Every chapter opens at a board: a lesson, a person card or the investigation board (the chapter title card sits on it)." : "The first shot of every chapter's first line is a photo, globe or launch (the chapter title card sits on it)."}
 Structure: a cold-open hook (20–40 s: the paradox or the shocking number), then 4–7 chapters that each answer one question, then a payoff (the takeaway the viewer repeats to a friend). Keep the viewer with open loops: each chapter ends on a question the next one answers.
 Use only facts and figures from the brief or that you are certain of; put the exact figures in the beats.
 ${o.series === "logic" ? `This show runs 8 parts (the method's chapters); a 30+ minute episode gives each its full time — long chapters may be split into two parts with the same title + " (2)".
@@ -355,7 +364,7 @@ ${k === outline.chapters.length - 1 ? (outline.continues ? `This piece is joined
 Places already in this episode ("src":"draw:<id>") and how often each was used — a place is used at most 3 times in the WHOLE episode:
 ${backdrops.filter(b => (used.get(b.id) ?? 0) < 3).map(b => `${b.id} (${used.get(b.id) ?? 0}/3): ${placeNote(b)}`).join("\n")}${backdrops.some(b => (used.get(b.id) ?? 0) >= 3) ? `
 Used up (never again): ${backdrops.filter(b => (used.get(b.id) ?? 0) >= 3).map(b => b.id).join(", ")}` : ""}` : ""}
-This part needs about ${Math.max(4, Math.round(secs / 6))} NEW places of its own and at least ${Math.max(1, Math.round(secs / 20))} real photos (a new picture every 3–4 seconds): add them to "backdrops" (custom places, maps with their cities and arrows, ready kinds) — the viewer must not see the same few rooms again and again.`;
+${o.series && BOARD_SERIES.includes(o.series) ? `This part is told at the two boards: open it on a board (a lesson, a person card or the investigation board), and keep the picture moving every 4–8 seconds with a new chalk line, a new pin or a new card${o.series === "crime" || o.series === "business" || o.series === "money" ? `, with at least ${Math.max(1, Math.round(secs / 30))} real photos (pins, cards or full-screen photo/document shots)` : ""}.` : `This part needs about ${Math.max(4, Math.round(secs / 6))} NEW places of its own and at least ${Math.max(1, Math.round(secs / 20))} real photos (a new picture every 3–4 seconds): add them to "backdrops" (custom places, maps with their cities and arrows, ready kinds) — the viewer must not see the same few rooms again and again.`}`;
     let part: CinemaScript;
     try {
       part = await writeCinemaScript({ ...o, idea, seconds: secs });
@@ -365,7 +374,8 @@ This part needs about ${Math.max(4, Math.round(secs / 6))} NEW places of its own
       try { part = await writeCinemaScript({ ...o, idea: `${idea}\nKeep every text field short.`, seconds: secs }); } catch { await o.log?.(`✗ الجزء ${k + 1} سقط: ${e instanceof Error ? e.message.slice(0, 120) : e}`); continue; }
     }
     if (k > 0 && part.lines[0] && !part.lines[0].chapter) part.lines[0].chapter = ch.title.slice(0, 60);
-    if (o.lang === "ar") part.lines = await vowelLines(part.lines, o.ask);
+    // Darija is not vowelled as Modern Standard Arabic (the pass would turn it into MSA).
+    if (o.lang === "ar" && o.series !== "codworld") part.lines = await vowelLines(part.lines, o.ask);
     lines.push(...part.lines);
     for (const l of part.lines) for (const sh of l.shots) if (sh.src?.startsWith("draw:")) used.set(sh.src.slice(5), (used.get(sh.src.slice(5)) ?? 0) + 1);
     await o.onPart?.(k, part.lines);

@@ -1,7 +1,8 @@
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 import { CINEMA_FORMATS, CINEMA_MUSIC, cinemaScriptSchema } from "../../shared/cinema";
-import { CINEMA_SERIES, CINEMA_SERIES_INFO, type CinemaSeries } from "../../shared/cinema-series";
+import { BOARD_SERIES, CINEMA_SERIES, CINEMA_SERIES_INFO, type CinemaSeries } from "../../shared/cinema-series";
+import { CINEMA_CHANNELS, channelOfSeries, nextShortSlots } from "../../shared/cinema-channels";
 import type { CodeAgentEngine } from "../../shared/code-video";
 import { memberProcedure } from "../procedures";
 import { router } from "../_core/trpc";
@@ -87,8 +88,9 @@ async function pickEngine(want?: CodeAgentEngine) {
 export function queueCinema(input: z.infer<typeof startInput>, engine: CodeAgentEngine, userId: number | null) {
   const series: CinemaSeries | undefined = input.series;
   const info = series ? CINEMA_SERIES_INFO[series] : null;
-  const lang = /[؀-ۿ]/.test(input.idea) ? "ar" : "en";
-  const voice = input.voice ?? (info && lang === "en" ? info.voice : undefined);
+  // A channel speaks its own language whatever language the idea was typed in (the owner briefs in Arabic).
+  const lang = (series && channelOfSeries(series)?.language) || (/[؀-ۿ]/.test(input.idea) ? "ar" : "en");
+  const voice = input.voice ?? (info && (lang === "en" || BOARD_SERIES.includes(series!)) ? info.voice : undefined);
   const music = input.music ?? ((info?.music as (typeof CINEMA_MUSIC)[number] | undefined) ?? undefined);
   return startCinemaJob({
     idea: input.idea,
@@ -168,5 +170,19 @@ export const cinemaRouter = router({
     return j;
   }),
   list: memberProcedure.query(() => listCinemaJobs(30)),
+  /** The studio's story channels with their latest episodes and the next free slots for their shorts. */
+  channels: memberProcedure.query(async () => {
+    const jobs = await listCinemaJobs(400);
+    const now = new Date();
+    return CINEMA_CHANNELS.map(c => {
+      const mine = jobs.filter(j => j.options?.series === c.series);
+      return {
+        ...c,
+        episodes: mine.slice(0, 8).map(j => ({ id: j.id, title: j.script?.title ?? j.idea.slice(0, 80), status: j.status, createdAt: j.createdAt })),
+        made: mine.filter(j => j.status === "done").length,
+        nextShorts: nextShortSlots(c, 3, now),
+      };
+    });
+  }),
   paint: paintRouter,
 });

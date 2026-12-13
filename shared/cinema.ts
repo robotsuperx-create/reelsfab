@@ -92,6 +92,7 @@ export const CINEMA_VOICES = [
   { id: "kokoro:am_michael", label: "Michael — English, male (محلي، آمن للربح)" },
   { id: "kokoro:am_adam", label: "Adam — English, male, deep (محلي)" },
   { id: "kokoro:bm_george", label: "George — English (UK), male (محلي)" },
+  { id: "kokoro:am_eric", label: "Eric — English, male, clear (محلي)" },
   { id: "kokoro:af_heart", label: "Heart — English, female (محلي)" },
 ] as const;
 
