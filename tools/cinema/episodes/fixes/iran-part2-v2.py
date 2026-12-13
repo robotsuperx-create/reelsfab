@@ -83,7 +83,7 @@ def reanchor(line, old, new):
     def walk(o):
         if isinstance(o, dict):
             for k, v in o.items():
-                if k == "at" and v == old: o[k] = new
+                if k in ("at", "markAt") and v == old: o[k] = new
                 else: walk(v)
         elif isinstance(o, list):
             for v in o: walk(v)
