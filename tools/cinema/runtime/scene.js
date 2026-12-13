@@ -1083,13 +1083,13 @@ function drawMapMarks(ctx, s, t) {
  * on each new pin, then steps back to the whole wall.
  */
 // Every polaroid has the same shape (the photo is cropped to it), so the wall can be laid out before the photos load.
-const evSize = big => { const w = (big ? 0.14 : 0.1) * W, pad = w * 0.06, ih = w * 1.08, bottom = w * 0.3; return { w, pad, ih, bottom, fw: w + pad * 2, fh: ih + pad + bottom }; };
+const evSize = (big, plain) => { const w = (big ? 0.14 : 0.1) * W, pad = w * 0.06, ih = w * (plain ? 0.5 : 1.08), bottom = w * 0.3; return { w, pad, ih, bottom, fw: w + pad * 2, fh: ih + pad + bottom }; };
 function evidenceLayout(s) {
   if (s._ev) return s._ev;
   const pins = s.pins || [], n = pins.length;
   const r = rng(4242 + n * 7);
   s._ev = pins.map((p, i) => {
-    const big = i === 0;
+    const big = i === 0, plain = !(s.photos || []).some(ph => ph.pin === i);
     // The host stands at the left of the wall, so the wall leans right.
     let x = 0.585, y = 0.53;
     if (i > 0) {
@@ -1098,15 +1098,15 @@ function evidenceLayout(s) {
       x = 0.585 + Math.cos(a) * 0.31 + (r() - 0.5) * 0.015; y = 0.53 + Math.sin(a) * 0.28 + (r() - 0.5) * 0.015;
     }
     // Kept whole on the wall: clear of the edges, of the case title at the top right and of the subtitles below.
-    const z = evSize(big);
+    const z = evSize(big, plain);
     x = clamp(x, (z.fw / 2) / W + 0.03, 1 - (z.fw / 2) / W - 0.03);
     y = clamp(y, (z.fh / 2) / H + 0.12, 1 - (z.fh / 2) / H - 0.1);
-    return { ...p, x, y, big, rot: (r() - 0.5) * 8 * D };
+    return { ...p, x, y, big, plain, rot: (r() - 0.5) * 8 * D };
   });
   return s._ev;
 }
 function evidencePoint(k) {
-  const z = evSize(k.big);
+  const z = evSize(k.big, k.plain);
   return { x: k.x * W, y: k.y * H - z.fh / 2 + z.pad * 0.4 };
 }
 function drawCork(ctx) {
@@ -1149,7 +1149,7 @@ function drawString(ctx, a, b, q) {
 function drawPin(ctx, k, t, i) {
   if (t < k.at) return;
   const e = t - k.at, q = out3(e / 0.45);
-  const { w, pad, ih, bottom, fw, fh } = evSize(k.big), img = k.photo && k.photo.image;
+  const { w, pad, ih, bottom, fw, fh } = evSize(k.big, k.plain), img = k.photo && k.photo.image;
   ctx.save();
   ctx.translate(k.x * W, k.y * H);
   ctx.rotate(lerp(k.rot * 2.6, k.rot, q));
@@ -1233,7 +1233,7 @@ function drawEvidence(ctx, s, t) {
   let hand = null;
   if (shown) {
     // Where the pin is on screen, through the camera's lean.
-    const p = evidencePoint(shown), sx = W / 2 + (p.x - fx * W) * z, sy = H / 2 + (p.y + evSize(shown.big).fh * 0.45 - fy * H) * z;
+    const p = evidencePoint(shown), sx = W / 2 + (p.x - fx * W) * z, sy = H / 2 + (p.y + evSize(shown.big, shown.plain).fh * 0.45 - fy * H) * z;
     hand = { x: sx, y: sy };
   }
   drawTeacher(ctx, s, t, [], hand, W * 0.105);
