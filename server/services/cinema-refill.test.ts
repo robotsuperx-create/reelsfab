@@ -61,6 +61,7 @@ describe("putting back a picture a finished episode went without", () => {
     expect(r.ranges[0][0]).toBeLessThanOrEqual(back.start);
     expect(r.ranges[0][1]).toBeGreaterThanOrEqual(back.end);
     expect(await readFile(join(dir, "description.txt"), "utf8")).toMatch(/حقوق الصور:\nMohammad Reza Pahlavi: picture supplied by the channel\nWikipedia/);
+    expect(await readFile(join(dir, "credits.txt"), "utf8")).toMatch(/Mohammad Reza Pahlavi: picture supplied by the channel/);
     // A second run finds nothing missing.
     const again = await refillPhotos("job1", {});
     expect(again.filled).toEqual([]);

@@ -218,7 +218,12 @@ export async function refillPhotos(id: string, o: { map?: Record<string, string 
       job.log = (job.log ?? []).map(l => { const m = /«(.+?)»/.exec(l); if (m && /لا صورة/.test(l) && take(done, m[1])) return l.replace("› لا صورة", "› (أُكملت لاحقًا) لا صورة"); return l; });
       await writeFile(join(dir, "job.json"), JSON.stringify(job, null, 1));
     }
-    // The picture credits go into the description with the others.
+    // The picture credits go with the others: credits.txt (what join-cinema gathers) and the description.
+    if (credits.length) {
+      const credFile = join(dir, "credits.txt");
+      const had = existsSync(credFile) ? (await readFile(credFile, "utf8")).split(/\r?\n/).filter(Boolean) : [];
+      await writeFile(credFile, [...new Set([...had, ...credits])].join("\n"));
+    }
     const descFile = join(dir, "description.txt");
     if (credits.length && existsSync(descFile)) {
       let d = await readFile(descFile, "utf8");
