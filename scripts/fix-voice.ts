@@ -34,12 +34,26 @@ if (!found) throw new Error("no writer available");
 const engine = found;
 
 const listing = misses.map(m => `line ${m.line}: «${script.lines[m.line - 1]?.say ?? ""}» — written «${m.expected}», heard «${m.heard}»`).join("\n");
-const raw = await ask(engine, "You are a strict Arabic and English voice-over director. Answer with JSON only.", `A text-to-speech narrator read these lines; a speech recogniser then heard some words differently. Most differences are the recogniser's noise (numbers written as words, a dropped article, a spelling variant, a word split in two). The recogniser also hears the interdental letters badly: ذ comes out as ث، ز or ظ, ث as س or ف, ظ as ض — on 13 Dec the voice's «الذِّلَّة» was heard as الثل، الزلة، منذلة and الظل from the same audio — so a swap among these letters alone is its noise, not a slip. Keep ONLY the narrator's real slips: a proper name or foreign word pronounced wrongly, or a vowel/consonant that changes the word.
+const askSlips = (extra: string) => ask(engine, "You are a strict Arabic and English voice-over director. Answer with JSON only.", `A text-to-speech narrator read these lines; a speech recogniser then heard some words differently. Most differences are the recogniser's noise (numbers written as words, a dropped article, a spelling variant, a word split in two). The recogniser also hears the interdental letters badly: ذ comes out as ث، ز or ظ, ث as س or ف, ظ as ض — on 13 Dec the voice's «الذِّلَّة» was heard as الثل، الزلة، منذلة and الظل from the same audio — so a swap among these letters alone is its noise, not a slip. Keep ONLY the narrator's real slips: a proper name or foreign word pronounced wrongly, or a vowel/consonant that changes the word.
 For each real slip give the word exactly as written in the line ("word") and how the voice must read it ("speak"): full Arabic vowels (tashkeel) for Arabic, or a phonetic Arabic/English spelling that a voice engine reads correctly (e.g. «إِبْسْتِين» for إبستين, "Ep-steen" style is not allowed in Arabic lines).
 ${listing}
 "name": true only for a proper name or foreign word (learnt for every later film); false for an ordinary Arabic word, whose vowels depend on its sentence (fixed in this line only).
-JSON: {"slips":[{"line":<n>,"word":"<as written>","speak":"<as it must sound>","name":true|false,"why":"<≤ 8 words>"}]}`, { id: 0, userId: null, what: "مراجعة نطق المعلّق", refType: "cinema" });
-const slips = ((JSON.parse(raw.slice(raw.indexOf("{"), raw.lastIndexOf("}") + 1)) as { slips?: { line: number; word: string; speak: string; name?: boolean; why: string }[] }).slips ?? [])
+JSON: {"slips":[{"line":<n>,"word":"<as written>","speak":"<as it must sound>","name":true|false,"why":"<≤ 8 words>"}]}${extra}`, { id: 0, userId: null, what: "مراجعة نطق المعلّق", refType: "cinema" });
+type Slip = { line: number; word: string; speak: string; name?: boolean; why: string };
+/** The writer's answer, read as JSON; a broken answer (an unescaped quote inside "why", say) is asked for again, twice at most. */
+async function readSlips(): Promise<Slip[]> {
+  let extra = "";
+  for (let attempt = 1; ; attempt++) {
+    const raw = await askSlips(extra);
+    try { return (JSON.parse(raw.slice(raw.indexOf("{"), raw.lastIndexOf("}") + 1)) as { slips?: Slip[] }).slips ?? []; }
+    catch (err) {
+      if (attempt >= 3) throw err;
+      console.log(`… the answer was not valid JSON (${(err as Error).message.slice(0, 80)}); asking again`);
+      extra = "\nYour previous answer was not valid JSON. Answer again with valid JSON only: no quotes inside strings, no comments.";
+    }
+  }
+}
+const slips = (await readSlips())
   .filter(s => script.lines[s.line - 1]?.say.includes(s.word.replace(/[ً-ْ]/g, "")) || script.lines[s.line - 1]?.say.includes(s.word));
 if (!slips.length) { console.log(`✓ ${misses.length} differences heard, none is a real slip of the narrator`); process.exit(0); }
 for (const s of slips) console.log(`line ${s.line}: «${s.word}» → «${s.speak}»${s.name ? " [name: learnt]" : " [this line only]"} (${s.why})`);
