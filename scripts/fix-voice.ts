@@ -45,7 +45,9 @@ async function readSlips(): Promise<Slip[]> {
   let extra = "";
   for (let attempt = 1; ; attempt++) {
     const raw = await askSlips(extra);
-    try { return (JSON.parse(raw.slice(raw.indexOf("{"), raw.lastIndexOf("}") + 1)) as { slips?: Slip[] }).slips ?? []; }
+    // The writer sometimes leaves a stray quote after a number ("line":67","word":…): mend that before reading.
+    const text = raw.slice(raw.indexOf("{"), raw.lastIndexOf("}") + 1).replace(/("line"\s*:\s*\d+)"(?=\s*,)/g, "$1");
+    try { return (JSON.parse(text) as { slips?: Slip[] }).slips ?? []; }
     catch (err) {
       if (attempt >= 3) throw err;
       console.log(`… the answer was not valid JSON (${(err as Error).message.slice(0, 80)}); asking again`);
