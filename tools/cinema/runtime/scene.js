@@ -933,15 +933,20 @@ function chalkPass(ctx, s, t, lay) {
       const p = 18 * U, x0 = S - sg * p, x1 = S + sg * (k.tw + p), y0 = k.y - k.size * 0.75, y1 = k.y + k.size * 0.75;
       chalkStroke(ctx, [[x0, y0], [x1, y0], [x1, y1], [x0, y1], [x0, y0]], qd, 5);
     }
-    if (q < 1) hand = { x: qd > 0 ? lerp(S, E(1), qd) : edge, y: k.y + k.size * 0.2, side };
+    // The hand rises to the slate as the line starts (and comes down after it, below).
+    if (q < 1) hand = { x: qd > 0 ? lerp(S, E(1), qd) : edge, y: k.y + k.size * 0.2, side, q: clamp((t - k.at) / 0.28) };
   });
+  if (!hand) {
+    const done = lay.filter(k => t >= k.at + k.dur && t < k.at + k.dur + 0.45).pop();
+    if (done) hand = { x: done.x + done.sg * done.tw, y: done.y + done.size * 0.2, side, q: 1 - clamp((t - done.at - done.dur) / 0.45) };
+  }
   // Lines crossed out on a later word.
   for (const st of strikes) {
     const k = lay[st.target ?? 0];
     if (!k || t < st.at) continue;
     const q = clamp((t - st.at) / st.dur);
     chalkStroke(ctx, [[k.x - k.sg * 10 * U, k.y + k.size * 0.05], [k.x + k.sg * (k.tw + 10 * U), k.y - k.size * 0.08]], q, 7);
-    if (q < 1) hand = { x: lerp(k.x, k.x + k.sg * k.tw, q), y: k.y, side };
+    if (q < 1) hand = { x: lerp(k.x, k.x + k.sg * k.tw, q), y: k.y, side, q: clamp((t - st.at) / 0.28) };
   }
   return hand;
 }
@@ -969,21 +974,32 @@ function teacherX(s, t, lay) {
   }
   return ltr ? Math.min(rest, Math.max(W * 0.14, x)) : Math.max(rest, Math.min(W * 0.86, x));
 }
-function drawTeacher(ctx, s, t, lay, hand, atX, walking = false) {
+function drawTeacher(ctx, s, t, lay, hand, atX, walking = false, speed = null) {
   // A grown man in front of a big board: about two thirds of the frame's height from the shoulders down.
   const u = (H / 1000) * 1.42;
   const x = atX ?? teacherX(s, t, lay);
-  const moving = atX == null ? Math.abs(teacherX(s, t + 0.05, lay) - x) > 1.5 * u : walking;
-  const bob = moving ? Math.abs(Math.sin(t * 7)) * 6 * u : Math.sin(t * 1.4) * 1.2 * u;
+  // How fast he goes (px/s) blends him smoothly between standing and walking: no snap from one to the other.
+  const v = speed ?? (atX == null ? Math.abs(teacherX(s, t + 0.06, lay) - teacherX(s, t - 0.06, lay)) / 0.12 : walking ? 260 * u : 0);
+  const walk = inOut(clamp(v / (240 * u)));
+  // The gait follows the ground he covers (feet do not slide): one stride every ~110 px of travel.
+  const ph = (x / (55 * u)) * Math.PI;
+  const breath = Math.sin(t * 1.35), sway = Math.sin(t * 0.55 + 1.3);
+  const bob = walk * (1 - Math.cos(2 * ph)) * 3.2 * u + (1 - walk) * breath * 1.3 * u;
   const shY = H * 0.56 - bob, headY = shY - 66 * u;
   const shirt = "#7fa6c9", shirtD = "#5d83a6", pants = "#2f3540", hair = "#1d1a18", skin = "#c79a72";
+  // Where his hand goes, eased: it rises to the board or the pin and comes back down (q: 0 at rest, 1 there).
+  const reach = hand ? inOut(clamp(hand.q ?? 1)) : 0;
   ctx.save();
   ctx.lineJoin = "round"; ctx.lineCap = "round";
   const ink = w => { ctx.strokeStyle = INK; ctx.lineWidth = w * u; ctx.stroke(); };
+  // His weight shifts from foot to foot while he stands, and he leans into his stride or toward his hand.
+  const toward = hand ? clamp((hand.x - x) / (300 * u), -1, 1) : 0;
+  const lean = (1 - walk) * sway * 0.7 * D + walk * Math.sin(ph) * 1.4 * D + reach * toward * 2.2 * D;
+  ctx.translate(x, H); ctx.rotate(lean); ctx.translate(-x, -H);
   // Shadow on the floor.
   ctx.fillStyle = "rgba(0,0,0,.22)"; ctx.beginPath(); ctx.ellipse(x, H * 0.99, 95 * u, 16 * u, 0, 0, 6.283); ctx.fill();
   // Legs: trousers to the bottom of the frame, a step when walking.
-  const step = moving ? Math.sin(t * 7) * 14 * u : 0;
+  const step = walk * Math.sin(ph) * 15 * u;
   ctx.fillStyle = pants;
   for (const sd of [-1, 1]) {
     ctx.beginPath();
@@ -1028,21 +1044,23 @@ function drawTeacher(ctx, s, t, lay, hand, atX, walking = false) {
   };
   const leftHand = !!(hand && hand.side === "left");
   if (leftHand) {
-    const [hx, hy] = reachTo(lsx, lsy);
+    const [tx, ty] = reachTo(lsx, lsy);
+    const hx = lerp(x - 80 * u, tx, reach), hy = lerp(shY + 188 * u, ty, reach);
     arm(lsx, lsy, hx, hy, -1);
     chalkIn(hx, hy, 0.5);
-  } else arm(lsx, lsy, x - 80 * u, shY + 188 * u, -1);
+  } else arm(lsx, lsy, x - 80 * u - walk * Math.sin(ph) * 16 * u, shY + 188 * u + walk * Math.abs(Math.sin(ph)) * 4 * u, -1);
   // Right arm: up to the board when writing, else down with the chalk, pointing at the last line now and then.
   const rsx = x + 62 * u, rsy = shY + 18 * u;
   let hx, hy;
-  if (hand && !leftHand) [hx, hy] = reachTo(rsx, rsy);
-  else { hx = x + 80 * u; hy = shY + 185 * u + Math.sin(t * 1.4) * 3 * u; }
+  const restX = x + 80 * u + walk * Math.sin(ph) * 16 * u, restY = shY + 185 * u + (1 - walk) * Math.sin(t * 1.4) * 3 * u + walk * Math.abs(Math.sin(ph)) * 4 * u;
+  if (hand && !leftHand) { const [tx, ty] = reachTo(rsx, rsy); hx = lerp(restX, tx, reach); hy = lerp(restY, ty, reach); }
+  else { hx = restX; hy = restY; }
   arm(rsx, rsy, hx, hy, 1);
   if (hand && !leftHand) chalkIn(hx, hy, -0.5);
   // Neck and the back of the head: short dark hair, the ears just showing.
   ctx.fillStyle = skin; ctx.fillRect(x - 17 * u, headY + 30 * u, 34 * u, 44 * u); ctx.strokeStyle = INK; ctx.lineWidth = 2.4 * u; ctx.strokeRect(x - 17 * u, headY + 30 * u, 34 * u, 44 * u);
   for (const sd of [-1, 1]) { ctx.fillStyle = skin; ctx.beginPath(); ctx.ellipse(x + sd * 41 * u, headY + 4 * u, 9 * u, 15 * u, 0, 0, 6.283); ctx.fill(); ink(2.2); }
-  ctx.fillStyle = hair; ctx.beginPath(); ctx.ellipse(x, headY - 4 * u, 40 * u, 46 * u, 0, 0, 6.283); ctx.fill(); ink(3);
+  ctx.fillStyle = hair; ctx.beginPath(); ctx.ellipse(x + toward * reach * 4 * u, headY - 4 * u, 40 * u, 46 * u, toward * reach * 0.05, 0, 6.283); ctx.fill(); ink(3);
   // A little light on the crown of the hair.
   const gl = ctx.createRadialGradient(x - 12 * u, headY - 26 * u, 2 * u, x - 12 * u, headY - 26 * u, 30 * u);
   gl.addColorStop(0, "rgba(255,255,255,.14)"); gl.addColorStop(1, "rgba(255,255,255,0)");
@@ -1199,7 +1217,7 @@ function drawString(ctx, a, b, q) {
   ctx.beginPath(); ctx.moveTo(a.x, a.y - 1 * U); ctx.quadraticCurveTo(cx, cy - 1 * U, ex, ey - 1 * U); ctx.stroke();
   ctx.restore();
 }
-function drawPin(ctx, k, t, i) {
+function drawPin(ctx, k, t, i, pushpin = true) {
   if (t < k.at) return;
   const e = t - k.at, q = out3(e / 0.45);
   const sc = k.sc ?? 1, ps = Math.max(0.75, sc);
@@ -1238,13 +1256,19 @@ function drawPin(ctx, k, t, i) {
   const tw = ctx.measureText(k.caption).width;
   if (tw > fw * 0.92) ctx.font = `700 ${fs * (fw * 0.92) / tw}px ${HAND}`;
   ctx.fillText(k.caption, 0, img ? fh / 2 - bottom / 2 : 0);
-  // The red pushpin.
+  // The red pushpin (a sheet on the desk has none: a paper clip instead).
   const py = -fh / 2 + pad * 0.4;
+  if (!pushpin) {
+    ctx.strokeStyle = "#9aa0a6"; ctx.lineWidth = 3 * U * ps;
+    ctx.beginPath(); ctx.moveTo(-fw * 0.3, -fh / 2 - 8 * U); ctx.lineTo(-fw * 0.3, -fh / 2 + 30 * U * ps); ctx.arc(-fw * 0.3 + 7 * U * ps, -fh / 2 + 30 * U * ps, 7 * U * ps, Math.PI, 0, true); ctx.lineTo(-fw * 0.3 + 14 * U * ps, -fh / 2 - 2 * U); ctx.stroke();
+    ctx.restore();
+  } else {
   ctx.fillStyle = "rgba(0,0,0,.35)"; ctx.beginPath(); ctx.ellipse(4 * U * ps, py + 6 * U * ps, 9 * U * ps, 5 * U * ps, 0, 0, 6.283); ctx.fill();
   const g = ctx.createRadialGradient(-3 * U * ps, py - 3 * U * ps, 1 * U, 0, py, 11 * U * ps);
   g.addColorStop(0, "#ff6b6b"); g.addColorStop(1, "#9b0f16");
   ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, py, 10 * U * ps, 0, 6.283); ctx.fill();
   ctx.restore();
+  }
   // A yellow note stuck at the photo's outer top corner.
   if (k.note && e > 0.3) {
     const qn = out3((e - 0.3) / 0.4), side = k.nside ?? (k.x < 0.5 ? -1 : 1), ns = Math.max(0.8, sc);
@@ -1303,17 +1327,256 @@ function drawEvidence(ctx, s, t) {
   ctx.restore();
   // The channel's host, from behind, beside the wall (left of it; right of it in Latin letters): he points at each
   // new pin for a moment.
-  const shown = lay.filter(k => t >= k.at && t < k.at + 1.8).pop();
+  const shown = lay.filter(k => t >= k.at && t < k.at + 2.1).pop();
   let hand = null;
   if (shown) {
-    // Where the pin is on screen, through the camera's lean.
+    // Where the pin is on screen, through the camera's lean; his arm rises to it and comes back down.
     const p = evidencePoint(shown), sx = W / 2 + (p.x - fx * W) * z, sy = H / 2 + (p.y + evSize(shown.big, shown.plain).fh * 0.45 - fy * H) * z;
-    hand = { x: sx, y: sy, side: ltr ? "left" : undefined };
+    const e = t - shown.at;
+    hand = { x: sx, y: sy, side: ltr ? "left" : undefined, q: Math.min(clamp(e / 0.4), clamp((2.1 - e) / 0.45)) };
   }
   drawTeacher(ctx, s, t, [], hand, ltr ? W * 0.895 : W * 0.105);
   drawEvidenceLight(ctx);
   // The case file's name on its strip at the top (right; left in Latin letters).
   caseTitle(ctx, s, t, 40 * U, tw => [ltr ? W * 0.03 + tw / 2 : W * 0.97 - tw / 2, H * 0.07], ltr ? 1.2 : -1.2);
+}
+
+/* ------------------------------------------------------------------ the desk */
+/*
+ * The host's intelligence office (owner, 18 Dec 2026): a dim room with blinds, a city map and a filing cabinet; he sits
+ * at his desk under a green banker's lamp, seen over his shoulder, and the case's file, photographs and notes are laid
+ * out on the blotter in front of him one by one as the narrator reads them. Latin letters: he sits on the left and the
+ * papers spread to the right; Arabic: the mirror image.
+ */
+const deskRooms = new Map();
+function deskRoom(ltr) {
+  const key = `${W}x${H}:${ltr ? "l" : "r"}`;
+  if (deskRooms.has(key)) return deskRooms.get(key);
+  const mw = Math.round(W * 0.06), mh = Math.round(H * 0.06);
+  const c = document.createElement("canvas");
+  c.width = W + 2 * mw; c.height = H + 2 * mh;
+  const k = c.getContext("2d");
+  k.translate(mw, mh);
+  const r = rng(1971), m = x => (ltr ? x : W - x);
+  // The wall: cold green-grey plaster in the dark.
+  const wg = k.createLinearGradient(0, -mh, 0, H * 0.6);
+  wg.addColorStop(0, "#121719"); wg.addColorStop(1, "#1d2426");
+  k.fillStyle = wg; k.fillRect(-mw, -mh, W + 2 * mw, H + 2 * mh);
+  for (let n = 0; n < 2200; n++) { k.fillStyle = r() < 0.5 ? "rgba(200,220,215,.022)" : "rgba(0,0,0,.1)"; const z = (1 + r() * 3) * U; k.fillRect(-mw + r() * (W + 2 * mw), -mh + r() * H, z, z); }
+  // The window with its blinds, night outside.
+  const wx = m(W * 0.7) - (ltr ? 0 : W * 0.22), wy = H * 0.05, ww = W * 0.22, wh = H * 0.36;
+  k.fillStyle = "#0b1218"; k.fillRect(wx, wy, ww, wh);
+  for (let n = 0; n < 16; n++) { const y = wy + (n + 0.5) * wh / 16; k.fillStyle = n % 2 ? "rgba(150,175,195,.16)" : "rgba(150,175,195,.08)"; k.fillRect(wx, y - wh / 40, ww, wh / 22); }
+  k.strokeStyle = "#2c2620"; k.lineWidth = 10 * U; k.strokeRect(wx, wy, ww, wh);
+  k.strokeStyle = INK; k.lineWidth = 3 * U; k.strokeRect(wx - 5 * U, wy - 5 * U, ww + 10 * U, wh + 10 * U);
+  // A city map pinned to the wall, routes marked in red.
+  const mx = m(W * 0.27) - (ltr ? 0 : W * 0.25), my = H * 0.07, mw2 = W * 0.25, mh2 = H * 0.3;
+  k.save(); k.translate(mx + mw2 / 2, my + mh2 / 2); k.rotate((ltr ? -1 : 1) * 0.6 * D); k.translate(-mw2 / 2, -mh2 / 2);
+  k.shadowColor = "rgba(0,0,0,.55)"; k.shadowBlur = 20 * U; k.shadowOffsetY = 8 * U;
+  k.fillStyle = "#b9b096"; k.fillRect(0, 0, mw2, mh2); k.shadowColor = "transparent";
+  k.strokeStyle = "rgba(90,80,60,.45)"; k.lineWidth = 1.5 * U;
+  for (let n = 0; n < 26; n++) { k.beginPath(); const y0 = r() * mh2; k.moveTo(0, y0); k.bezierCurveTo(mw2 * 0.3, y0 + (r() - 0.5) * 60 * U, mw2 * 0.6, y0 + (r() - 0.5) * 60 * U, mw2, y0 + (r() - 0.5) * 40 * U); k.stroke(); }
+  for (let n = 0; n < 18; n++) { k.beginPath(); const x0 = r() * mw2; k.moveTo(x0, 0); k.lineTo(x0 + (r() - 0.5) * 70 * U, mh2); k.stroke(); }
+  k.fillStyle = "rgba(70,110,140,.35)"; k.beginPath(); k.moveTo(0, mh2 * 0.72); k.bezierCurveTo(mw2 * 0.3, mh2 * 0.6, mw2 * 0.6, mh2 * 0.9, mw2, mh2 * 0.78); k.lineTo(mw2, mh2); k.lineTo(0, mh2); k.fill();
+  k.strokeStyle = "#a3161d"; k.lineWidth = 3 * U;
+  for (let n = 0; n < 4; n++) { k.beginPath(); k.arc(mw2 * (0.15 + r() * 0.7), mh2 * (0.15 + r() * 0.5), (8 + r() * 10) * U, 0, 6.283); k.stroke(); }
+  k.beginPath(); k.moveTo(mw2 * 0.2, mh2 * 0.3); k.quadraticCurveTo(mw2 * 0.5, mh2 * 0.1, mw2 * 0.8, mh2 * 0.45); k.setLineDash([10 * U, 7 * U]); k.stroke(); k.setLineDash([]);
+  k.strokeStyle = INK; k.lineWidth = 2.4 * U; k.strokeRect(0, 0, mw2, mh2);
+  for (const [px, py] of [[0.03, 0.03], [0.97, 0.03]]) { k.fillStyle = "#c1121f"; k.beginPath(); k.arc(mw2 * px, mh2 * py, 6 * U, 0, 6.283); k.fill(); }
+  k.restore();
+  // A filing cabinet at the far side, a drawer half open.
+  const cx = ltr ? W * 0.935 : W * 0.005, cw = W * 0.08;
+  k.fillStyle = "#26302a"; k.fillRect(cx, H * 0.12, cw, H * 0.45);
+  for (let n = 0; n < 4; n++) { const y = H * 0.14 + n * H * 0.105; k.strokeStyle = "rgba(0,0,0,.6)"; k.lineWidth = 2 * U; k.strokeRect(cx + 6 * U, y, cw - 12 * U, H * 0.095); k.fillStyle = "#e8dfc6"; k.fillRect(cx + cw * 0.3, y + H * 0.02, cw * 0.4, H * 0.022); k.fillStyle = "#8d8f88"; k.fillRect(cx + cw * 0.38, y + H * 0.055, cw * 0.24, H * 0.012); }
+  k.strokeStyle = INK; k.lineWidth = 3 * U; k.strokeRect(cx, H * 0.12, cw, H * 0.45);
+  // The desk: dark walnut seen from above and in front, its far edge across the room.
+  const top = H * 0.5;
+  const dg = k.createLinearGradient(0, top, 0, H + mh);
+  dg.addColorStop(0, "#3a2618"); dg.addColorStop(0.5, "#4a301e"); dg.addColorStop(1, "#2a1a10");
+  k.fillStyle = dg; k.beginPath(); k.moveTo(-mw, top + 8 * U); k.lineTo(W + mw, top); k.lineTo(W + mw, H + mh); k.lineTo(-mw, H + mh); k.closePath(); k.fill();
+  k.strokeStyle = "rgba(0,0,0,.22)"; k.lineWidth = 1.6 * U;
+  for (let n = 0; n < 70; n++) { const y = top + r() * (H + mh - top); k.beginPath(); k.moveTo(-mw, y); k.bezierCurveTo(W * 0.3, y + (r() - 0.5) * 14 * U, W * 0.7, y + (r() - 0.5) * 14 * U, W + mw, y + (r() - 0.5) * 10 * U); k.stroke(); }
+  k.fillStyle = "#1a110a"; k.fillRect(-mw, top - 4 * U, W + 2 * mw, 10 * U);
+  // The green leather blotter where the papers go.
+  const b = deskBlotter(ltr);
+  k.fillStyle = "#1f3a2c"; k.fillRect(b.x0, b.y0, b.x1 - b.x0, b.y1 - b.y0);
+  for (let n = 0; n < 900; n++) { k.fillStyle = r() < 0.5 ? "rgba(120,170,130,.05)" : "rgba(0,0,0,.08)"; k.fillRect(b.x0 + r() * (b.x1 - b.x0), b.y0 + r() * (b.y1 - b.y0), 2 * U, 2 * U); }
+  k.fillStyle = "#2a1c12"; k.fillRect(b.x0 - 10 * U, b.y0, 14 * U, b.y1 - b.y0); k.fillRect(b.x1 - 4 * U, b.y0, 14 * U, b.y1 - b.y0);
+  k.strokeStyle = INK; k.lineWidth = 2.6 * U; k.strokeRect(b.x0, b.y0, b.x1 - b.x0, b.y1 - b.y0);
+  // The lamp: brass foot, green glass shade, at the far corner of the desk.
+  const lx = ltr ? W * 0.84 : W * 0.16, ly = H * 0.47;
+  k.fillStyle = "#8a6a2e"; k.beginPath(); k.ellipse(lx, ly + H * 0.05, W * 0.035, H * 0.012, 0, 0, 6.283); k.fill(); k.strokeStyle = INK; k.lineWidth = 2 * U; k.stroke();
+  k.fillStyle = "#a07a34"; k.fillRect(lx - 4 * U, ly - H * 0.08, 8 * U, H * 0.13);
+  k.fillStyle = "#14532d"; k.beginPath(); k.moveTo(lx - W * 0.055, ly - H * 0.06); k.quadraticCurveTo(lx, ly - H * 0.12, lx + W * 0.055, ly - H * 0.06); k.closePath(); k.fill(); k.strokeStyle = INK; k.lineWidth = 2.6 * U; k.stroke();
+  k.fillStyle = "rgba(255,236,170,.9)"; k.beginPath(); k.ellipse(lx, ly - H * 0.06, W * 0.05, H * 0.008, 0, 0, 6.283); k.fill();
+  // A pen and a magnifying glass on the desk.
+  const px = ltr ? W * 0.93 : W * 0.07;
+  k.save(); k.translate(px, H * 0.8); k.rotate((ltr ? -1 : 1) * 25 * D);
+  k.fillStyle = "#111"; k.fillRect(-4 * U, -70 * U, 8 * U, 120 * U); k.fillStyle = "#c9a24a"; k.fillRect(-4 * U, -70 * U, 8 * U, 12 * U); k.restore();
+  k.save(); k.translate(ltr ? W * 0.9 : W * 0.1, H * 0.62); k.rotate((ltr ? 1 : -1) * 30 * D);
+  k.strokeStyle = "#3b2a1a"; k.lineWidth = 12 * U; k.beginPath(); k.moveTo(0, 0); k.lineTo(0, 90 * U); k.stroke();
+  k.strokeStyle = "#b8b2a2"; k.lineWidth = 7 * U; k.beginPath(); k.arc(0, -36 * U, 36 * U, 0, 6.283); k.stroke();
+  k.fillStyle = "rgba(200,225,235,.12)"; k.fill(); k.restore();
+  deskRooms.set(key, c);
+  while (deskRooms.size > 3) deskRooms.delete(deskRooms.keys().next().value);
+  return c;
+}
+/** The blotter (px): the papers' area, clear of the host in the foreground and of the lamp. */
+function deskBlotter(ltr) {
+  const port = H > W;
+  const x0 = port ? W * 0.06 : W * 0.3, x1 = port ? W * 0.94 : W * 0.78, y0 = H * (port ? 0.46 : 0.53), y1 = H * (port ? 0.8 : 0.88);
+  return ltr ? { x0, x1, y0, y1 } : { x0: W - x1, x1: W - x0, y0, y1 };
+}
+/** Where each paper lies on the blotter: the file near his hand, the other papers in rows beside it. */
+function deskLayout(s) {
+  if (s._desk) return s._desk;
+  const ltr = isLtr(s), b = deskBlotter(ltr), pins = s.pins || [], n = pins.length, port = H > W;
+  const r = rng(305 + n * 11);
+  const bw = b.x1 - b.x0, bh = b.y1 - b.y0;
+  // Landscape: the file at the near end of the blotter, the papers in a grid over the rest. Portrait: the file at the
+  // back, the papers in rows toward him.
+  const grid = port ? { x0: b.x0, x1: b.x1, y0: b.y0 + bh * 0.36, y1: b.y1 } : ltr ? { x0: b.x0 + bw * 0.36, x1: b.x1, y0: b.y0, y1: b.y1 } : { x0: b.x0, x1: b.x1 - bw * 0.36, y0: b.y0, y1: b.y1 };
+  const others = Math.max(1, n - 1), cols = port ? 3 : others <= 2 ? 2 : 3, rows = Math.max(1, Math.ceil(others / cols));
+  const cw = (grid.x1 - grid.x0) / cols, rh = (grid.y1 - grid.y0) / rows;
+  const sc = (port ? 1.8 : 0.85) * (rows >= 3 ? 0.72 : rows === 2 ? 0.84 : 1);
+  s._desk = pins.map((p, i) => {
+    const plain = !(s.photos || []).some(ph => ph.pin === i);
+    if (i === 0) {
+      const fx = port ? (b.x0 + b.x1) / 2 : ltr ? b.x0 + bw * 0.18 : b.x1 - bw * 0.18, fy = port ? b.y0 + bh * 0.16 : b.y0 + bh * 0.5;
+      return { ...p, x: fx / W, y: fy / H, big: true, plain, folder: true, rot: (r() - 0.5) * 4 * D, sc: 1, ltr };
+    }
+    const j = i - 1, c = j % cols, row = Math.floor(j / cols);
+    // Reading order: from his side outward, row after row.
+    const cc = ltr ? c : cols - 1 - c;
+    const x = grid.x0 + cw * (cc + 0.5) + (r() - 0.5) * cw * 0.12, y = grid.y0 + rh * (row + 0.5) + (r() - 0.5) * rh * 0.1;
+    return { ...p, x: x / W, y: y / H, big: false, plain, rot: (r() - 0.5) * 12 * D, sc, ltr, nside: cc >= cols / 2 ? 1 : -1 };
+  });
+  return s._desk;
+}
+/** The case file: a manila folder, its typed name and a red stamp. */
+function drawFolder(ctx, k, t, s) {
+  if (t < k.at) return;
+  const e = t - k.at, q = out3(e / 0.6), fw = W * (H > W ? 0.5 : 0.17), fh = fw * 0.78;
+  ctx.save();
+  ctx.translate(k.x * W, lerp(k.y * H + H * 0.25, k.y * H, q)); ctx.rotate(k.rot); ctx.scale(1, 0.94);
+  ctx.globalAlpha *= clamp(e / 0.2);
+  ctx.shadowColor = "rgba(0,0,0,.6)"; ctx.shadowBlur = 26 * U; ctx.shadowOffsetY = 12 * U;
+  ctx.fillStyle = "#d9b977"; ctx.fillRect(-fw / 2, -fh / 2, fw, fh);
+  ctx.shadowColor = "transparent";
+  ctx.fillRect(-fw / 2 + fw * 0.06, -fh / 2 - fh * 0.08, fw * 0.3, fh * 0.1);
+  ctx.strokeStyle = "rgba(90,60,20,.5)"; ctx.lineWidth = 2 * U; ctx.strokeRect(-fw / 2, -fh / 2, fw, fh);
+  // A typed sheet half out of it.
+  ctx.fillStyle = "#f3eee0"; ctx.fillRect(-fw * 0.42, -fh * 0.38, fw * 0.84, fh * 0.7);
+  ctx.fillStyle = "rgba(40,40,40,.55)";
+  for (let l = 0; l < 7; l++) ctx.fillRect(-fw * 0.36, -fh * 0.16 + l * fh * 0.07, fw * (0.5 + ((l * 37) % 23) / 100), 2.2 * U);
+  ctx.font = `700 ${Math.min(fh * 0.13, 40 * U)}px ${HAND}`; ctx.direction = k.ltr ? "ltr" : "rtl"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.fillStyle = "#15120f";
+  const tw = ctx.measureText(k.caption).width;
+  if (tw > fw * 0.78) ctx.font = `700 ${Math.min(fh * 0.13, 40 * U) * (fw * 0.78) / tw}px ${HAND}`;
+  ctx.fillText(k.caption, 0, -fh * 0.26);
+  // The stamp lands a moment after the folder.
+  const qs = clamp((e - 0.5) / 0.25);
+  if (qs > 0) {
+    ctx.save(); ctx.translate(fw * 0.22, fh * 0.22); ctx.rotate(-12 * D); ctx.scale(lerp(1.6, 1, qs), lerp(1.6, 1, qs)); ctx.globalAlpha *= qs * 0.85;
+    ctx.strokeStyle = "#b3121a"; ctx.lineWidth = 3.4 * U; ctx.strokeRect(-fw * 0.17, -fh * 0.07, fw * 0.34, fh * 0.14);
+    ctx.font = `800 ${fh * 0.085}px ${HAND}`; ctx.fillStyle = "#b3121a"; ctx.direction = "ltr"; ctx.fillText(s.deskStamp || "CASE FILE", 0, fh * 0.005);
+    ctx.restore();
+  }
+  ctx.restore();
+}
+/** The host over whose shoulder we look: his back, head and one arm in the foreground, lit from the lamp. */
+function drawSeatedHost(ctx, s, t, target) {
+  const ltr = isLtr(s), port = H > W, sg = ltr ? 1 : -1;
+  const u = Math.min(W, H) / 1000;
+  const bx = ltr ? W * (port ? 0.2 : 0.13) : W * (port ? 0.8 : 0.87), breath = Math.sin(t * 1.3) * 3 * u;
+  const shY = H * (port ? 0.86 : 0.83) - breath, headY = shY - 150 * u;
+  const reach = target ? inOut(clamp(target.q)) : 0;
+  const look = target ? clamp((target.x - bx) / (W * 0.5), -1, 1) * reach : 0;
+  ctx.save();
+  ctx.lineJoin = "round"; ctx.lineCap = "round";
+  // The arm that lays the papers down (the inner one), resting on the desk's edge between them.
+  const sx = bx + sg * 120 * u, sy = shY + 30 * u;
+  const rx = bx + sg * 260 * u, ry = H * 0.96;
+  // He reaches as far as an arm goes: a paper further away gets his hand toward it, not a stretched arm.
+  let tx = target ? target.x : rx, ty = target ? target.y : ry;
+  const d = Math.hypot(tx - sx, ty - sy), max = 420 * u;
+  if (d > max) { tx = sx + (tx - sx) * max / d; ty = sy + (ty - sy) * max / d; }
+  const hx = lerp(rx, tx, reach), hy = lerp(ry, ty, reach);
+  const ex = (sx + hx) / 2 + sg * 30 * u, ey = Math.max(sy, hy) + 60 * u;
+  ctx.strokeStyle = INK; ctx.lineWidth = 72 * u; ctx.beginPath(); ctx.moveTo(sx, sy); ctx.quadraticCurveTo(ex, ey, hx, hy); ctx.stroke();
+  ctx.strokeStyle = "#4f6f8c"; ctx.lineWidth = 64 * u; ctx.beginPath(); ctx.moveTo(sx, sy); ctx.quadraticCurveTo(ex, ey, hx, hy); ctx.stroke();
+  // The shirt's cuff, then the hand flat on the paper.
+  const ang = Math.atan2(hy - ey, hx - ex);
+  ctx.save(); ctx.translate(hx, hy); ctx.rotate(ang);
+  ctx.fillStyle = "#e9e4d8"; ctx.fillRect(-34 * u, -33 * u, 14 * u, 66 * u); ctx.strokeStyle = INK; ctx.lineWidth = 3 * u; ctx.strokeRect(-34 * u, -33 * u, 14 * u, 66 * u);
+  ctx.fillStyle = "#b98d66"; ctx.beginPath(); ctx.ellipse(6 * u, 0, 34 * u, 25 * u, 0, 0, 6.283); ctx.fill(); ctx.stroke();
+  ctx.strokeStyle = "rgba(0,0,0,.35)"; ctx.lineWidth = 2 * u;
+  for (const f of [-12, 0, 12]) { ctx.beginPath(); ctx.moveTo(18 * u, f * u); ctx.lineTo(36 * u, f * u * 1.1); ctx.stroke(); }
+  ctx.restore();
+  // The back and shoulders: a shirt in the dark, the lamp's light along the far shoulder.
+  const back = new Path2D();
+  back.moveTo(bx - 230 * u, H + 20 * u);
+  back.quadraticCurveTo(bx - 240 * u, shY + 10 * u, bx - 120 * u, shY - 20 * u);
+  back.quadraticCurveTo(bx, shY - 50 * u, bx + 120 * u, shY - 20 * u);
+  back.quadraticCurveTo(bx + 240 * u, shY + 10 * u, bx + 230 * u, H + 20 * u);
+  back.closePath();
+  ctx.fillStyle = "#3f5b75"; ctx.fill(back);
+  ctx.save(); ctx.clip(back);
+  const rim = ctx.createLinearGradient(bx - sg * 200 * u, 0, bx + sg * 240 * u, 0);
+  rim.addColorStop(0, "rgba(0,0,0,.35)"); rim.addColorStop(0.75, "rgba(0,0,0,0)"); rim.addColorStop(1, "rgba(255,220,150,.28)");
+  ctx.fillStyle = rim; ctx.fillRect(bx - 260 * u, shY - 60 * u, 520 * u, H);
+  ctx.strokeStyle = "rgba(0,0,0,.3)"; ctx.lineWidth = 4 * u; ctx.beginPath(); ctx.moveTo(bx, shY - 40 * u); ctx.lineTo(bx, H); ctx.stroke();
+  ctx.restore();
+  ctx.strokeStyle = INK; ctx.lineWidth = 5 * u; ctx.stroke(back);
+  // Neck, ears and the back of the head, turning a little toward the paper he takes.
+  const hxh = bx + look * 26 * u;
+  ctx.fillStyle = "#a87f5c"; ctx.fillRect(hxh - 34 * u, headY + 70 * u, 68 * u, 90 * u); ctx.strokeStyle = INK; ctx.lineWidth = 4 * u; ctx.strokeRect(hxh - 34 * u, headY + 70 * u, 68 * u, 90 * u);
+  for (const sd of [-1, 1]) { ctx.fillStyle = "#b98d66"; ctx.beginPath(); ctx.ellipse(hxh + sd * 84 * u - look * 10 * u, headY + 10 * u, 17 * u, 30 * u, 0, 0, 6.283); ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 3.6 * u; ctx.stroke(); }
+  ctx.fillStyle = "#17130f"; ctx.beginPath(); ctx.ellipse(hxh, headY, 84 * u, 96 * u, look * 0.08, 0, 6.283); ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 5 * u; ctx.stroke();
+  const gl = ctx.createRadialGradient(hxh + sg * 40 * u, headY - 50 * u, 4 * u, hxh + sg * 40 * u, headY - 50 * u, 70 * u);
+  gl.addColorStop(0, "rgba(255,220,150,.22)"); gl.addColorStop(1, "rgba(255,220,150,0)");
+  ctx.fillStyle = gl; ctx.beginPath(); ctx.ellipse(hxh, headY, 84 * u, 96 * u, 0, 0, 6.283); ctx.fill();
+  ctx.restore();
+}
+function drawDesk(ctx, s, t) {
+  const ltr = isLtr(s), lay = deskLayout(s);
+  for (const [i, k] of lay.entries()) k.photo = (s.photos || []).find(ph => ph.pin === i && ph.image);
+  // The camera: a slow push toward the desk, leaning toward the paper just laid down.
+  let fx = 0.5, fy = 0.52, z = 1 + Math.min(0.05, Math.max(0, t - s.start) * 0.0025);
+  const recent = lay.filter(k => t >= k.at && t < k.at + 2.4).pop();
+  if (recent) { const e = t - recent.at, q = e < 0.7 ? inOut(e / 0.7) : e > 1.6 ? 1 - inOut((e - 1.6) / 0.8) : 1; fx = lerp(fx, recent.x, q * 0.22); fy = lerp(fy, recent.y, q * 0.18); z *= lerp(1, 1.05, q); }
+  ctx.save();
+  ctx.translate(W / 2, H / 2); ctx.scale(z, z); ctx.translate(-fx * W, -fy * H);
+  ctx.drawImage(deskRoom(ltr), -Math.round(W * 0.06), -Math.round(H * 0.06));
+  caseTitle(ctx, s, t, 34 * U, tw => [ltr ? W * 0.1 + tw / 2 : W * 0.9 - tw / 2, H > W ? H * 0.04 : H * 0.42], ltr ? -1.5 : 1.5);
+  // The papers: the file first, then each sheet slides in from his hand and settles.
+  if (lay[0]) drawFolder(ctx, lay[0], t, s);
+  lay.forEach((k, i) => {
+    if (!i || t < k.at) return;
+    const e = t - k.at, q = out3(e / 0.55);
+    const from = { x: ltr ? 0.18 : 0.82, y: 0.95 };
+    const kk = { ...k, x: lerp(from.x, k.x, q), y: lerp(from.y, k.y, q), rot: lerp(k.rot - 0.5, k.rot, q) };
+    ctx.save(); ctx.translate(kk.x * W, kk.y * H); ctx.scale(1, 0.94); ctx.translate(-kk.x * W, -kk.y * H);
+    drawPin(ctx, { ...kk, at: k.at - 0.45 }, t, i, false);
+    ctx.restore();
+  });
+  // The lamp's pool of light on the papers, the room falling into the dark.
+  const lx = ltr ? W * 0.84 : W * 0.16;
+  const lg = ctx.createRadialGradient(lx - (ltr ? 1 : -1) * W * 0.2, H * 0.68, H * 0.05, lx - (ltr ? 1 : -1) * W * 0.2, H * 0.68, H * 0.75);
+  lg.addColorStop(0, "rgba(255,226,160,.20)"); lg.addColorStop(0.55, "rgba(255,210,140,.05)"); lg.addColorStop(1, "rgba(0,0,0,.45)");
+  ctx.fillStyle = lg; ctx.fillRect(-W * 0.1, -H * 0.1, W * 1.2, H * 1.2);
+  ctx.restore();
+  // Bands of light from the blinds across the room.
+  ctx.save(); ctx.globalCompositeOperation = "screen"; ctx.fillStyle = "rgba(140,170,200,.035)";
+  for (let n = 0; n < 7; n++) { ctx.beginPath(); const x0 = (ltr ? W * 0.62 : W * 0.38) + (ltr ? -1 : 1) * n * W * 0.07; ctx.moveTo(x0, 0); ctx.lineTo(x0 + (ltr ? -1 : 1) * W * 0.03, 0); ctx.lineTo(x0 + (ltr ? -1 : 1) * W * 0.45, H); ctx.lineTo(x0 + (ltr ? -1 : 1) * W * 0.42, H); ctx.fill(); }
+  ctx.restore();
+  // His hand goes to the newest paper as it lands, then rests again.
+  let target = null;
+  if (recent && recent !== lay[0]) {
+    const e = t - recent.at, p = { x: W / 2 + (recent.x * W - fx * W) * z, y: H / 2 + (recent.y * H + H * 0.06 - fy * H) * z };
+    target = { ...p, q: Math.min(clamp(e / 0.45), clamp((2.4 - e) / 0.6)) };
+  }
+  drawSeatedHost(ctx, s, t, target);
 }
 
 /* ------------------------------------------------------------------ the two boards */
@@ -1327,12 +1590,14 @@ function duoGeo(s) {
   if (s._duo) return s._duo;
   const ltr = isLtr(s);
   const flip = b => (ltr ? { ...b, x0: 1 - b.x1, x1: 1 - b.x0 } : b);
-  const cork = flip({ x0: 0.035, y0: 0.075, x1: 0.425, y1: 0.665 }), slate = flip({ x0: 0.515, y0: 0.075, x1: 0.965, y1: 0.665 });
+  // The crime channel's wall ("wide"): the investigation board takes the larger part, the slate the rest.
+  const cork = flip(s.wide ? { x0: 0.03, y0: 0.07, x1: 0.545, y1: 0.67 } : { x0: 0.035, y0: 0.075, x1: 0.425, y1: 0.665 });
+  const slate = flip(s.wide ? { x0: 0.625, y0: 0.075, x1: 0.97, y1: 0.665 } : { x0: 0.515, y0: 0.075, x1: 0.965, y1: 0.665 });
   const f = 0.012;
   const inner = { x0: cork.x0 + f, y0: cork.y0 + f * 1.8, x1: cork.x1 - f, y1: cork.y1 - f * 1.8 };
   const iw = inner.x1 - inner.x0, ih = inner.y1 - inner.y0;
   // The polaroids lean away from the host, who stands at the board's inner edge.
-  const ev = { ...inner, sc: 0.6, cx: inner.x0 + iw * (ltr ? 0.55 : 0.45), cy: inner.y0 + ih * 0.54, rx: iw * 0.34, ry: ih * 0.31, top: 0.045, bottom: 0.012, side: 0.006 };
+  const ev = { ...inner, sc: s.wide ? 0.72 : 0.6, cx: inner.x0 + iw * (ltr ? 0.55 : 0.45), cy: inner.y0 + ih * 0.54, rx: iw * 0.34, ry: ih * 0.31, top: 0.045, bottom: 0.012, side: 0.006 };
   // evidenceLayout mirrors Latin walls itself: give it the Arabic-side centre.
   if (ltr) ev.cx = inner.x0 + iw * 0.45;
   const mid = (Math.max(cork.x0, slate.x0) + Math.min(cork.x1, slate.x1)) / 2;
@@ -1340,14 +1605,14 @@ function duoGeo(s) {
     ltr, cork, slate, ev, mid,
     // Where he stands to point: at the wall's side of the gap.
     stand: ltr ? mid + 0.012 : mid - 0.012,
-    chalk: { left: slate.x0 + 0.03, right: slate.x1 - 0.03, top: slate.y0 + 0.055, bottom: slate.y1 - 0.06, fs: 62 },
+    chalk: { left: slate.x0 + 0.03, right: slate.x1 - 0.03, top: slate.y0 + 0.055, bottom: slate.y1 - 0.06, fs: s.wide ? 54 : 62 },
   };
   return s._duo;
 }
 const duoWalls = new Map();
 /** The wall, both boards' frames, the felt and the slate: painted once (with a margin for the camera). */
 function duoWall(s) {
-  const g = duoGeo(s), key = `${W}x${H}:${g.ltr ? "l" : "r"}`;
+  const g = duoGeo(s), key = `${W}x${H}:${g.ltr ? "l" : "r"}:${s.wide ? "w" : "e"}`;
   if (duoWalls.has(key)) return duoWalls.get(key);
   const mw = Math.round(W * 0.06), mh = Math.round(H * 0.06);
   const c = document.createElement("canvas");
@@ -1453,7 +1718,7 @@ function duoHost(s, t, lay, ev, g) {
       const k = ev[sp.pin];
       if (k && t >= k.at) {
         const p = evidencePoint(k);
-        hand = { x: p.x, y: p.y + evSize(k.big, k.plain, k.sc).fh * 0.45, side: ltr ? undefined : "left" };
+        hand = { x: p.x, y: p.y + evSize(k.big, k.plain, k.sc).fh * 0.45, side: ltr ? undefined : "left", q: Math.min(clamp((t - k.at) / 0.4), clamp((sp.to + 0.05 - t) / 0.4)) };
       }
     }
     return { x: xOf(sp, tt), hand, walking: false, at: t >= sp.from ? sp.at : "wait" };
@@ -1468,6 +1733,8 @@ function drawDuo(ctx, s, t) {
   const lay = lessonLayout(ctx, s);
   const ev = evidenceLayout(s, g.ev);
   const host = duoHost(s, t, lay, ev, g);
+  // His speed from where he is a moment before and after: the walk blends in and out.
+  const speed = Math.abs(duoHost(s, t + 0.06, lay, ev, g).x - duoHost(s, t - 0.06, lay, ev, g).x) / 0.12;
   // A gentle lean toward the board he is at (both boards stay whole in the frame).
   const lean = clamp((host.x / W - g.mid) / 0.42, -1, 1);
   const fx = 0.5 + lean * 0.014, z = 1.02 + Math.min(0.012, Math.max(0, t - s.start) * 0.0006);
@@ -1478,7 +1745,7 @@ function drawDuo(ctx, s, t) {
   drawPins(ctx, s, ev, t);
   caseTitle(ctx, s, t, 30 * U, () => [((g.cork.x0 + g.cork.x1) / 2) * W, g.cork.y0 * H + 4 * U], g.ltr ? 1 : -1);
   const chalkHand = chalkPass(ctx, s, t, lay);
-  drawTeacher(ctx, s, t, lay, host.at === "chalk" ? chalkHand : host.hand, host.x, host.walking);
+  drawTeacher(ctx, s, t, lay, host.at === "chalk" ? chalkHand : host.hand, host.x, host.walking, speed);
   ctx.restore();
   // The lamp above the two boards, the dark around them.
   const lg = ctx.createRadialGradient(W * 0.5, H * 0.04, H * 0.05, W * 0.5, H * 0.42, H * 1.05);
@@ -1514,6 +1781,7 @@ function drawDuoVertical(ctx, s, t) {
 /* ------------------------------------------------------------------ one scene, whole */
 export function drawScene(ctx, s, t, alpha = 1) {
   if (s.duo) { ctx.save(); ctx.globalAlpha = alpha; if (W > H) drawDuo(ctx, s, t); else drawDuoVertical(ctx, s, t); ctx.restore(); return; }
+  if (s.evidence && s.desk) { ctx.save(); ctx.globalAlpha = alpha; drawDesk(ctx, s, t); ctx.restore(); return; }
   if (s.evidence) { ctx.save(); ctx.globalAlpha = alpha; drawEvidence(ctx, s, t); ctx.restore(); return; }
   if (s.draw) s.image = backdropOf(s);
   if (!s.image) return;
