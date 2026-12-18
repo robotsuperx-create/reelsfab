@@ -54,7 +54,9 @@ for (let k = 0; k < rest.length; k += 2) {
   if (start == null || next == null) { console.log(`✗ line ${n}: no place for this line in the film`); continue; }
 
   // 1. The new voice, in the film's own voice and settings.
-  const mini = { ...script, lines: [line] } as CinemaScript;
+  // A chapter line keeps its chapter's number (alone, the compiler would number its card "01").
+  const chapterFrom = (script.chapterFrom ?? 1) + script.lines.slice(0, n).filter(l => l.chapter).length;
+  const mini = { ...script, lines: [line], chapterFrom } as CinemaScript;
   await mkdir(join(tmp, String(n)), { recursive: true });
   const voiced = await voiceLines(mini, join(tmp, String(n)));
   const timing = voiced.timings[0];
