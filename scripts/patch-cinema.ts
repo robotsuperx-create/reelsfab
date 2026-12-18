@@ -21,7 +21,7 @@ for (const [k, [a, b]] of ranges.entries()) {
   const out = join(dir, `patch${k}.mp4`);
   // Patches already recorded by an interrupted run are kept.
   if (existsSync(out) && !process.env.REPATCH) { console.log(`= patch ${k}: kept`); patches.push(out); continue; }
-  const r = await recordCinema({ dir, width: plan.w, height: plan.h, fps: 30, from: a, to: b, out });
+  const r = await recordCinema({ dir, width: plan.w, height: plan.h, fps: (plan as { fps?: number }).fps ?? 30, from: a, to: b, out });
   console.log(`✓ patch ${k}: ${a}–${b} s (${r.frames} frames)`);
   patches.push(out);
 }

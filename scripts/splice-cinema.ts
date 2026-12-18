@@ -6,7 +6,7 @@
 import "dotenv/config";
 import { execFile } from "node:child_process";
 import { existsSync } from "node:fs";
-import { mkdir, rename, rm, writeFile } from "node:fs/promises";
+import { mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { promisify } from "node:util";
 import { outputDir } from "../server/output";
@@ -42,7 +42,8 @@ await mkdir(work, { recursive: true });
 const list: string[] = [];
 let t = 0, n = 0;
 // The same encoder as the film itself, so the copied and the re-encoded pieces join cleanly.
-const enc = [...(await filmEncoder()), "-r", "30"];
+const fps = (JSON.parse(await readFile(join(dir, "plan.json"), "utf8").catch(() => "{}")) as { fps?: number }).fps ?? 30;
+const enc = [...(await filmEncoder()), "-r", String(fps)];
 for (const p of pieces) {
   if (p.s > t + 0.001) {
     const f = join(work, `c${n++}.mp4`);

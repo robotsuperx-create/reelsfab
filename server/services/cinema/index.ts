@@ -649,14 +649,18 @@ async function runJob(job: CinemaJob, userId: number | null, write?: (job: Cinem
   const look: AskImages | undefined = engine ? (system, prompt, what, images) => ask(engine, system, prompt, { id: 0, userId, what, refType: "cinema" }, images) : undefined;
   const credits = await resolveNeeds(plan, dir, userId, l => say(job, l), briefs, look, backdropKey(script.title));
   const { needs: _n, cues, lineStarts, ...page } = plan;
-  await writeFile(join(dir, "plan.json"), JSON.stringify(page));
+  // A long horizontal film is recorded at 24 frames a second (the cinema rate; drawn pictures lose nothing, and the
+  // recording takes a fifth less time); reels and short videos keep 30. CINEMA_FPS overrides. Kept in plan.json so a
+  // later patch records its stretches at the same rate.
+  const fps = Number(process.env.CINEMA_FPS) || (script.format === "16:9" && plan.duration > 600 ? 24 : 30);
+  await writeFile(join(dir, "plan.json"), JSON.stringify({ ...page, fps }));
   job.status = "recording";
   job.progress = 0;
   await say(job, "› يرسم الفيديو إطارًا إطارًا…");
   const size = CINEMA_SIZE[script.format];
   let lastSaved = Date.now();
   const rec = await recordCinema({
-    dir, width: size.w, height: size.h, fps: 30,
+    dir, width: size.w, height: size.h, fps,
     onProgress: (d, t) => {
       job.progress = Math.round((d / t) * 100);
       if (Date.now() - lastSaved > 3000) { lastSaved = Date.now(); void save(job); }
