@@ -15,7 +15,8 @@ function lexicon() {
   list = new Map();
   try {
     const raw = JSON.parse(readFileSync(join(process.cwd(), "tools/cinema/pronounce.json"), "utf8")) as Record<string, string>;
-    for (const [k, v] of Object.entries(raw)) list.set(bare(k), v);
+    // Keys learnt with their punctuation ("Isdalen.") would never match: a word is looked up without it.
+    for (const [k, v] of Object.entries(raw)) list.set(bare(k).replace(/^[«"(]+|[.،,؛:!?؟…»")]+$/gu, ""), v);
   } catch { /* no list: the vowelled line as it is */ }
   return list;
 }
