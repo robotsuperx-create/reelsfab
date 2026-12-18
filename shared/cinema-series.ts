@@ -6,6 +6,7 @@
 export const MAX_EPISODE_SECONDS = 1200;
 
 import { BOARD_LOOK, BOARDS_ONLY, BUSINESS_METHOD, CODWORLD_METHOD, CRIME_METHOD, ENGLISH_NARRATION, MIND_METHOD, MONEY_METHOD, MYSTERY_METHOD, PHOTO_DOSSIER } from "./board-series";
+import { DIRECTOR_CRAFT } from "./director-craft";
 
 export const CINEMA_SERIES = ["quiz", "whatif", "company", "logic", "story", "crime", "business", "money", "mind", "mystery", "codworld"] as const;
 /** The board channels (owner, 13 Dec 2026): told at the chalk slate and the investigation board by the host. */
@@ -24,6 +25,11 @@ export const CHANNEL_BRAND: Partial<Record<CinemaSeries, { name: string; tagline
   mind: { name: "Mind Board", tagline: "One idea, tested" },
   mystery: { name: "Lost Files", tagline: "History's unsolved cases" },
   codworld: { name: "أكاديمية CODWorld", tagline: "من الطلبية حتى الفلوس فيدّك" },
+};
+/** Each channel's colour grade, kept the same in every episode: it is part of how the channel is recognised. */
+export const CHANNEL_GRADE: Partial<Record<CinemaSeries, "warm" | "cold">> = {
+  crime: "cold", mystery: "cold", money: "cold",
+  business: "warm", mind: "warm", codworld: "warm", story: "warm", logic: "warm",
 };
 
 export const CINEMA_SERIES_INFO: Record<CinemaSeries, { label: string; hint: string; music: string; seconds: number; voice: string }> = {
@@ -133,6 +139,8 @@ ${method}
 
 ${narration}
 
+${DIRECTOR_CRAFT}
+
 ${BOARD_LOOK}
 
 ${photos ? PHOTO_DOSSIER : BOARDS_ONLY}`;
@@ -150,12 +158,16 @@ ${OWNER_STORY_RULES}
 
 ${NARRATION_STYLE}
 
+${DIRECTOR_CRAFT}
+
 ${ILLUSTRATED_RULES}`,
   logic: `SERIES: المفكك المنطقي — Arabic episodes of up to 20 minutes that take one idea apart logically, in the illustrated style.
 
 ${DECONSTRUCTION_METHOD}
 
 ${NARRATION_STYLE}
+
+${DIRECTOR_CRAFT}
 
 ${ILLUSTRATED_RULES}`,
   quiz: `SERIES: QUIZ SHOW (general knowledge, for a Western audience 25–65)

@@ -28,7 +28,7 @@ if (!job?.script || !job.lineStarts?.length) throw new Error("no script or line 
 const script = job.script as CinemaScript;
 const lineStarts = job.lineStarts;
 type Text = Record<string, unknown> & { at: number; until: number; words?: { w: string; at: number }[] };
-const plan = JSON.parse(await readFile(join(dir, "plan.json"), "utf8")) as { shots: Record<string, unknown>[]; texts: Text[]; subs?: { a: number; b: number; text: string }[]; duration: number; hush?: { t: number; dur: number }[] };
+const plan = JSON.parse(await readFile(join(dir, "plan.json"), "utf8")) as { shots: Record<string, unknown>[]; texts: Text[]; subs?: { a: number; b: number; text: string }[]; duration: number; hush?: { t: number; dur: number }[]; sfx?: { t: number; name: string; gain?: number; dur?: number }[] };
 if (!existsSync(join(dir, "plan.before-revoice.json"))) await copyFile(join(dir, "plan.json"), join(dir, "plan.before-revoice.json"));
 
 const tmp = await mkdtemp(join(dir, "revoice-"));
@@ -69,6 +69,9 @@ for (let k = 0; k < rest.length; k += 2) {
   const subs = [...(plan.subs ?? []).filter(s => !mine(s.a)), ...newSubs].sort((a, b) => a.a - b.a);
   for (let j = 0; j + 1 < subs.length; j++) subs[j].b = Math.min(subs[j].b, +(subs[j + 1].a - 0.02).toFixed(3));
   plan.subs = subs;
+  // The director's sounds on that line follow its new words.
+  const newSfx = (c.sfx ?? []).map(s => ({ ...s, t: +(s.t + shift).toFixed(3) }));
+  if (plan.sfx?.length || newSfx.length) plan.sfx = [...(plan.sfx ?? []).filter(s => !mine(s.t)), ...newSfx].sort((a, b) => a.t - b.t);
 
   // 3. The voice file of that line (the first original is kept once).
   if (!existsSync(join(dir, `line${n}.before.mp3`))) await copyFile(join(dir, `line${n}.mp3`), join(dir, `line${n}.before.mp3`));

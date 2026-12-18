@@ -5,7 +5,7 @@
  */
 import { CINEMA_MUSIC, cinemaScriptSchema, compileCinema, drawSpecSchema, estimateTiming, findWord, type CinemaScript } from "../../../shared/cinema";
 import { extractJsonObject } from "../../../shared/code-craft/storyboard";
-import { BOARD_SERIES, ILLUSTRATED_SERIES, MAX_EPISODE_SECONDS, RETENTION_RULES, SERIES_RULES, type CinemaSeries } from "../../../shared/cinema-series";
+import { BOARD_SERIES, CHANNEL_GRADE, ILLUSTRATED_SERIES, MAX_EPISODE_SECONDS, RETENTION_RULES, SERIES_RULES, type CinemaSeries } from "../../../shared/cinema-series";
 import { cityInfo } from "./cities";
 
 /** Motion-graphics shots an illustrated episode mixes between its scenes. */
@@ -133,6 +133,8 @@ export function scriptProblems(s: CinemaScript, seconds: number, series?: Cinema
       if (cue && cue !== "end" && findWord(words, cue) < 0) out.push(`line ${i + 1}: ${what} "${cue}" is not a word of its "say"`);
     };
     for (const p of l.pins ?? []) check(p.at, "pin at");
+    for (const x of l.sfx ?? []) check(x.at, "sfx at");
+    if (l.reveal && l.sfx?.length) out.push(`line ${i + 1}: a reveal line has no "sfx" — the music falls away so its words land bare`);
     for (const sh of l.shots) {
       check(sh.at, "shot at"); check(sh.arcsAt, "arcsAt"); check(sh.pulseAt, "pulseAt"); check(sh.cracksAt, "cracksAt"); check(sh.shatterAt, "shatterAt"); check(sh.fillAt, "fillAt");
       for (const f of sh.figures ?? []) { check(f.at, "figure at"); check(f.sayAt, "sayAt"); for (const b of f.beats ?? []) check(b.at, "beat at"); }
@@ -206,6 +208,10 @@ export function scriptProblems(s: CinemaScript, seconds: number, series?: Cinema
   }
   const silences = s.lines.filter(l => l.silence).length;
   if (silences > Math.max(1, Math.round(seconds / 120))) out.push(`${silences} silences — keep them for the heaviest moments, about one every 2–3 minutes`);
+  const reveals = s.lines.filter(l => l.reveal).length;
+  if (reveals > Math.max(1, Math.round(seconds / 100))) out.push(`${reveals} reveals — keep "reveal" for the one fact each chapter turns on, about one every 2 minutes`);
+  const sounds = s.lines.reduce((a, l) => a + (l.sfx?.length ?? 0), 0);
+  if (sounds > Math.max(2, Math.round(seconds / 15))) out.push(`${sounds} "sfx" — the story's own sounds come about once every 15–20 seconds, on the moments they belong to`);
   const types = s.lines.flatMap(l => l.shots.map(sh => sh.type));
   if (quiz) {
     const qs = types.filter(t => t === "quiz").length;
@@ -391,7 +397,8 @@ ${o.series && BOARD_SERIES.includes(o.series) ? `This part is told at the two bo
     await o.log?.(`✓ الجزء ${k + 1}/${outline.chapters.length}: ${ch.title} (${part.lines.length} جملة)`);
   }
   const music = (CINEMA_MUSIC as readonly string[]).includes(String(outline.music)) ? outline.music : "calm";
-  const grade = outline.grade === "cold" ? "cold" : "warm";
+  // A channel keeps its own grade in every episode; a free video takes the outline's.
+  const grade = (o.series && CHANNEL_GRADE[o.series]) ?? (outline.grade === "cold" ? "cold" : "warm");
   const illustrated = !!o.series && ILLUSTRATED_SERIES.includes(o.series);
   return cinemaScriptSchema.parse({ title: String(outline.title || "Untitled").slice(0, 160), format: o.format, lang: o.lang, music, grade, ...(illustrated ? { look: "illustrated", backdrops: backdrops.slice(0, 400) } : {}), lines: lines.slice(0, 1200), hold: 2 });
 }

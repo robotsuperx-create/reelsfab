@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { CINEMA_CHANNELS, channelBySlug, channelOfSeries, nextShortSlots, shortDescription } from "../../shared/cinema-channels";
-import { BOARD_SERIES, CHANNEL_BRAND, CINEMA_SERIES, CINEMA_SERIES_INFO, ILLUSTRATED_SERIES, PHOTO_BOARD_SERIES, SERIES_RULES } from "../../shared/cinema-series";
+import { BOARD_SERIES, CHANNEL_BRAND, CHANNEL_GRADE, CINEMA_SERIES, CINEMA_SERIES_INFO, ILLUSTRATED_SERIES, PHOTO_BOARD_SERIES, SERIES_RULES } from "../../shared/cinema-series";
 import { scriptProblems } from "./cinema/director";
-import { cinemaScriptSchema } from "../../shared/cinema";
+import { DIRECTOR_SFX, cinemaScriptSchema, compileCinema, cuesOfPlan, estimateTiming } from "../../shared/cinema";
+import { SFX_NAMES } from "../worker/sound/sfx";
 
 describe("story channels", () => {
   it("every series with a board brand has one channel, and «عمق» is live with its YouTube channel", () => {
@@ -64,5 +65,52 @@ describe("board shows in the director's checks", () => {
       ],
     });
     expect(scriptProblems(script, 30, "crime").some(p => /nothing new on screen/.test(p))).toBe(true);
+  });
+});
+
+describe("the director's craft", () => {
+  const base = { title: "Case", format: "16:9", lang: "en", look: "illustrated", backdrops: [{ id: "classroom", draw: { kind: "classroom", time: "night" } }] };
+  const script = () => cinemaScriptSchema.parse({
+    ...base,
+    lines: [
+      { say: "He walked down the aisle to the back of the plane.", shots: [{ type: "scene", evidence: { title: "Flight 305", pins: [{ caption: "Flight 305" }] } }], sfx: [{ name: "footsteps", at: "walked", dur: 2.5 }] },
+      { say: "The note in her hand read: I have a bomb.", pins: [{ caption: "The note", at: "note" }], sfx: [{ name: "paper", at: "note" }] },
+      { say: "And the name on his ticket was Dan Cooper.", pause: 1, reveal: true },
+    ],
+  });
+
+  it("is part of every long series' rules", () => {
+    for (const s of [...BOARD_SERIES, "story", "logic"] as const) expect(SERIES_RULES[s]).toContain("DIRECTOR'S CRAFT");
+    expect(CHANNEL_GRADE.crime).toBe("cold");
+  });
+
+  it("times the director's sounds on their words, sinks the music under a reveal, and keeps both in a finished plan", () => {
+    const s = script();
+    const timings = s.lines.map(l => estimateTiming(l.say));
+    const plan = compileCinema(s, timings);
+    const steps = plan.cues.find(c => c.name === "footsteps")!;
+    expect(steps.t).toBeCloseTo(plan.lineStarts[0] + timings[0].words[1].s, 2);
+    expect(steps.dur).toBe(2.5);
+    const paper = plan.cues.find(c => c.name === "paper")!;
+    expect(paper.t).toBeCloseTo(plan.lineStarts[1] + timings[1].words[1].s, 2);
+    const hush = plan.cues.find(c => c.name === "hush")!;
+    expect(hush.t).toBeCloseTo(plan.lineStarts[2], 2);
+    expect(hush.dur!).toBeGreaterThan(1);
+    // A plan whose voice timings were not kept rebuilds the same sounds.
+    const again = cuesOfPlan(plan);
+    for (const name of ["footsteps", "paper", "hush"]) expect(again.filter(c => c.name === name).length).toBe(plan.cues.filter(c => c.name === name).length);
+    // Every sound the director may place is one the soundtrack can make.
+    for (const n of DIRECTOR_SFX) expect(SFX_NAMES).toContain(n);
+  });
+
+  it("flags a sound on a word the line does not say, a sound on a reveal, and too many reveals", () => {
+    const s = script();
+    s.lines[1].sfx = [{ name: "paper", at: "letter" }];
+    s.lines[2].sfx = [{ name: "impact", at: "Cooper." }];
+    const problems = scriptProblems(s, 20, "crime");
+    expect(problems.some(p => /sfx at "letter"/.test(p))).toBe(true);
+    expect(problems.some(p => /reveal line has no "sfx"/.test(p))).toBe(true);
+    s.lines.forEach(l => { l.reveal = true; l.sfx = undefined; });
+    expect(scriptProblems(s, 20, "crime").some(p => /reveals/.test(p))).toBe(true);
   });
 });

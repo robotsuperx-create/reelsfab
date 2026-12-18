@@ -2,9 +2,9 @@
  * Synthesised sound effects for motion graphics. Each one returns a stereo buffer and its `lead`: how many seconds
  * of it play BEFORE the cue time (a riser ends on the cue, a whoosh peaks on it, a hit starts on it).
  */
-import { Biquad, SR, fmBell, mono, pluck, reverb, rng, stereo, type Stereo } from "./dsp";
+import { Biquad, SR, fmBell, mixInto, mono, pluck, reverb, rng, stereo, type Stereo } from "./dsp";
 
-export const SFX_NAMES = ["whoosh", "whoosh-soft", "zoom", "impact", "hit", "pop", "tick", "blip", "ding", "chime", "riser", "swell", "shimmer", "sparkle", "count", "glitch", "chalk"] as const;
+export const SFX_NAMES = ["whoosh", "whoosh-soft", "zoom", "impact", "hit", "pop", "tick", "blip", "ding", "chime", "riser", "swell", "shimmer", "sparkle", "count", "glitch", "chalk", "footsteps", "paper", "typewriter", "heartbeat", "shutter", "clock"] as const;
 export type SfxName = (typeof SFX_NAMES)[number];
 
 export type Sfx = { buf: Stereo; lead: number };
@@ -236,6 +236,93 @@ export function makeSfx(name: SfxName, seed: number, v = 0, dur = 1): Sfx {
         }
       }
       return { buf: { l, r: rr }, lead: 0 };
+    }
+    /* The story's own sounds, placed by the director on a word ("sfx" on a line); `dur` is how long they go on. */
+    case "footsteps": {
+      // Steps on a hard floor, left and right, about two a second: a heel thump and a gritty scuff.
+      const len = Math.max(0.6, Math.min(6, dur));
+      const out = stereo(len + 0.5);
+      let t = 0.02, k = 0;
+      while (t < len) {
+        const step = new Float32Array(Math.ceil(0.26 * SR));
+        add(step, sineSweep(0.26, 140 + r() * 30, 55, 26, 0.002), 0.8);
+        add(step, noiseBurst(0.09, r, 1400 + r() * 600, 55, "lp"), 0.35, Math.round(0.012 * SR));
+        mixInto(out, mono(step), t, 0.85 + r() * 0.2, k % 2 ? 0.25 : -0.25);
+        t += 0.46 + r() * 0.08; k++;
+      }
+      reverb(out, 0.22, 0.7);
+      return { buf: out, lead: 0 };
+    }
+    case "paper": {
+      // A file opened, a letter unfolded: dry crinkles, dense in the middle.
+      const len = Math.max(0.4, Math.min(3, dur * 0.7));
+      const out = stereo(len + 0.1), n = out.l.length;
+      const bp = new Biquad("bp", 3500, 1.4);
+      let i = 0;
+      while (i < n) {
+        const p = i / n, dens = Math.sin(Math.PI * Math.min(1, p * 1.1)) ** 0.7;
+        const seg = Math.floor((0.008 + r() * 0.03) * SR), gap = Math.floor((0.004 + r() * 0.05 * (1.2 - dens)) * SR);
+        bp.set(2200 + r() * 4200, 1.2 + r());
+        const g = (0.25 + r() * 0.75) * dens, pan = (r() - 0.5) * 0.5;
+        for (let k = 0; k < seg && i + k < n; k++) {
+          const v2 = bp.run(r() * 2 - 1) * g * Math.exp((-k / SR) * 90) * 1.6;
+          out.l[i + k] += v2 * (1 - pan); out.r[i + k] += v2 * (1 + pan);
+        }
+        i += seg + gap;
+      }
+      return { buf: out, lead: 0.05 };
+    }
+    case "typewriter": {
+      // Keys struck at a typist's uneven pace; a bell at the end of the line when it goes on long enough.
+      const len = Math.max(0.5, Math.min(4, dur));
+      const out = stereo(len + 1.2);
+      let t = 0.01;
+      while (t < len) {
+        const key = new Float32Array(Math.ceil(0.08 * SR));
+        add(key, noiseBurst(0.05, r, 3800 + r() * 1500, 260, "hp"), 0.75);
+        add(key, sineSweep(0.08, 260 + r() * 60, 140, 70, 0.001), 0.45);
+        mixInto(out, mono(key), t, 0.7 + r() * 0.35, (r() - 0.5) * 0.4);
+        t += r() < 0.12 ? 0.22 + r() * 0.12 : 0.075 + r() * 0.08;
+      }
+      if (len >= 1.5) mixInto(out, mono(fmBell(2093, 1, { ratio: 1.4, index: 1.2, decay: 4.5 })), len + 0.05, 0.35, 0.3);
+      reverb(out, 0.12, 0.6);
+      return { buf: out, lead: 0 };
+    }
+    case "heartbeat": {
+      // Lub-dub at a tense pace, felt more than heard, for `dur` s.
+      const len = Math.max(1.2, Math.min(8, dur));
+      const out = stereo(len + 0.6);
+      const beat = (gain: number, f: number) => mono(sineSweep(0.32, f, 38, 13, 0.004).map(x => x * gain));
+      for (let t = 0.02; t < len; t += 0.8) {
+        mixInto(out, beat(0.95, 82), t, 1);
+        mixInto(out, beat(0.7, 70), t + 0.27, 1);
+      }
+      return { buf: out, lead: 0 };
+    }
+    case "shutter": {
+      // A camera: the mirror flaps up, the shutter falls — two dry clicks and a small spring.
+      const n = Math.ceil(0.3 * SR);
+      const sig = new Float32Array(n);
+      add(sig, noiseBurst(0.04, r, 3000, 220, "bp"), 0.9);
+      add(sig, sineSweep(0.05, 900, 500, 120, 0.001), 0.25);
+      add(sig, noiseBurst(0.05, r, 2400, 180, "bp"), 0.75, Math.round(0.06 * SR));
+      add(sig, sineSweep(0.12, 1800, 1500, 40, 0.002), 0.08, Math.round(0.07 * SR));
+      const b = mono(sig);
+      reverb(b, 0.1, 0.5);
+      return { buf: b, lead: 0 };
+    }
+    case "clock": {
+      // A clock on the wall, tick and tock, once a second for `dur` s.
+      const len = Math.max(1, Math.min(8, dur));
+      const out = stereo(len + 0.4);
+      for (let t = 0.01, k = 0; t < len; t += 1, k++) {
+        const s = new Float32Array(Math.ceil(0.09 * SR));
+        add(s, noiseBurst(0.06, r, k % 2 ? 1500 : 2300, 150, "bp"), 0.8);
+        add(s, sineSweep(0.06, k % 2 ? 1300 : 1900, k % 2 ? 1200 : 1750, 110, 0.001), 0.35);
+        mixInto(out, mono(s), t, 0.9, k % 2 ? 0.1 : -0.1);
+      }
+      reverb(out, 0.3, 0.75);
+      return { buf: out, lead: 0 };
     }
   }
 }

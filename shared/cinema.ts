@@ -94,6 +94,12 @@ export const SCENE_FX = ["none", "smoke", "fire", "dust", "rain", "glow", "spark
 /** kinetic: the phrase builds word by word as the narrator says each word, the newest word lit and larger. */
 export const CINEMA_TEXT_STYLES = ["slam", "show", "kicker", "counter", "stamp", "caption", "kinetic"] as const;
 export const CINEMA_MUSIC = ["epic", "tense", "calm", "upbeat", "tech", "playful"] as const;
+/**
+ * Sounds the director places himself on a word of the narration ("sfx" on a line): the story's own sounds (steps in a
+ * corridor, a file opened, a ransom note typed, a heartbeat under fear, a photo taken, a clock running out) and a few
+ * accents. The engine adds the whooshes, hits and chalk of its pictures by itself.
+ */
+export const DIRECTOR_SFX = ["footsteps", "paper", "typewriter", "heartbeat", "shutter", "clock", "riser", "impact", "tick", "glitch", "chime"] as const;
 /** Free neural voices (Microsoft Edge) — documentary male first. */
 export const CINEMA_VOICES = [
   { id: "ar-SA-HamedNeural", label: "حامد — فصحى، رجل، وثائقي" },
@@ -321,6 +327,15 @@ export const cinemaScriptSchema = z.object({
     pause: z.number().min(0).max(2).optional(),
     /** A moment of silence after this line (seconds): no voice, the music sinks, the picture stays — after a heavy moment. */
     silence: z.number().min(1).max(3).optional(),
+    /** The reveal: the music falls away just before this line and stays low under it, so its key words land bare. */
+    reveal: z.boolean().optional(),
+    /** The director's own sounds on words of this line (see DIRECTOR_SFX); "dur" = how long they go on (steps, a heartbeat…). */
+    sfx: z.array(z.object({
+      name: z.enum(DIRECTOR_SFX),
+      at: word,
+      gain: z.number().min(0.1).max(1.2).optional(),
+      dur: z.number().min(0.3).max(8).optional(),
+    })).max(2).optional(),
     /** The story's year from this line on (the thin year bar at the top of the screen follows it). */
     year: z.number().int().min(-3000).max(2100).optional(),
     shots: z.array(shotSchema).max(3).default([]),
@@ -385,8 +400,10 @@ export type CompiledPlan = {
   countryNames?: Record<string, string>;
   /** The story's years over time: the thin year bar at the top follows them. */
   era?: { from: number; to: number; marks: { t: number; y: number }[] };
-  /** Moments of silence (no voice, the music sinks). */
+  /** Where the music sinks: moments of silence (no voice) and the reveal lines. */
   hush?: { t: number; dur: number }[];
+  /** The director's own sounds, timed (kept apart so a finished plan's cues can be rebuilt). */
+  sfx?: { t: number; name: string; gain?: number; dur?: number }[];
   /** Shots whose pictures/countries the server must resolve (index into shots). */
   needs: { shot: number; src?: string; photos?: { wiki?: string; query?: string }[]; wiki?: string; query?: string; cutout?: boolean; country?: string; arcsFrom?: string[]; highlight?: { country: string; color: string }[]; barCountries?: string[] }[];
 };
@@ -540,6 +557,7 @@ export function compileCinema(script: CinemaScript, timings: LineTiming[], opts?
   const quizTotal = script.lines.filter(l => l.shots.some(s => s.type === "quiz")).length;
   const years: { t: number; y: number }[] = [];
   const hush: { t: number; dur: number }[] = [];
+  const sfx: NonNullable<CompiledPlan["sfx"]> = [];
   script.lines.forEach((line, i) => {
     const ls = lineStarts[i];
     if (line.year != null && years[years.length - 1]?.y !== line.year) years.push({ t: +ls.toFixed(3), y: line.year });
@@ -547,6 +565,17 @@ export function compileCinema(script: CinemaScript, timings: LineTiming[], opts?
       const h = { t: +(lineEnds[i] + 0.05).toFixed(3), dur: line.silence };
       hush.push(h);
       cues.push({ t: h.t, name: "hush", dur: h.dur });
+    }
+    // A reveal: the music sinks from just before the line (the soundtrack starts the dip 0.6 s early) until it ends.
+    if (line.reveal) {
+      const h = { t: +ls.toFixed(3), dur: +Math.max(0.6, lineEnds[i] - ls).toFixed(3) };
+      hush.push(h);
+      cues.push({ t: h.t, name: "hush", dur: h.dur });
+    }
+    for (const x of line.sfx ?? []) {
+      const c = { t: at(i, x.at, ls), name: x.name, gain: x.gain ?? 0.8, ...(x.dur ? { dur: x.dur } : {}) };
+      sfx.push(c);
+      cues.push(c);
     }
     line.shots.forEach((s, k) => {
       const start = k === 0 && !s.at ? (i === 0 ? 0 : ls - 0.15) : at(i, s.at, ls);
@@ -930,7 +959,7 @@ export function compileCinema(script: CinemaScript, timings: LineTiming[], opts?
     delete s.need;
   });
   const era = new Set(years.map(y => y.y)).size >= 2 ? { from: Math.min(...years.map(y => y.y)), to: Math.max(...years.map(y => y.y)), marks: years } : undefined;
-  return { w, h, duration, lang: script.lang, grade: script.grade, look: script.look, lineStarts, shots, texts, cues: cues.filter(c => c.t >= 0 && c.t < duration).sort((a, b) => a.t - b.t), needs, ...(subs ? { subs } : {}), ...(era ? { era } : {}), ...(hush.length ? { hush } : {}) };
+  return { w, h, duration, lang: script.lang, grade: script.grade, look: script.look, lineStarts, shots, texts, cues: cues.filter(c => c.t >= 0 && c.t < duration).sort((a, b) => a.t - b.t), needs, ...(subs ? { subs } : {}), ...(era ? { era } : {}), ...(hush.length ? { hush } : {}), ...(sfx.length ? { sfx } : {}) };
 }
 
 /**
@@ -993,7 +1022,7 @@ export function estimateTiming(say: string): LineTiming {
  * The sound-effect cues of an already compiled plan (its shots and texts carry their own times) — the same cues
  * compileCinema makes, for finishing a job whose voice timings were not kept.
  */
-export function cuesOfPlan(page: { shots: Record<string, unknown>[]; texts: Record<string, unknown>[]; hush?: { t: number; dur: number }[] }): CompiledPlan["cues"] {
+export function cuesOfPlan(page: { shots: Record<string, unknown>[]; texts: Record<string, unknown>[]; hush?: { t: number; dur: number }[]; sfx?: CompiledPlan["sfx"] }): CompiledPlan["cues"] {
   const cues: CompiledPlan["cues"] = [];
   const num = (v: unknown) => (typeof v === "number" ? v : null);
   for (const shot of page.shots) {
@@ -1038,5 +1067,6 @@ export function cuesOfPlan(page: { shots: Record<string, unknown>[]; texts: Reco
   for (const x of page.texts) if (x.style === "kicker" && /^\d\d — /.test(String(x.text))) cues.push({ t: +((x.at as number) - 0.05).toFixed(3), name: "whoosh", gain: 0.6 });
   for (const x of page.texts) for (const w of (x.words as { at: number }[] | undefined) ?? []) cues.push({ t: w.at, name: "pop", gain: 0.22 });
   for (const h of page.hush ?? []) cues.push({ t: h.t, name: "hush", dur: h.dur });
+  for (const x of page.sfx ?? []) cues.push({ ...x });
   return cues.sort((a, b) => a.t - b.t);
 }
