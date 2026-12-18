@@ -38,11 +38,13 @@ export function boardDirection(texts: (string | undefined)[]): "rtl" | "ltr" {
 export const INTRO_SECONDS = 7.5;
 const OUTRO_BOARD_ID = "channel-board";
 /** The closing board's chalk: the channel's name, the next episode, the call to subscribe. */
-function outroItems(o: { name: string; next?: string }) {
+/** The closing board, in the episode's language (an English channel's board is written in English). */
+function outroItems(o: { name: string; next?: string }, lang = "ar") {
+  const en = lang === "en";
   return [
     { text: o.name, kind: "title" as const },
-    ...(o.next ? [{ text: "الحلقة القادمة", kind: "line" as const }, { text: o.next, kind: "box" as const }] : []),
-    { text: "اشترك ليصلك الجديد", kind: "line" as const },
+    ...(o.next ? [{ text: en ? "Next episode" : "الحلقة القادمة", kind: "line" as const }, { text: o.next, kind: "box" as const }] : []),
+    { text: en ? "Subscribe for the next one" : "اشترك ليصلك الجديد", kind: "line" as const },
   ];
 }
 export const BACKDROP_KINDS = ["city", "street", "desert", "mountains", "sea", "port", "oilfield", "camp", "market", "office", "warroom", "hall", "courtroom", "study", "lab", "classroom", "chess", "scales", "crossroads", "map", "custom"] as const;
@@ -515,7 +517,7 @@ export function compileCinema(script: CinemaScript, timings: LineTiming[], opts?
     script = {
       ...script,
       backdrops: [...(script.backdrops ?? []).filter(b => b.id !== OUTRO_BOARD_ID), { id: OUTRO_BOARD_ID, draw: { kind: "classroom", time: "night" } as DrawSpec }],
-      lines: [...script.lines.slice(0, -1), { ...lastLine, shots: [{ type: "scene", src: `draw:${OUTRO_BOARD_ID}`, lesson: true, transition: "ink" } as CinemaShot], texts: [], board: outroItems(script.outro) }],
+      lines: [...script.lines.slice(0, -1), { ...lastLine, shots: [{ type: "scene", src: `draw:${OUTRO_BOARD_ID}`, lesson: true, transition: "ink" } as CinemaShot], texts: [], board: outroItems(script.outro, script.lang) }],
     };
   }
   const intro = script.intro ? INTRO_SECONDS : 0;
@@ -540,7 +542,7 @@ export function compileCinema(script: CinemaScript, timings: LineTiming[], opts?
   let duration = +(t + script.hold).toFixed(2);
   if (script.outro && lineStarts.length) {
     // The closing board is written from the last line's start, item after item, then read.
-    const items = outroItems(script.outro);
+    const items = outroItems(script.outro, script.lang);
     const written = items.reduce((a, b) => a + boardWriteSeconds(b.text) + 0.25, 0.2);
     duration = Math.max(duration, +(lineStarts[lineStarts.length - 1] + written + boardReadSeconds(items[items.length - 1].text) + 1.4).toFixed(2));
   }

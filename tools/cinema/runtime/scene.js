@@ -833,7 +833,7 @@ function lessonLayout(ctx, s) {
   const centred = !!s.intro;
   // Large chalk with air between the lines (a slate holds a title and four lines; more go on a fresh board).
   let fs = box.fs * U;
-  const lineH = k => scaleOf(k) * fs * (k.kind === "logo" ? 1.35 : 1.62);
+  const lineH = k => scaleOf(k) * fs * (k.kind === "logo" ? 1.62 : 1.62);
   // Shrink the whole lesson until it fits between the top and bottom of the slate.
   for (let n = 0; n < 12; n++) {
     const total = items.reduce((a, k) => a + lineH(k), 0);
