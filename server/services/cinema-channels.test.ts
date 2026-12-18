@@ -149,3 +149,20 @@ describe("the narrator a film was really spoken in", () => {
     expect(voiceOfJob({ script: { voice: "ar-SA-HamedNeural", lang: "ar" }, log: [] })).toBe("ar-SA-HamedNeural");
   });
 });
+
+describe("corrections wait their turn on a small disk", () => {
+  it("one heavy correction at a time; a lock left by a dead process is taken over", async () => {
+    const { heavyTurn, freeBytes, waitForDisk } = await import("./cinema/disk-gate");
+    const { outputDir } = await import("../output");
+    const { mkdir, writeFile, readFile } = await import("node:fs/promises");
+    const { join } = await import("node:path");
+    await mkdir(join(outputDir(), "cinema"), { recursive: true });
+    expect(await freeBytes(outputDir())).toBeGreaterThan(0);
+    await expect(waitForDisk(outputDir(), 0.001, "test")).resolves.toBeGreaterThan(0);
+    // A lock from a process that no longer exists does not block.
+    await writeFile(join(outputDir(), "cinema", ".heavy.lock"), JSON.stringify({ what: "old", pid: 999999, at: Date.now() }));
+    const release = await heavyTurn("test");
+    expect(JSON.parse(await readFile(join(outputDir(), "cinema", ".heavy.lock"), "utf8")).pid).toBe(process.pid);
+    await release();
+  });
+});

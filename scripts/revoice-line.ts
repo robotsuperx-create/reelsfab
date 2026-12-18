@@ -17,6 +17,7 @@ import { promisify } from "node:util";
 import { compileCinema, cuesOfPlan, type CinemaScript } from "../shared/cinema";
 import { outputDir } from "../server/output";
 import { getCinemaJob, mix, voiceLines, voiceOfJob } from "../server/services/cinema";
+import { freeBytes, heavyTurn, waitForDisk } from "../server/services/cinema/disk-gate";
 import type { Cue } from "../server/worker/sound/soundtrack";
 
 const run = promisify(execFile);
@@ -34,6 +35,9 @@ const edgeInRights = rights?.narration?.what?.match(/Edge neural voice (\S+)/)?.
 const spokenIn = edgeInRights ?? voiceOfJob(job as { script?: { voice?: string; lang?: string }; log?: string[] });
 if (spokenIn && spokenIn !== script.voice) { console.log(`= voice of this film: ${spokenIn} (script said ${script.voice})`); script.voice = spokenIn; }
 const lineStarts = job.lineStarts;
+// One correction at a time, and only with room for the film's sound three times over plus a copy of the film.
+const release = await heavyTurn(`revoice ${id}`);
+await waitForDisk(dir, 1.4, `revoice ${id}`);
 type Text = Record<string, unknown> & { at: number; until: number; words?: { w: string; at: number }[] };
 const plan = JSON.parse(await readFile(join(dir, "plan.json"), "utf8")) as { shots: Record<string, unknown>[]; texts: Text[]; subs?: { a: number; b: number; text: string }[]; duration: number; hush?: { t: number; dur: number }[]; sfx?: { t: number; name: string; gain?: number; dur?: number }[] };
 if (!existsSync(join(dir, "plan.before-revoice.json"))) await copyFile(join(dir, "plan.json"), join(dir, "plan.before-revoice.json"));
@@ -88,7 +92,7 @@ for (let k = 0; k < rest.length; k += 2) {
   done.push({ n, start, next, from: +(Math.min(start, ...[...oldTexts, ...newTexts].map(t => t.at)) - 0.3).toFixed(2), to: +(Math.max(next, ...ends) + 0.6).toFixed(2) });
   console.log(`✓ line ${n + 1} voiced again (${spoken.toFixed(2)} s in ${(next - start).toFixed(2)} s): ${newSubs.map(s => s.text).join(" | ")}`);
 }
-if (!done.length) { await rm(tmp, { recursive: true, force: true }); console.log("nothing voiced again"); process.exit(1); }
+if (!done.length) { await rm(tmp, { recursive: true, force: true }); await release(); console.log("nothing voiced again"); process.exit(1); }
 await writeFile(join(dir, "plan.json"), JSON.stringify(plan));
 
 // 4. The whole sound mixed again once from the plan; only the corrected stretches go into the film's sound, each
@@ -114,11 +118,18 @@ for (let k = 1; k < chain.length; k++) {
   acc = label;
 }
 await run("ffmpeg", ["-y", "-v", "error", "-i", old, "-i", join(dir, "mix.wav"), "-filter_complex", parts.join(";"), "-map", "[out]", "-c:a", "pcm_s16le", out], { maxBuffer: 16 * 1024 * 1024 });
-if (!existsSync(join(dir, "final.before-revoice.mp4"))) await copyFile(join(dir, "final.mp4"), join(dir, "final.before-revoice.mp4"));
+// The whole old and new sound are no longer needed once the spliced one exists (a film's sound is ~250 MB each).
+for (const p of [old, join(dir, "mix.wav")]) await rm(p, { force: true });
+// One backup of the film, the first time — unless the disk is short (under 3 GB free), then none.
+if (!existsSync(join(dir, "final.before-revoice.mp4"))) {
+  if ((await freeBytes(dir)) > 3 * 1024 ** 3) await copyFile(join(dir, "final.mp4"), join(dir, "final.before-revoice.mp4"));
+  else console.log("= no backup of the film: under 3 GB free on disk");
+}
 await run("ffmpeg", ["-y", "-v", "error", "-i", join(dir, "final.mp4"), "-i", out, "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", join(dir, "final.revoiced.mp4")]);
 await rename(join(dir, "final.revoiced.mp4"), join(dir, "final.mp4"));
 for (const p of [old, out, join(dir, "mix.wav")]) await rm(p, { force: true });
 await rm(tmp, { recursive: true, force: true });
+await release();
 
 // 5. The script of the job keeps the corrected lines (the QC and any later resume read it).
 job.updatedAt = new Date().toISOString();

@@ -10,11 +10,15 @@ import { join } from "node:path";
 import { promisify } from "node:util";
 import { outputDir } from "../server/output";
 import { filmEncoder, recordCinema } from "../server/services/cinema/recorder";
+import { heavyTurn, waitForDisk } from "../server/services/cinema/disk-gate";
 
 const run = promisify(execFile);
 const [id, spec] = process.argv.slice(2);
 const dir = join(outputDir(), "cinema", id);
 const plan = JSON.parse(await readFile(join(dir, "plan.json"), "utf8")) as { w: number; h: number };
+// One correction at a time, with room for a second copy of the film while the patched one is written.
+const release = await heavyTurn(`patch ${id}`);
+await waitForDisk(dir, 0.9, `patch ${id}`);
 const ranges = (existsSync(spec) ? await readFile(spec, "utf8") : spec).trim().split(",").map(r => r.split("-").map(Number) as [number, number]);
 const patches: string[] = [];
 for (const [k, [a, b]] of ranges.entries()) {
