@@ -976,7 +976,8 @@ function teacherX(s, t, lay) {
 }
 function drawTeacher(ctx, s, t, lay, hand, atX, walking = false, speed = null) {
   // A grown man in front of a big board: about two thirds of the frame's height from the shoulders down.
-  const u = (H / 1000) * 1.42;
+  // A vertical frame keeps him to the width of the screen (the board stays readable beside him).
+  const u = (Math.min(H, W * 1.2) / 1000) * 1.42;
   const x = atX ?? teacherX(s, t, lay);
   // How fast he goes (px/s) blends him smoothly between standing and walking: no snap from one to the other.
   const v = speed ?? (atX == null ? Math.abs(teacherX(s, t + 0.06, lay) - teacherX(s, t - 0.06, lay)) / 0.12 : walking ? 260 * u : 0);
@@ -1144,7 +1145,7 @@ function drawMapMarks(ctx, s, t) {
  */
 // Every polaroid has the same shape (the photo is cropped to it), so the wall can be laid out before the photos load.
 // sc: smaller polaroids on the narrower board of the two-boards wall.
-const evSize = (big, plain, sc = 1) => { const w = (big ? 0.14 : 0.1) * W * sc, pad = w * 0.06, ih = w * (plain ? 0.5 : 1.08), bottom = w * 0.3; return { w, pad, ih, bottom, fw: w + pad * 2, fh: ih + pad + bottom }; };
+const evSize = (big, plain, sc = 1) => { const w = (big ? 0.14 : 0.1) * (H > W ? W * 1.7 : W) * sc, pad = w * 0.06, ih = w * (plain ? 0.5 : 1.08), bottom = w * 0.3; return { w, pad, ih, bottom, fw: w + pad * 2, fh: ih + pad + bottom }; };
 /** The whole frame as the investigation board: the host stands at its left, so the wall leans right. */
 const EV_FULL = { x0: 0, y0: 0, x1: 1, y1: 1, sc: 1, cx: 0.585, cy: 0.53, rx: 0.31, ry: 0.28, top: 0.12, bottom: 0.1, side: 0.03 };
 function evidenceLayout(s, box) {
@@ -1438,7 +1439,7 @@ function deskLayout(s) {
   const grid = port ? { x0: b.x0, x1: b.x1, y0: b.y0 + bh * 0.36, y1: b.y1 } : ltr ? { x0: b.x0 + bw * 0.36, x1: b.x1, y0: b.y0, y1: b.y1 } : { x0: b.x0, x1: b.x1 - bw * 0.36, y0: b.y0, y1: b.y1 };
   const others = Math.max(1, n - 1), cols = port ? 3 : others <= 2 ? 2 : 3, rows = Math.max(1, Math.ceil(others / cols));
   const cw = (grid.x1 - grid.x0) / cols, rh = (grid.y1 - grid.y0) / rows;
-  const sc = (port ? 1.8 : 0.85) * (rows >= 3 ? 0.72 : rows === 2 ? 0.84 : 1);
+  const sc = (port ? 1.05 : 0.85) * (rows >= 3 ? 0.72 : rows === 2 ? 0.84 : 1);
   s._desk = pins.map((p, i) => {
     const plain = !(s.photos || []).some(ph => ph.pin === i);
     if (i === 0) {
