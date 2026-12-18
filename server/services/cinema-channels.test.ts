@@ -135,3 +135,17 @@ describe("the crime set", () => {
     expect(plan.shots.find(x => x.duo)!.wide).toBe(true);
   });
 });
+
+describe("the narrator a film was really spoken in", () => {
+  it("Kokoro gets time for a 20-minute episode, and a film that fell back to Edge is corrected in Edge", async () => {
+    const { kokoroTimeoutMs, voiceOfJob, edgeVoiceFor } = await import("./cinema");
+    // 255 lines at ~20 s each with two films voicing at once is about 85 minutes: the old flat hour was too short.
+    expect(kokoroTimeoutMs(255)).toBeGreaterThan(255 * 20 * 1000 * 1.5);
+    expect(edgeVoiceFor("en")).toBe("en-US-AndrewNeural");
+    expect(edgeVoiceFor("ar")).toBe("ar-SA-HamedNeural");
+    const fellBack = { script: { voice: "kokoro:am_michael", lang: "en" }, log: ["04:37:16 ✓ الصوت جاهز (kokoro:am_michael) — Kokoro لم يعمل (kokoro_tts.py: timeout) فاستُعمل صوت Edge"] };
+    expect(voiceOfJob(fellBack)).toBe("en-US-AndrewNeural");
+    expect(voiceOfJob({ script: { voice: "kokoro:am_michael", lang: "en" }, log: ["✓ الصوت جاهز محليًا (Kokoro am_michael)"] })).toBe("kokoro:am_michael");
+    expect(voiceOfJob({ script: { voice: "ar-SA-HamedNeural", lang: "ar" }, log: [] })).toBe("ar-SA-HamedNeural");
+  });
+});

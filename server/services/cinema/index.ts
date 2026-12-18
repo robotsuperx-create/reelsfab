@@ -113,6 +113,26 @@ function runPy(file: string, payload: unknown, timeoutMs: number) {
   });
 }
 
+/** Time allowed for Kokoro to voice a script: 10 minutes plus 40 s a line (20 s a line is typical with two renders). */
+export function kokoroTimeoutMs(lines: number) {
+  return (10 * 60 + 40 * lines) * 1000;
+}
+
+/** The Edge voice a film falls back to when Kokoro cannot voice it. */
+export function edgeVoiceFor(lang: string | undefined) {
+  return lang === "en" ? "en-US-AndrewNeural" : "ar-SA-HamedNeural";
+}
+
+/**
+ * The voice a finished film was really spoken in. Films made before the voice was recorded say "kokoro:…" in their
+ * script even when Kokoro failed and Edge spoke them; their log keeps the fallback line.
+ */
+export function voiceOfJob(job: { script?: { voice?: string; lang?: string } | null; log?: string[] }) {
+  const v = job.script?.voice;
+  if (v?.startsWith("kokoro:") && (job.log ?? []).some(l => l.includes("Kokoro") && l.includes("Edge"))) return edgeVoiceFor(job.script?.lang);
+  return v;
+}
+
 /** Estimated timings stretched to the real length of the line's audio. */
 function scaledEstimate(say: string, seconds: number): LineTiming {
   const est = estimateTiming(say);
@@ -125,7 +145,9 @@ function scaledEstimate(say: string, seconds: number): LineTiming {
  * the moment it is actually said (cues need word times).
  */
 async function kokoroLines(script: CinemaScript, dir: string, voice: string) {
-  const out = await runPy("kokoro_tts.py", { voice, speed: 1.0, lines: script.lines.map(l => voiceText(l)), out: dir }, 60 * 60_000);
+  // About 20 s a line on a busy 4-core laptop (two films voicing at once): a flat hour timed out on 250-line episodes
+  // and the whole film silently fell back to Edge's voice.
+  const out = await runPy("kokoro_tts.py", { voice, speed: 1.0, lines: script.lines.map(l => voiceText(l)), out: dir }, kokoroTimeoutMs(script.lines.length));
   const secs = JSON.parse(out) as { seconds: number }[];
   const files: string[] = [];
   const timings: LineTiming[] = [];
@@ -141,16 +163,16 @@ async function kokoroLines(script: CinemaScript, dir: string, voice: string) {
   return { timings, files };
 }
 
-export async function voiceLines(script: CinemaScript, dir: string): Promise<{ timings: LineTiming[]; files: string[]; engine: string }> {
+export async function voiceLines(script: CinemaScript, dir: string): Promise<{ timings: LineTiming[]; files: string[]; engine: string; voice?: string }> {
   const files = script.lines.map((_, i) => join(dir, `line${i}.mp3`));
   let fallback = "";
   if (script.voice?.startsWith("kokoro:")) {
     try {
-      return { ...(await kokoroLines(script, dir, script.voice.slice(7))), engine: "kokoro" };
+      return { ...(await kokoroLines(script, dir, script.voice.slice(7))), engine: "kokoro", voice: script.voice };
     } catch (e) {
       // Kokoro not installed yet (python -m pip install --user kokoro-onnx soundfile): the online voice takes over.
       fallback = ` — Kokoro لم يعمل (${e instanceof Error ? e.message.split("\n").filter(Boolean).pop()?.slice(0, 120) : e}) فاستُعمل صوت Edge`;
-      script = { ...script, voice: script.lang === "en" ? "en-US-AndrewNeural" : "ar-SA-HamedNeural" };
+      script = { ...script, voice: edgeVoiceFor(script.lang) };
     }
   }
   try {
@@ -171,7 +193,7 @@ export async function voiceLines(script: CinemaScript, dir: string): Promise<{ t
       const w = words[i]?.words ?? [];
       timings.push(w.length ? { words: w, seconds: Number(stdout.trim()) || 0 } : estimateTiming(script.lines[i].say));
     }
-    return { timings, files, engine: `edge${fallback}` };
+    return { timings, files, engine: `edge${fallback}`, voice: script.voice || edgeVoiceFor(script.lang) };
   } catch (e) {
     const why = e instanceof Error ? e.message : String(e);
     if (!process.env.CINEMA_SILENT_OK) throw new Error(`الصوت لم يُصنع (edge-tts): ${why.split("\n").filter(Boolean).slice(-2).join(" ").slice(0, 240)} — ثبّته بـ: python -m pip install --user edge-tts`);
@@ -635,6 +657,8 @@ async function runJob(job: CinemaJob, userId: number | null, write?: (job: Cinem
   job.status = "voicing";
   await say(job, "› الصوت الوثائقي جملة جملة مع توقيت كل كلمة…");
   const voice = await voiceLines(script, dir);
+  // The film keeps the voice it was really spoken in, so corrections made later (revoice-line, fix-voice) match it.
+  if (voice.voice && voice.voice !== script.voice) job.script = { ...job.script, voice: voice.voice };
   await say(job, voice.engine === "kokoro" ? `✓ الصوت جاهز محليًا (Kokoro ${script.voice?.slice(7)})` : voice.engine.startsWith("edge") ? `✓ الصوت جاهز (${script.voice || "ar-SA-HamedNeural"})${voice.engine.slice(4)}` : `› بلا صوت — ${voice.engine}`);
   const plan = prepareDrawnBackdrops(compileCinema(script, voice.timings));
   job.status = "pictures";

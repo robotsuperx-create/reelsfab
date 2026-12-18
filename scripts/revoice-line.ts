@@ -16,7 +16,7 @@ import { join } from "node:path";
 import { promisify } from "node:util";
 import { compileCinema, cuesOfPlan, type CinemaScript } from "../shared/cinema";
 import { outputDir } from "../server/output";
-import { getCinemaJob, mix, voiceLines } from "../server/services/cinema";
+import { getCinemaJob, mix, voiceLines, voiceOfJob } from "../server/services/cinema";
 import type { Cue } from "../server/worker/sound/soundtrack";
 
 const run = promisify(execFile);
@@ -26,6 +26,13 @@ const dir = join(outputDir(), "cinema", id);
 const job = await getCinemaJob(id);
 if (!job?.script || !job.lineStarts?.length) throw new Error("no script or line starts for this job");
 const script = job.script as CinemaScript;
+// The new line is spoken in the voice the film was really spoken in (Edge when Kokoro had failed), or it would not
+// match the lines around it and would come out longer than the slot it must fit.
+// rights.json names the narrator of the finished film even when the job's log has been trimmed.
+const rights = existsSync(join(dir, "rights.json")) ? JSON.parse(await readFile(join(dir, "rights.json"), "utf8")) as { narration?: { what?: string } } : null;
+const edgeInRights = rights?.narration?.what?.match(/Edge neural voice (\S+)/)?.[1];
+const spokenIn = edgeInRights ?? voiceOfJob(job as { script?: { voice?: string; lang?: string }; log?: string[] });
+if (spokenIn && spokenIn !== script.voice) { console.log(`= voice of this film: ${spokenIn} (script said ${script.voice})`); script.voice = spokenIn; }
 const lineStarts = job.lineStarts;
 type Text = Record<string, unknown> & { at: number; until: number; words?: { w: string; at: number }[] };
 const plan = JSON.parse(await readFile(join(dir, "plan.json"), "utf8")) as { shots: Record<string, unknown>[]; texts: Text[]; subs?: { a: number; b: number; text: string }[]; duration: number; hush?: { t: number; dur: number }[]; sfx?: { t: number; name: string; gain?: number; dur?: number }[] };
