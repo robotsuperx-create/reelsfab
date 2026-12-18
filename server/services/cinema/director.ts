@@ -336,7 +336,7 @@ export function splitOutline(outline: Outline, max = MAX_EPISODE_SECONDS): Outli
  * each chapter as its own script that knows how the previous one ended. Chapters keep each answer small enough to
  * stay precise, and the outline keeps the whole film one argument.
  */
-export async function writeLongCinema(o: { idea: string; seconds: number; format: "9:16" | "16:9"; lang: "ar" | "en"; ask: Ask; log?: (s: string) => Promise<void>; series?: CinemaSeries | null; outline?: Outline; onPart?: (k: number, lines: CinemaScript["lines"]) => Promise<void>; resume?: (CinemaScript["lines"] | null | undefined)[] }): Promise<CinemaScript> {
+export async function writeLongCinema(o: { idea: string; seconds: number; format: "9:16" | "16:9"; lang: "ar" | "en"; ask: Ask; log?: (s: string) => Promise<void>; series?: CinemaSeries | null; outline?: Outline; onPart?: (k: number, lines: CinemaScript["lines"]) => Promise<void>; resume?: (CinemaScript["lines"] | null | undefined)[]; onOutline?: (outline: Outline) => Promise<void> }): Promise<CinemaScript> {
   const system = "You write narrated documentary scripts as JSON for a cinema engine. Answer with JSON only.";
   const minutes = Math.round(o.seconds / 60);
   // The owner's own outline (chapters, beats, places) is used as it is; otherwise the director plans one.
@@ -354,6 +354,7 @@ Plan the places too — the studio paints them in code: "backdrops": about ${Mat
 ` : ""}Return JSON: {"title":"<YouTube title, ≤ 60 chars, curiosity + clarity>","music":"calm|epic|tense|upbeat|tech","grade":"warm|cold","chapters":[{"title":"<chapter title, ≤ 5 words>","seconds":<number>,"beats":["<what this part says, with its figures>", …]}, …]${o.series === "logic" ? `,"backdrops":[…]` : ""}} — the first chapter is the cold open, seconds add up to about ${o.seconds}.`, "مخطط الفيديو الطويل");
   const outline = extractJsonObject(raw) as Outline;
   if (!outline?.chapters?.length) throw new Error("المخرج لم يكتب مخطط الفصول");
+  if (!o.outline) await o.onOutline?.(outline);
   await o.log?.(`✓ المخطط: «${outline.title}» — ${outline.chapters.length} أجزاء`);
   const lines: CinemaScript["lines"] = [];
   const backdrops: Backdrop[] = [];

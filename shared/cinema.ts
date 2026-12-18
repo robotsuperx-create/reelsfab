@@ -132,6 +132,12 @@ const shotSchema = z.object({
    * pin, and back. Give the shot both "lesson": true and "evidence" (or "duo": true with "evidence").
    */
   duo: z.boolean().optional(),
+  /**
+   * scene: THE DESK (owner, 18 Dec 2026) — the host's intelligence office: he sits at his desk, seen over his shoulder
+   * under a green lamp, and the case's photographs, files and notes are laid out in front of him one by one. Give the
+   * shot "desk": true with "evidence" (its pins are laid on the desk instead of pinned; later lines' "pins" add more).
+   */
+  desk: z.boolean().optional(),
   /** ink: the old picture drowns in a spreading ink blot and the new one is born out of it (chapter turns, big jumps). */
   transition: z.enum(["flash", "fade", "cut", "dissolve", "ink"]).optional(),
   // globe
@@ -316,6 +322,8 @@ export const cinemaScriptSchema = z.object({
     /** Or a picture to paint elsewhere from this prompt ("src":"gen:<id>"). */
     prompt: z.string().trim().min(8).max(600).optional(),
   })).max(400).optional(),
+  /** The two-boards wall: "evidence" gives the investigation board the larger part of it (the crime channel). */
+  wall: z.enum(["even", "evidence"]).optional(),
   /** Small subtitles under the picture, phrase by phrase, timed to the voice (on by default for the illustrated look). */
   subtitles: z.boolean().optional(),
   lines: z.array(z.object({
@@ -677,8 +685,12 @@ export function compileCinema(script: CinemaScript, timings: LineTiming[], opts?
         shot.links = s.evidence.links ? s.evidence.links.map(l => [...l]) : s.evidence.pins.slice(1).map((_, n) => [0, n + 1]);
         shot.photos = s.evidence.pins.flatMap((p, n) => (p.wiki || p.query ? [{ pin: n, wiki: p.wiki, query: p.query, at: (shot.pins as { at: number }[])[n].at }] : []));
         shot.need = { photos: (shot.photos as { wiki?: string; query?: string }[]).map(p => ({ wiki: p.wiki, query: p.query })) };
-        for (const p of shot.pins as { at: number }[]) cues.push({ t: +(p.at + 0.28).toFixed(3), name: "hit", gain: 0.5 });
+        // The desk: the same pins, laid on the host's desk (a sheet of paper put down, not a pushpin).
+        if (s.desk && !shot.lesson) shot.desk = true;
+        for (const p of shot.pins as { at: number }[]) cues.push(shot.desk ? { t: +(p.at + 0.1).toFixed(3), name: "paper", gain: 0.45, dur: 0.5 } : { t: +(p.at + 0.28).toFixed(3), name: "hit", gain: 0.5 });
         if (shot.lesson) {
+          // An evidence-first set (the crime channel): the investigation board takes the larger part of the wall.
+          if (script.wall === "evidence") shot.wide = true;
           // The two boards on one wall (drawn by the studio); the classroom is kept for the vertical frame, where the
           // two boards take the screen in turn.
           shot.duo = true;
@@ -789,7 +801,7 @@ export function compileCinema(script: CinemaScript, timings: LineTiming[], opts?
         const n = pins.push({ caption: p.caption, ...(p.note ? { note: p.note } : {}), at: a }) - 1;
         (board.links as [number, number][]).push([Math.min(p.link ?? 0, n - 1), n]);
         if (p.wiki || p.query) { photos.push({ pin: n, wiki: p.wiki, query: p.query, at: a }); want.push({ wiki: p.wiki, query: p.query }); }
-        cues.push({ t: +(a + 0.28).toFixed(3), name: "hit", gain: 0.5 });
+        cues.push(board.desk ? { t: +(a + 0.1).toFixed(3), name: "paper", gain: 0.45, dur: 0.5 } : { t: +(a + 0.28).toFixed(3), name: "hit", gain: 0.5 });
         t0 = a + 0.6;
       }
       board.need = { photos: want };
@@ -1049,7 +1061,7 @@ export function cuesOfPlan(page: { shots: Record<string, unknown>[]; texts: Reco
     for (const ev of (shot.events as { at: number }[] | undefined) ?? []) cues.push({ t: ev.at, name: "pop", gain: 0.7 });
     for (const b of (shot.bars as { at: number }[] | undefined) ?? []) cues.push({ t: b.at, name: "whoosh-soft", gain: 0.45 });
     if (shot.type === "scene" && shot.evidence) {
-      for (const p of ((shot.pins ?? []) as { at: number }[])) cues.push({ t: +(p.at + 0.28).toFixed(3), name: "hit", gain: 0.5 });
+      for (const p of ((shot.pins ?? []) as { at: number }[])) cues.push(shot.desk ? { t: +(p.at + 0.1).toFixed(3), name: "paper", gain: 0.45, dur: 0.5 } : { t: +(p.at + 0.28).toFixed(3), name: "hit", gain: 0.5 });
       // The two boards: the slate's chalk too.
       if (shot.duo) for (const b of ((shot.board ?? []) as { at: number; dur: number }[])) cues.push({ t: b.at, name: "chalk", gain: 0.55, dur: b.dur });
     } else if (shot.type === "scene") {

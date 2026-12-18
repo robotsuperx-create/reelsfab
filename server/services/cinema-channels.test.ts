@@ -114,3 +114,24 @@ describe("the director's craft", () => {
     expect(scriptProblems(s, 20, "crime").some(p => /reveals/.test(p))).toBe(true);
   });
 });
+
+describe("the crime set", () => {
+  it("lays the desk's papers down with a paper sound, and gives the wall the larger part of the two boards", () => {
+    const s = cinemaScriptSchema.parse({
+      title: "Case", format: "16:9", lang: "en", look: "illustrated", wall: "evidence",
+      backdrops: [{ id: "classroom", draw: { kind: "classroom", time: "night" } }],
+      lines: [
+        { say: "The police report ran to four pages, typed that same night.", shots: [{ type: "scene", desk: true, evidence: { title: "Police report", pins: [{ caption: "Report" }, { caption: "Page two", at: "four" }] } }] },
+        { say: "And the last page named a witness.", pins: [{ caption: "Witness", at: "witness." }] },
+        { say: "Here is how the theories stand.", shots: [{ type: "scene", lesson: true, evidence: { title: "Theories", pins: [{ caption: "Case" }] } }], board: [{ text: "Theories", kind: "title", at: "theories" }] },
+      ],
+    });
+    const plan = compileCinema(s, s.lines.map(l => estimateTiming(l.say)));
+    const desk = plan.shots.find(x => x.desk)!;
+    expect(desk.evidence).toBe(true);
+    expect((desk.pins as unknown[]).length).toBe(3);
+    expect(plan.cues.filter(c => c.name === "paper").length).toBe(3);
+    expect(cuesOfPlan(plan).filter(c => c.name === "paper").length).toBe(3);
+    expect(plan.shots.find(x => x.duo)!.wide).toBe(true);
+  });
+});

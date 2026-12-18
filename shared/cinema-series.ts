@@ -38,7 +38,7 @@ export const CINEMA_SERIES_INFO: Record<CinemaSeries, { label: string; hint: str
   company: { label: "قصة شركة / تاريخ", hint: "صعود وسقوط بالخرائط والخط الزمني", music: "calm", seconds: 180, voice: "kokoro:am_michael" },
   logic: { label: "المفكك المنطقي", hint: "يفكك الفكرة منطقيًا بالرسم المصوّر — حلقات من 20 دقيقة", music: "calm", seconds: 1200, voice: "ar-SA-HamedNeural" },
   story: { label: "حكاية بمخطط القناة", hint: "يتبع مخطط صاحب القناة فصلًا فصلًا بالرسم المصوّر والخرائط وصور الأرشيف", music: "calm", seconds: 1200, voice: "ar-SA-HamedNeural" },
-  crime: { label: "Case Board: جرائم وقضايا غامضة", hint: "قضية مشهورة على لوحة التحقيق والسبورة، مع ملف صور مفصّل — بالإنجليزية، 20 دقيقة", music: "tense", seconds: 1200, voice: "kokoro:am_adam" },
+  crime: { label: "Case Board: جرائم وقضايا غامضة", hint: "قضية مشهورة على لوحة التحقيق والسبورة، مع ملف صور مفصّل — بالإنجليزية، 20 دقيقة", music: "tense", seconds: 1200, voice: "kokoro:am_michael" },
   business: { label: "Rise & Ruin: دراسات حالة الشركات", hint: "صعود شركة وسقوطها على السبورتين، مع صور ووثائق — بالإنجليزية، 20 دقيقة", music: "calm", seconds: 1200, voice: "kokoro:am_michael" },
   money: { label: "Money Atlas: المال والاقتصاد", hint: "آلية مالية واحدة تُشرح على السبورة، مع صور وأرقام — بالإنجليزية، 20 دقيقة", music: "calm", seconds: 1200, voice: "kokoro:am_eric" },
   mind: { label: "Mind Board: علم النفس وتطوير الذات", hint: "فكرة واحدة مدعومة بالدراسات، بالسبورتين فقط — بالإنجليزية، 20 دقيقة", music: "calm", seconds: 1200, voice: "kokoro:af_heart" },
