@@ -34,8 +34,14 @@ if (!found) throw new Error("no writer available");
 const engine = found;
 
 const listing = misses.map(m => `line ${m.line}: «${script.lines[m.line - 1]?.say ?? ""}» — written «${m.expected}», heard «${m.heard}»`).join("\n");
-const askSlips = (extra: string) => ask(engine, "You are a strict Arabic and English voice-over director. Answer with JSON only.", `A text-to-speech narrator read these lines; a speech recogniser then heard some words differently. Most differences are the recogniser's noise (numbers written as words, a dropped article, a spelling variant, a word split in two). The recogniser also hears the interdental letters badly: ذ comes out as ث، ز or ظ, ث as س or ف, ظ as ض — on 13 Dec the voice's «الذِّلَّة» was heard as الثل، الزلة، منذلة and الظل from the same audio — so a swap among these letters alone is its noise, not a slip. Keep ONLY the narrator's real slips: a proper name or foreign word pronounced wrongly, or a vowel/consonant that changes the word.
-For each real slip give the word exactly as written in the line ("word") and how the voice must read it ("speak"): full Arabic vowels (tashkeel) for Arabic, or a phonetic Arabic/English spelling that a voice engine reads correctly (e.g. «إِبْسْتِين» for إبستين, "Ep-steen" style is not allowed in Arabic lines).
+// An English film is read by an English voice: its fixes are English respellings in Latin letters (an Arabic spelling
+// read by an English voice comes out as seconds of noise, and the line no longer fits its place).
+const english = script.lang === "en";
+const HOW = english
+  ? `For each real slip give the word exactly as written in the line ("word") and how the voice must read it ("speak"): a respelling in plain English letters that an English text-to-speech voice reads correctly (e.g. Toschi → Toskee, Mageau → Mazho, Eycke → Iker), one word, no hyphens, no accents, no IPA, never another alphabet. A common English word the recogniser simply misheard is NOT a slip.`
+  : `For each real slip give the word exactly as written in the line ("word") and how the voice must read it ("speak"): full Arabic vowels (tashkeel) for Arabic, or a phonetic Arabic/English spelling that a voice engine reads correctly (e.g. «إِبْسْتِين» for إبستين, "Ep-steen" style is not allowed in Arabic lines).`;
+const askSlips = (extra: string) => ask(engine, `You are a strict ${english ? "English" : "Arabic and English"} voice-over director. Answer with JSON only.`, `A text-to-speech narrator read these lines; a speech recogniser then heard some words differently. Most differences are the recogniser's noise (numbers written as words, a dropped article, a spelling variant, a word split in two).${english ? "" : " The recogniser also hears the interdental letters badly: ذ comes out as ث، ز or ظ, ث as س or ف, ظ as ض — on 13 Dec the voice's «الذِّلَّة» was heard as الثل، الزلة، منذلة and الظل from the same audio — so a swap among these letters alone is its noise, not a slip."} Keep ONLY the narrator's real slips: a proper name or foreign word pronounced wrongly, or a vowel/consonant that changes the word.
+${HOW}
 ${listing}
 "name": true only for a proper name or foreign word (learnt for every later film); false for an ordinary Arabic word, whose vowels depend on its sentence (fixed in this line only).
 JSON: {"slips":[{"line":<n>,"word":"<as written>","speak":"<as it must sound>","name":true|false,"why":"<≤ 8 words>"}]}${extra}`, { id: 0, userId: null, what: "مراجعة نطق المعلّق", refType: "cinema" });
@@ -56,7 +62,9 @@ async function readSlips(): Promise<Slip[]> {
   }
 }
 const slips = (await readSlips())
-  .filter(s => script.lines[s.line - 1]?.say.includes(s.word.replace(/[ً-ْ]/g, "")) || script.lines[s.line - 1]?.say.includes(s.word));
+  .filter(s => script.lines[s.line - 1]?.say.includes(s.word.replace(/[ً-ْ]/g, "")) || script.lines[s.line - 1]?.say.includes(s.word))
+  // An English line is only ever respelt in Latin letters.
+  .filter(s => !english || /^[A-Za-z][A-Za-z' ]*$/.test(s.speak.trim()));
 if (!slips.length) { console.log(`✓ ${misses.length} differences heard, none is a real slip of the narrator`); process.exit(0); }
 for (const s of slips) console.log(`line ${s.line}: «${s.word}» → «${s.speak}»${s.name ? " [name: learnt]" : " [this line only]"} (${s.why})`);
 if (!apply) { console.log("(report only — run again with --apply to fix)"); process.exit(0); }
