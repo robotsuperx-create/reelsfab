@@ -133,6 +133,20 @@ export function voiceOfJob(job: { script?: { voice?: string; lang?: string } | n
   return v;
 }
 
+/**
+ * Edge reports the words it SPOKE: the pronunciation respellings ("Tronhame" for Trondheim) and no punctuation, and
+ * the subtitles were built from them. When the spoken words line up one to one with the written ones (the lexicon
+ * swaps whole words), the written words take their place, so subtitles show "Trondheim," with its comma.
+ */
+export function sayWordsOnto(say: string, spoken: { w: string; s: number; d: number }[]) {
+  const written: string[] = [];
+  for (const tok of say.split(/\s+/).filter(Boolean)) {
+    if (!/[\p{L}\p{N}]/u.test(tok) && written.length) written[written.length - 1] += ` ${tok}`;
+    else written.push(tok);
+  }
+  return written.length === spoken.length && spoken.length ? spoken.map((x, k) => ({ ...x, w: written[k] })) : spoken;
+}
+
 /** Estimated timings stretched to the real length of the line's audio. */
 function scaledEstimate(say: string, seconds: number): LineTiming {
   const est = estimateTiming(say);
@@ -190,7 +204,7 @@ export async function voiceLines(script: CinemaScript, dir: string): Promise<{ t
     const timings: LineTiming[] = [];
     for (let i = 0; i < files.length; i++) {
       const { stdout } = await run("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", files[i]]);
-      const w = words[i]?.words ?? [];
+      const w = sayWordsOnto(script.lines[i].say, words[i]?.words ?? []);
       timings.push(w.length ? { words: w, seconds: Number(stdout.trim()) || 0 } : estimateTiming(script.lines[i].say));
     }
     return { timings, files, engine: `edge${fallback}`, voice: script.voice || edgeVoiceFor(script.lang) };

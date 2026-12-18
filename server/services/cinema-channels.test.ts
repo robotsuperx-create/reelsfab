@@ -181,3 +181,16 @@ describe('"until":"end" in a long film', () => {
     expect(rp.texts.find(x => x.text === "Tamám Shud")!.until).toBeCloseTo(rp.duration - 0.25, 2);
   });
 });
+
+describe("subtitles of a narration spoken by Edge", () => {
+  it("show the written words, with their punctuation, when the spoken words line up", async () => {
+    const { sayWordsOnto } = await import("./cinema");
+    const spoken = ["Oslo", "and", "Tronhame", "were", "on", "her", "route", "too"].map((w, k) => ({ w, s: k / 2, d: 0.4 }));
+    expect(sayWordsOnto("Oslo and Trondheim were on her route, too.", spoken).map(x => x.w).join(" ")).toBe("Oslo and Trondheim were on her route, too.");
+    // A dash standing alone rides with the word before it.
+    const two = ["A", "name", "then", "nothing"].map((w, k) => ({ w, s: k, d: 0.5 }));
+    expect(sayWordsOnto("A name — then nothing.", two).map(x => x.w)).toEqual(["A", "name —", "then", "nothing."]);
+    // Counts that do not line up keep what was spoken.
+    expect(sayWordsOnto("Nineteen sixty-nine", [{ w: "1969", s: 0, d: 1 }]).map(x => x.w)).toEqual(["1969"]);
+  });
+});
