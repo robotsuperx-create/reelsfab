@@ -64,7 +64,10 @@ async function readSlips(): Promise<Slip[]> {
 const slips = (await readSlips())
   .filter(s => script.lines[s.line - 1]?.say.includes(s.word.replace(/[ً-ْ]/g, "")) || script.lines[s.line - 1]?.say.includes(s.word))
   // An English line is only ever respelt in Latin letters.
-  .filter(s => !english || /^[A-Za-z][A-Za-z' ]*$/.test(s.speak.trim()));
+  .filter(s => !english || /^[A-Za-z][A-Za-z' ]*$/.test(s.speak.trim()))
+  // An English neural voice says ordinary words right; a "slip" on one is Whisper mishearing it ("Planes" heard as
+  // "Plains"), and a respelling ("Playnz") only risks sounding worse. English films fix names and foreign words only.
+  .filter(s => !english || (s.name && s.speak.trim().toLowerCase() !== s.word.replace(/[^A-Za-z' ]/g, "").toLowerCase()));
 if (!slips.length) { console.log(`✓ ${misses.length} differences heard, none is a real slip of the narrator`); process.exit(0); }
 for (const s of slips) console.log(`line ${s.line}: «${s.word}» → «${s.speak}»${s.name ? " [name: learnt]" : " [this line only]"} (${s.why})`);
 if (!apply) { console.log("(report only — run again with --apply to fix)"); process.exit(0); }
