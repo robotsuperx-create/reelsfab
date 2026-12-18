@@ -10,11 +10,13 @@ async def main():
     job = json.loads(sys.stdin.buffer.read().decode("utf-8"))
     out = []
     for i, text in enumerate(job["lines"]):
-        # The online voice sometimes answers with no audio: each line is tried again after a pause, then once more
-        # with symbols that can trip it removed.
+        # The online voice sometimes answers with no audio (it throttles when two films are voiced at once): each line
+        # is tried again after longer and longer pauses (about four minutes in all), then once more with symbols that
+        # can trip it removed. A 255-line episode once died at line 237 after three quick tries.
         last = None
-        for attempt in range(4):
-            say = text if attempt < 3 else "".join(ch for ch in text if ch.isalnum() or ch in " ,.;:!?'-").strip()
+        pauses = [3, 10, 30, 60, 120, 0]
+        for attempt in range(len(pauses)):
+            say = text if attempt < len(pauses) - 1 else "".join(ch for ch in text if ch.isalnum() or ch in " ,.;:!?'-").strip()
             try:
                 c = edge_tts.Communicate(say, job.get("voice") or "ar-SA-HamedNeural", rate=job.get("rate", "+0%"), pitch=job.get("pitch", "-4Hz"), boundary="WordBoundary")
                 words = []
@@ -29,7 +31,8 @@ async def main():
                 break
             except Exception as e:  # noqa: BLE001 — any failure of the online service is retried
                 last = e
-                await asyncio.sleep([2, 5, 10, 0][attempt])
+                print(f"line {i}: {type(e).__name__}, try {attempt + 2} in {pauses[attempt]} s", file=sys.stderr)
+                await asyncio.sleep(pauses[attempt])
         if last is not None:
             raise last
     sys.stdout.buffer.write(json.dumps(out, ensure_ascii=False).encode("utf-8"))
