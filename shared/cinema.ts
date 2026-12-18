@@ -551,8 +551,12 @@ export function compileCinema(script: CinemaScript, timings: LineTiming[], opts?
     const k = findWord(words, cue);
     return k >= 0 ? +(lineStarts[i] + timings[i].words[k].s).toFixed(3) : fallback;
   };
+  // "until":"end" holds a text to the end of the video — right for a reel's few claims, wrong in a long film, where
+  // one such text sat over the last 6–12 minutes of two Case Board episodes. Past two minutes of video it means the
+  // end of the line, except on the last three lines.
+  const longFilm = duration > 120;
   const endOf = (i: number, cue: string | undefined) => {
-    if (cue === "end") return duration - 0.25;
+    if (cue === "end") return longFilm && i < script.lines.length - 3 ? null : duration - 0.25;
     const words = timings[i].words.map(x => x.w);
     const k = findWord(words, cue);
     return k >= 0 ? +(lineStarts[i] + timings[i].words[k].s + timings[i].words[k].d).toFixed(3) : null;

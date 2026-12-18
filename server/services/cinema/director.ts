@@ -40,7 +40,7 @@ WORDS ON SCREEN — the engine animates them; you choose what and when:
 - "strikeAt":"<word>" draws a red line through a text when the narration negates it ("ليست قصة دولة مُحاصَرة").
 - "flash":true on the climax word only (1–2 per video): a golden burst.
 - colours: gold = pride/key/the hero, red = enemy/threat/loss, white = neutral. Sizes xl (one word), l, m, s. Positions top/upper/center/lower/bottom: keep the subject free — over a globe or assembled map put words top or bottom; over a portrait put the headline top/upper and the rest lower/bottom, never on the face.
-- "at": the EXACT word of that line's "say" where the item appears (copy it as written, with its prefix letters). "until": the word after which it leaves (default: end of the line; "end" = until the video ends).
+- "at": the EXACT word of that line's "say" where the item appears (copy it as written, with its prefix letters). "until": the word after which it leaves (default: end of the line; "end" = until the video ends — reels only; in a long episode it is read as the end of the line).
 
 TIMING: every "at"/"until"/"arcsAt"/"pulseAt"/"cracksAt"/"shatterAt"/"fillAt"/"strikeAt" must be a word that literally appears in the SAME line's "say". The engine converts it to the exact moment the voice says it.
 

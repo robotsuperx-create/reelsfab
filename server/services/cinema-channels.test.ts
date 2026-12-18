@@ -166,3 +166,18 @@ describe("corrections wait their turn on a small disk", () => {
     await release();
   });
 });
+
+describe('"until":"end" in a long film', () => {
+  it("ends with its line in an episode, and still holds to the end in a reel", () => {
+    const line = (say: string, texts: unknown[] = []) => ({ say, shots: [{ type: "photo", query: "old harbour" }], texts });
+    const stuck = [{ text: "Tamám Shud", style: "kinetic", at: "Tamám", until: "end", pos: "lower", size: "l" }];
+    const long = cinemaScriptSchema.parse({ title: "Long", format: "16:9", lang: "en", lines: Array.from({ length: 50 }, (_, i) => line(i === 10 ? "The words on it: Tamám Shud, it is ended." : `Line number ${i} of a long episode with several words in it.`, i === 10 ? stuck : [])) });
+    const lp = compileCinema(long, long.lines.map(l => estimateTiming(l.say)));
+    expect(lp.duration).toBeGreaterThan(120);
+    const t = lp.texts.find(x => x.text === "Tamám Shud")!;
+    expect(t.until).toBeCloseTo(lp.lineStarts[11] - 0.15, 2);
+    const reel = cinemaScriptSchema.parse({ title: "Reel", format: "9:16", lang: "en", lines: [line("The words on it: Tamám Shud.", stuck), line("Nobody knows who he was."), line("The full case is on Case Board.")] });
+    const rp = compileCinema(reel, reel.lines.map(l => estimateTiming(l.say)));
+    expect(rp.texts.find(x => x.text === "Tamám Shud")!.until).toBeCloseTo(rp.duration - 0.25, 2);
+  });
+});
